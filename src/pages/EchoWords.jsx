@@ -75,6 +75,8 @@ export default function EchoWords() {
   const [reaction, setReaction] = useState(null);
   const reactionTimer = useRef(null);
   const messageTimer = useRef(null);
+  // Guards the moment between pressing Enter and the marks landing on the board.
+  const submittingRef = useRef(false);
   const react = (kind, points = 0) => {
     setReaction({ kind, points, id: Date.now() });
     clearTimeout(reactionTimer.current);
@@ -204,30 +206,33 @@ export default function EchoWords() {
   };
 
   const submit = async () => {
-    if (status !== 'playing' || current.length !== length) return;
+    // One guess at a time: a second Enter while the first is still landing must
+    // not spend a second try on the same word.
+    if (submittingRef.current || status !== 'playing' || current.length !== length) return;
+    submittingRef.current = true;
     const guess = current.toLowerCase();
     clearTimeout(messageTimer.current);
 
-    // A guess is checked against the whole dictionary, so make sure it is in
-    // hand first — it resolves instantly once the preload has finished.
-    await loadGuessWords();
+    // The dictionary is read once when the game opens. Waiting on it here, but
+    // only briefly, means a slow network can never swallow a guess: the board
+    // always answers with its colours.
+    await Promise.race([
+      loadGuessWords(),
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ]);
 
-    // A guess has to be a word the game knows and fit today's shape. A refused
-    // guess never costs a try, so a typo or an invented word is simply handed
-    // back to the player.
-    const verdict = checkGuess(guess, shape);
+    // A guess only has to be a word the game knows. A refused guess never costs
+    // a try, so a typo or an invented word is simply handed back to the player.
+    const verdict = checkGuess(guess);
     // An unrecognised word is called out plainly for a couple of seconds, then
     // settles into a quiet reminder so the board is clear for the next guess.
     if (verdict === 'unknown') {
+      submittingRef.current = false;
       setMessage('I don’t know that word');
       messageTimer.current = setTimeout(
         () => setMessage('Your previous guess was not recognized'),
         2000
       );
-      return;
-    }
-    if (verdict === 'shape') {
-      setMessage(`That word is ${shapeOf(guess).split('').join(' ')}, but today's shape is ${shape.split('').join(' ')}.`);
       return;
     }
 
@@ -258,6 +263,7 @@ export default function EchoWords() {
       setStats((s) => ({ played: s.played + 1, solved: s.solved }));
       saveScore({ solved: false, tries: nextGuesses.length });
     }
+    submittingRef.current = false;
   };
 
   const handleKey = (key) => {
@@ -440,7 +446,7 @@ export default function EchoWords() {
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            Every guess must be a real word that fits this pattern — round slots are vowels, square slots are consonants, and Y can fill either.
+            Any real word is a guess. The pattern is your clue: round slots hold vowels, square slots hold consonants, and Y can fill either.
           </p>
         </div>
 

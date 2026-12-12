@@ -154,7 +154,12 @@ export default function UghUnpluggedGame() {
     // while the verdict is worked out.
     setEntry('');
     inputRef.current?.focus();
-    await loadGuessWords();
+    // The dictionary is preloaded; waiting on it here, but only briefly, means a
+    // slow read can never swallow a word inside the round's clock.
+    await Promise.race([
+      loadGuessWords(),
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ]);
 
     if (found.includes(guess)) {
       setMessage('Already on your list');

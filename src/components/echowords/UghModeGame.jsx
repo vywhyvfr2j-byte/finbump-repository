@@ -145,7 +145,13 @@ export default function UghModeGame() {
   const submit = async () => {
     if (status !== 'playing' || !word || current.length !== word.length) return;
     const guess = current.toLowerCase();
-    await loadGuessWords();
+    // The dictionary is preloaded; waiting on it here, but only briefly, means a
+    // slow read can never swallow a guess, so the board always answers with its
+    // colours.
+    await Promise.race([
+      loadGuessWords(),
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ]);
 
     if (guess === word) {
       const elapsed = (Date.now() - wordStartRef.current) / 1000;

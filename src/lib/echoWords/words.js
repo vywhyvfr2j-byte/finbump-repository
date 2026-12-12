@@ -250,8 +250,32 @@ yids
 // Accepted guesses: the public-domain ENABLE word list (Enhanced North American
 // Benchmark Lexicon), four to six letters, read once from a text file and kept
 // in memory rather than bundled here.
-const GUESS_FILE = `${import.meta.env.BASE_URL}words/enable.txt`;
+// Where that list lives. In a browser it sits beside the page on this app's own
+// site. Inside the store app the page is served from the app's own bundle
+// (capacitor://localhost), where the same path is answered by the bundle rather
+// than by the site — and an app shell is not a word list, so every real guess
+// came back unrecognised and no tile ever took its colour. The store app
+// therefore reads the list from the live site, which serves it as plain text.
+const SITE_URL = 'https://finbump-memory.base44.app';
+
+// A browser page is served over http(s); the store app's WebView is not.
+const servedByWeb = () => {
+  try {
+    return /^https?:$/.test(window.location.protocol);
+  } catch {
+    return false;
+  }
+};
+
+const GUESS_FILE = servedByWeb()
+  ? `${import.meta.env.BASE_URL}words/enable.txt`
+  : `${SITE_URL}/words/enable.txt`;
 let guessSet = null;
+// Whether the full list was actually read. Until it has been — the first moments
+// of a cold start, or a device that cannot reach the file at all — a guess is
+// taken at face value rather than refused, so the board always answers with its
+// colours instead of sitting grey.
+let listRead = false;
 
 export async function loadGuessWords() {
   if (guessSet) return guessSet;
@@ -259,11 +283,15 @@ export async function loadGuessWords() {
   try {
     const res = await fetch(GUESS_FILE);
     const text = await res.text();
+    // A page came back instead of the list: that is a failed read, never a
+    // dictionary, so the common words below carry the game instead.
+    if (!res.ok || text.trimStart().startsWith('<')) throw new Error('word list unavailable');
     const words = text
       .trim()
       .split(/\s+/)
       .filter((word) => word.length >= 4 && word.length <= 6 && !BLOCKED.has(word));
     guessSet = new Set(words.concat(answers));
+    listRead = true;
   } catch {
     // Offline on the very first visit: the common words still play.
     guessSet = new Set(answers);
@@ -281,5 +309,6 @@ export async function knownWordsOfLength(length) {
 export function isKnownWord(word) {
   const w = String(word).toLowerCase();
   if (BLOCKED.has(w)) return false;
-  return guessSet ? guessSet.has(w) : Object.values(ANSWERS_BY_LENGTH).some((list) => list.includes(w));
+  if (!listRead) return true;
+  return guessSet.has(w);
 }

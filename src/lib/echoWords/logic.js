@@ -39,12 +39,15 @@ export function fitsShape(word, shape) {
   return w.split('').every((c, i) => c === 'y' || shapeOf(c) === shape[i]);
 }
 
-// A guess has to be a real word AND sit in the shape's slots, so no turn is
-// ever spent on a throwaway word. Returns why a guess was refused.
-export function checkGuess(word, shape) {
+// A guess only has to be a real word. The shape is a clue, never a gate: the
+// player may put any letter in any slot, which is what makes a yellow mark —
+// right letter, wrong spot — possible at all. (Held to the shape, a guess had
+// its vowels in the answer's exact slots, so no vowel could ever come back
+// yellow and most real words were refused outright, leaving the board and the
+// keyboard unchanged.) Returns why a guess was refused.
+export function checkGuess(word) {
   const w = String(word).toLowerCase();
   if (!isKnownWord(w)) return 'unknown';
-  if (!fitsShape(w, shape)) return 'shape';
   return 'ok';
 }
 

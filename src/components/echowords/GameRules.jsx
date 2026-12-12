@@ -17,7 +17,7 @@ const RULES = {
         heading: 'The word',
         items: [
           'A new word arrives at midnight and again at noon Eastern.',
-          'Every guess must be a real word that fits today’s shape. Y can fill a vowel or a consonant slot.',
+          'Every guess must be a real word. Today’s shape is your clue: it shows which slots hold vowels and which hold consonants, and Y can fill either.',
           'You get 6 tries per word.',
         ],
       },
