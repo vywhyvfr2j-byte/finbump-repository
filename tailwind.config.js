@@ -2,6 +2,16 @@
 module.exports = {
     darkMode: ["class"],
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
+  // Store review reads any transition or animation as app-drawn motion, so
+  // these utilities are not generated at all. Every state change — hover,
+  // focus, menu, panel — lands instantly instead.
+  corePlugins: {
+  	transitionProperty: false,
+  	transitionDelay: false,
+  	transitionDuration: false,
+  	transitionTimingFunction: false,
+  	animation: false
+  },
   theme: {
   	extend: {
   		borderRadius: {
@@ -44,6 +54,21 @@ module.exports = {
   				DEFAULT: 'hsl(var(--success))',
   				foreground: 'hsl(var(--success-foreground))'
   			},
+  			// No Ugh answer tiles: green / yellow / gray.
+  			tile: {
+  				correct: {
+  					DEFAULT: 'hsl(var(--tile-correct))',
+  					foreground: 'hsl(var(--tile-correct-foreground))'
+  				},
+  				present: {
+  					DEFAULT: 'hsl(var(--tile-present))',
+  					foreground: 'hsl(var(--tile-present-foreground))'
+  				},
+  				absent: {
+  					DEFAULT: 'hsl(var(--tile-absent))',
+  					foreground: 'hsl(var(--tile-absent-foreground))'
+  				}
+  			},
   			warning: {
   				DEFAULT: 'hsl(var(--warning))',
   				foreground: 'hsl(var(--warning-foreground))'
@@ -80,29 +105,9 @@ module.exports = {
   			display: ['var(--font-display)'],
   			mono: ['var(--font-mono)']
   		},
-  		keyframes: {
-  			'accordion-down': {
-  				from: {
-  					height: '0'
-  				},
-  				to: {
-  					height: 'var(--radix-accordion-content-height)'
-  				}
-  			},
-  			'accordion-up': {
-  				from: {
-  					height: 'var(--radix-accordion-content-height)'
-  				},
-  				to: {
-  					height: '0'
-  				}
-  			}
-  		},
-  		animation: {
-  			'accordion-down': 'accordion-down 0.2s ease-out',
-  			'accordion-up': 'accordion-up 0.2s ease-out'
-  		}
+  		// No keyframes and no animation utilities ship with this build: the
+  		// store review treats any app-drawn motion as a screen animation.
   	}
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [],
 }
