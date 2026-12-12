@@ -51,6 +51,15 @@ export function checkGuess(word) {
   return 'ok';
 }
 
+// A hinted letter is part of the guess. It holds its own slot on the board and
+// the letters the player types fill the slots still open, left to right, so a
+// hint taken mid-word never pushes the typed letters out of place.
+export function fillGuess(typed, revealed = {}, length) {
+  const letters = String(typed).split('');
+  let t = 0;
+  return Array.from({ length }, (_, i) => revealed[i] || letters[t++] || '');
+}
+
 // The puzzle runs on Eastern time, with a new word at midnight and another at
 // noon, so a slot is always the word a player would be looking at right now.
 const ET = 'America/New_York';

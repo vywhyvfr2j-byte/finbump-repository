@@ -11,6 +11,9 @@ const STATES = {
   correct: 'border-transparent bg-tile-correct text-tile-correct-foreground',
   present: 'border-transparent bg-tile-present text-tile-present-foreground',
   absent: 'border-transparent bg-tile-absent text-tile-absent-foreground',
+  // A hinted letter is a letter the player now knows is right, so it wears the
+  // same green as a correct one — on the board and on its keyboard key.
+  hinted: 'border-transparent bg-tile-correct text-tile-correct-foreground',
 };
 
 // `vowel` overrides the shape for a slot the player is still typing into: the

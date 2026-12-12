@@ -14,12 +14,15 @@ import GameRules from '@/components/echowords/GameRules';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/lib/AuthContext';
+import { isHintTestWindow } from '@/lib/echoWords/testMode';
 import {
   HINT_POINTS,
   MAX_TRIES,
   VOWELS,
   checkGuess,
   dailyAnswer,
+  fillGuess,
   pointsFor,
   puzzleNumber,
   puzzleSlot,
@@ -30,7 +33,7 @@ import {
 } from '@/lib/echoWords/logic';
 import { loadGuessWords } from '@/lib/echoWords/words';
 import { fetchAllPages } from '@/lib/fetchAll';
-import { Lightbulb, Flame, Sparkles, UserRound } from 'lucide-react';
+import { Lightbulb, Flame, RotateCcw, Sparkles, UserRound } from 'lucide-react';
 
 const STORAGE_KEY = 'no-ugh:day';
 
@@ -44,6 +47,9 @@ const RANK = { absent: 0, present: 1, correct: 2 };
 
 export default function EchoWords() {
   const { toast } = useToast();
+  const { user } = useAuth();
+  // The temporary hint-testing window, admins only (see lib/echoWords/testMode).
+  const testMode = user?.role === 'admin' && isHintTestWindow();
   // A new word lands at midnight and again at noon Eastern, so the puzzle is a slot
   // rather than a calendar day. The clock is state, so a rollover swaps the word
   // in place instead of reloading the app.
@@ -64,6 +70,9 @@ export default function EchoWords() {
   const [message, setMessage] = useState('');
   const [hintLevel, setHintLevel] = useState(0);
   const [hints, setHints] = useState([]);
+  // Slots a hint has filled in for the player, by index, so the letter shows on
+  // the board and stays there.
+  const [revealed, setRevealed] = useState({});
   const [streak, setStreak] = useState({ count: 0, lastWin: null });
   const [stats, setStats] = useState({ played: 0, solved: 0 });
   // The player's own record, for the bar graph under the board. Read again when
@@ -115,6 +124,7 @@ export default function EchoWords() {
         );
         setHints(savedHints);
         setHintLevel(savedHints.length);
+        setRevealed(saved.revealed || {});
       }
     } catch {
       /* a blocked or corrupt store just means a fresh puzzle */
@@ -125,12 +135,12 @@ export default function EchoWords() {
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ slotKey: puzzle.slotKey, length, guesses, results, status, message, hintLevel, hints, streak, stats })
+        JSON.stringify({ slotKey: puzzle.slotKey, length, guesses, results, status, message, hintLevel, hints, revealed, streak, stats })
       );
     } catch {
       /* storage is a convenience here, never a requirement */
     }
-  }, [guesses, results, status, message, hintLevel, hints, streak, stats]);
+  }, [guesses, results, status, message, hintLevel, hints, revealed, streak, stats]);
 
   // The dictionary is read once, up front, so the first guess is never held up.
   useEffect(() => {
@@ -172,11 +182,13 @@ export default function EchoWords() {
     setMessage('');
     setHints([]);
     setHintLevel(0);
+    setRevealed({});
   }, [puzzle.slotKey]);
 
   // What the hints taken so far have cost: the vowel 10, the consonant 15.
-  const hintPoints = hints.reduce(
-    (sum, h) => sum + (h.kind === 'consonant' ? HINT_POINTS.consonant : HINT_POINTS.vowel),
+  // A hint costs its points once, however often the test window lets it be taken.
+  const hintPoints = ['vowel', 'consonant'].reduce(
+    (sum, kind) => sum + (hints.some((h) => h.kind === kind) ? HINT_POINTS[kind] : 0),
     0
   );
   const usedVowel = hints.some((h) => h.kind === 'vowel');
@@ -185,6 +197,8 @@ export default function EchoWords() {
   // The leaderboard reads one record per word played, written once: a reload
   // never counts the same word twice.
   const saveScore = async ({ solved, tries }) => {
+    // A test board never reaches the leaderboard.
+    if (testMode) return;
     try {
       const page = await base44.entities.EchoScore.filter({ slotKey: puzzle.slotKey }, { limit: 1 });
       if ((page?.items || []).length) return;
@@ -208,9 +222,11 @@ export default function EchoWords() {
   const submit = async () => {
     // One guess at a time: a second Enter while the first is still landing must
     // not spend a second try on the same word.
-    if (submittingRef.current || status !== 'playing' || current.length !== length) return;
+    // The hinted letters are part of the guess; the typed ones fill the rest.
+    const filled = fillGuess(current, revealed, length);
+    const guess = filled.join('').toLowerCase();
+    if (submittingRef.current || status !== 'playing' || filled.some((c) => !c)) return;
     submittingRef.current = true;
-    const guess = current.toLowerCase();
     clearTimeout(messageTimer.current);
 
     // The dictionary is read once when the game opens. Waiting on it here, but
@@ -266,11 +282,14 @@ export default function EchoWords() {
     submittingRef.current = false;
   };
 
+  // The slots a hint has not filled are the ones the player types into.
+  const openSlots = length - Object.keys(revealed).length;
+
   const handleKey = (key) => {
     if (status !== 'playing') return;
     if (key === 'enter') submit();
     else if (key === 'back') setCurrent((c) => c.slice(0, -1));
-    else if (/^[a-z]$/.test(key)) setCurrent((c) => (c.length < length ? c + key : c));
+    else if (/^[a-z]$/.test(key)) setCurrent((c) => (c.length < openSlots ? c + key : c));
   };
 
   // Physical keyboard too, so it plays naturally on a laptop.
@@ -309,16 +328,24 @@ export default function EchoWords() {
       if (!known || RANK[marks[i]] > RANK[known]) keyStates[letter] = marks[i];
     });
   });
+  // A hinted letter is known to be right, so its key turns green straight away.
+  Object.values(revealed).forEach((letter) => {
+    keyStates[letter] = 'correct';
+  });
 
   // One vowel hint and one consonant hint per word, each on its own button, so a
   // player who already sees every vowel can go straight for a consonant. A hint
   // only ever reveals something new — a slot a guess has already turned green is
   // skipped, so it never spends itself repeating a letter the player already has.
   const takeHint = (kind) => {
-    if (status !== 'playing' || hints.length >= 2) return;
-    if (hints.some((h) => h.kind === kind)) return;
+    if (status !== 'playing') return;
+    // One of each per word — except inside the test window, where the same hint
+    // can be taken again and again to check every slot.
+    if (!testMode && (hints.length >= 2 || hints.some((h) => h.kind === kind))) return;
     const letters = answer.split('');
-    const known = new Set();
+    // A slot a hint already filled, or a guess already turned green, is never
+    // offered again — a hint always reveals something the player does not have.
+    const known = new Set(Object.keys(revealed).map(Number));
     results.forEach((marks) =>
       marks.forEach((mark, i) => {
         if (mark === 'correct') known.add(i);
@@ -337,8 +364,26 @@ export default function EchoWords() {
       );
       return;
     }
+    // The letter lands in its slot on the board as well as in the line below it,
+    // and a letter already typed past that slot is dropped so the guess still
+    // fits the word.
+    setRevealed((r) => ({ ...r, [slot]: letters[slot] }));
+    setCurrent((c) => c.slice(0, Math.max(0, length - (Object.keys(revealed).length + 1))));
     setHints((h) => [...h, { kind, text: `Slot ${slot + 1} is ${letters[slot].toUpperCase()}.` }]);
     setHintLevel((n) => Math.min(2, n + 1));
+  };
+
+  // Test window only: puts a clean board back on screen, so the hints can be
+  // checked again on the same word without waiting for the next one.
+  const resetTestBoard = () => {
+    setGuesses([]);
+    setResults([]);
+    setCurrent('');
+    setStatus('playing');
+    setMessage('');
+    setHints([]);
+    setHintLevel(0);
+    setRevealed({});
   };
 
   const share = async () => {
@@ -450,7 +495,7 @@ export default function EchoWords() {
           </p>
         </div>
 
-        <EchoBoard guesses={guesses} results={results} current={current} shape={shape} />
+        <EchoBoard guesses={guesses} results={results} current={current} shape={shape} revealed={revealed} />
 
         {message && !finished && (
           <p className="text-xs text-center text-muted-foreground" role="status">
@@ -476,20 +521,20 @@ export default function EchoWords() {
               <Button
                 variant="outline"
                 onClick={() => takeHint('vowel')}
-                disabled={usedVowel}
+                disabled={usedVowel && !testMode}
                 className="h-10 text-xs"
               >
                 <Lightbulb size={14} />
-                {usedVowel ? 'Vowel used' : `Vowel (-${HINT_POINTS.vowel})`}
+                {usedVowel && !testMode ? 'Vowel used' : `Vowel (-${HINT_POINTS.vowel})`}
               </Button>
               <Button
                 variant="outline"
                 onClick={() => takeHint('consonant')}
-                disabled={usedConsonant}
+                disabled={usedConsonant && !testMode}
                 className="h-10 text-xs"
               >
                 <Lightbulb size={14} />
-                {usedConsonant ? 'Consonant used' : `Consonant (-${HINT_POINTS.consonant})`}
+                {usedConsonant && !testMode ? 'Consonant used' : `Consonant (-${HINT_POINTS.consonant})`}
               </Button>
             </div>
             <p className="text-center text-[11px] text-muted-foreground">
@@ -505,6 +550,19 @@ export default function EchoWords() {
               </div>
             )}
           </>
+        )}
+
+        {testMode && (
+          <div className="space-y-1.5">
+            <p className="text-center text-[11px] text-muted-foreground">
+              Test mode — take either hint as often as you like. This board is not saved to the
+              leaderboard, and the window closes on its own.
+            </p>
+            <Button variant="outline" className="w-full h-10 text-xs" onClick={resetTestBoard}>
+              <RotateCcw size={14} />
+              Start a fresh test board
+            </Button>
+          </div>
         )}
 
         <GameRules game="daily" />

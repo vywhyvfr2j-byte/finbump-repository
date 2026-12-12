@@ -8,9 +8,11 @@ import GameShareButton from '@/components/echowords/GameShareButton';
 import UghModeSettings, { DIFFICULTIES } from '@/components/echowords/UghModeSettings';
 import MissedWordsList from '@/components/echowords/MissedWordsList';
 import { Button } from '@/components/ui/button';
-import { eligibleAnswers, puzzleSlot, scoreGuess, shapeOf } from '@/lib/echoWords/logic';
+import { VOWELS, eligibleAnswers, fillGuess, puzzleSlot, scoreGuess, shapeOf } from '@/lib/echoWords/logic';
 import { isKnownWord, loadGuessWords } from '@/lib/echoWords/words';
-import { RotateCcw, Timer, Zap } from 'lucide-react';
+import { useAuth } from '@/lib/AuthContext';
+import { isHintTestWindow } from '@/lib/echoWords/testMode';
+import { Lightbulb, RotateCcw, Timer, Zap } from 'lucide-react';
 
 // One word a round. The clock starts on the player's second letter, solving it
 // inside the difficulty's speed window adds a bonus, and the clock running out
@@ -37,6 +39,10 @@ function pickWord(length) {
 }
 
 export default function UghModeGame() {
+  const { user } = useAuth();
+  // The temporary hint-testing window, admins only (see lib/echoWords/testMode):
+  // hints repeat and rounds can be replayed without touching the leaderboard.
+  const testMode = user?.role === 'admin' && isHintTestWindow();
   const [slot] = useState(() => puzzleSlot(new Date()));
   const [difficulty, setDifficulty] = useState(DEFAULT_DIFFICULTY);
   const [length, setLength] = useState(DEFAULT_LENGTH);
@@ -52,6 +58,9 @@ export default function UghModeGame() {
   // Wrong guesses, each with its green/yellow/gray marks, so a player can narrow
   // the word down like they do on the daily board.
   const [attempts, setAttempts] = useState([]);
+  // One vowel hint and one consonant hint a round, filled onto the board.
+  const [hints, setHints] = useState([]);
+  const [revealed, setRevealed] = useState({});
   const [points, setPoints] = useState(0);
   const [todayBonus, setTodayBonus] = useState(0);
   const [roundsPlayed, setRoundsPlayed] = useState(0);
@@ -106,6 +115,8 @@ export default function UghModeGame() {
   // record is also what counts the three rounds a player gets each day.
   useEffect(() => {
     if ((status !== 'won' && status !== 'over') || savedRef.current) return;
+    // A test round never reaches the leaderboard, so it costs none of the day's three.
+    if (testMode) return;
     savedRef.current = true;
     base44.entities.UghBonus.create({
       dateKey: slot.dateKey,
@@ -127,13 +138,15 @@ export default function UghModeGame() {
   }, [status, word]);
 
   const start = () => {
-    if (roundsPlayed >= ROUNDS_PER_DAY) return;
+    if (!testMode && roundsPlayed >= ROUNDS_PER_DAY) return;
     savedRef.current = false;
     clockRunningRef.current = false;
     setClockRunning(false);
     setPoints(0);
     setCurrent('');
     setAttempts([]);
+    setHints([]);
+    setRevealed({});
     setMessage('');
     setRevealAnswer(false);
     setTimeLeft(level.seconds);
@@ -143,8 +156,10 @@ export default function UghModeGame() {
   };
 
   const submit = async () => {
-    if (status !== 'playing' || !word || current.length !== word.length) return;
-    const guess = current.toLowerCase();
+    // A hinted letter is part of the guess; the typed letters fill the rest.
+    const filled = fillGuess(current, revealed, word.length);
+    const guess = filled.join('').toLowerCase();
+    if (status !== 'playing' || !word || filled.some((c) => !c)) return;
     // The dictionary is preloaded; waiting on it here, but only briefly, means a
     // slow read can never swallow a guess, so the board always answers with its
     // colours.
@@ -173,6 +188,36 @@ export default function UghModeGame() {
     setMessage('');
   };
 
+  // The same two hints the daily board has, filled straight onto the board: one
+  // vowel and one consonant a round, each revealing a slot the player has not
+  // already turned green. Scoring is untouched.
+  const takeHint = (kind) => {
+    if (status !== 'playing' || !word) return;
+    // One of each a round — except inside the test window, where a hint can be
+    // taken again and again to check every slot.
+    if (!testMode && hints.includes(kind)) return;
+    const letters = word.split('');
+    const known = new Set(Object.keys(revealed).map(Number));
+    attempts.forEach((attempt) =>
+      attempt.marks.forEach((mark, i) => {
+        if (mark === 'correct') known.add(i);
+      })
+    );
+    const wantsVowel = kind === 'vowel';
+    const slot = letters.findIndex(
+      (c, i) => (wantsVowel ? VOWELS.includes(c) : !VOWELS.includes(c)) && !known.has(i)
+    );
+    if (slot === -1) {
+      setMessage(
+        wantsVowel ? 'Every vowel is already showing.' : 'Every consonant is already showing.'
+      );
+      return;
+    }
+    setRevealed((r) => ({ ...r, [slot]: letters[slot] }));
+    setCurrent((c) => c.slice(0, Math.max(0, word.length - (Object.keys(revealed).length + 1))));
+    setHints((list) => [...list, kind]);
+  };
+
   const handleKey = (key) => {
     if (status !== 'playing') return;
     if (key === 'enter') {
@@ -182,7 +227,7 @@ export default function UghModeGame() {
     } else if (/^[a-z]$/.test(key)) {
       setMessage('');
       setCurrent((c) => {
-        if (c.length >= word.length) return c;
+        if (c.length >= word.length - Object.keys(revealed).length) return c;
         const next = c + key;
         // The second letter is what starts the clock.
         if (!clockRunningRef.current && next.length === 2) {
@@ -223,7 +268,7 @@ export default function UghModeGame() {
   });
 
   const shape = word ? shapeOf(word) : '';
-  const letters = Array.from({ length: word.length }, (_, i) => current[i] || '');
+  const letters = fillGuess(current, revealed, word.length);
   const lowTime = status === 'playing' && timeLeft <= 10;
   const roundsLeft = Math.max(0, ROUNDS_PER_DAY - roundsPlayed);
   const columns = {
@@ -240,6 +285,10 @@ export default function UghModeGame() {
       const known = keyStates[letter];
       if (!known || RANK[mark] > RANK[known]) keyStates[letter] = mark;
     });
+  });
+  // A hinted letter is known to be right, so its key turns green straight away.
+  Object.values(revealed).forEach((letter) => {
+    keyStates[letter] = 'correct';
   });
 
   return (
@@ -270,6 +319,12 @@ export default function UghModeGame() {
           Bonus points today: <span className="font-semibold text-foreground">{todayBonus}</span> ·{' '}
           {roundsLeft} of {ROUNDS_PER_DAY} rounds left
         </p>
+        {testMode && (
+          <p className="text-[11px] text-muted-foreground">
+            Test mode — hints repeat and rounds can be replayed. Nothing here is saved to the
+            leaderboard, and the window closes on its own.
+          </p>
+        )}
       </div>
 
       <MissedWordsList words={missedWords} />
@@ -290,7 +345,7 @@ export default function UghModeGame() {
           <Zap size={26} className="mx-auto text-primary" aria-hidden="true" />
           {!roundsLoaded ? (
             <p className="text-sm text-muted-foreground">Loading today&apos;s rounds…</p>
-          ) : roundsLeft === 0 ? (
+          ) : roundsLeft === 0 && !testMode ? (
             <>
               <p className="font-display text-lg font-semibold">
                 That&apos;s all three rounds for today
@@ -372,7 +427,7 @@ export default function UghModeGame() {
                 <EchoTile
                   key={i}
                   letter={letter}
-                  state={letter ? 'filled' : 'empty'}
+                  state={revealed[i] ? 'hinted' : letter ? 'filled' : 'empty'}
                   vowel={shape[i] === 'V'}
                 />
               ))}
@@ -384,6 +439,27 @@ export default function UghModeGame() {
           </p>
 
           <EchoKeyboard keyStates={keyStates} onKey={handleKey} disabled={false} />
+
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant="outline"
+              className="h-10 text-xs"
+              onClick={() => takeHint('vowel')}
+              disabled={hints.includes('vowel') && !testMode}
+            >
+              <Lightbulb size={14} />
+              {hints.includes('vowel') && !testMode ? 'Vowel used' : 'Vowel hint'}
+            </Button>
+            <Button
+              variant="outline"
+              className="h-10 text-xs"
+              onClick={() => takeHint('consonant')}
+              disabled={hints.includes('consonant') && !testMode}
+            >
+              <Lightbulb size={14} />
+              {hints.includes('consonant') && !testMode ? 'Consonant used' : 'Consonant hint'}
+            </Button>
+          </div>
         </div>
       )}
 
@@ -431,7 +507,7 @@ export default function UghModeGame() {
                 }. ${todayBonus} bonus points today. Can you beat that?`}
               />
             )}
-            {roundsLeft > 0 ? (
+            {roundsLeft > 0 || testMode ? (
               <Button onClick={start}>
                 <RotateCcw size={14} /> Play again ({roundsLeft} of {ROUNDS_PER_DAY} left)
               </Button>

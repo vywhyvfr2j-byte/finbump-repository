@@ -35,6 +35,7 @@ const RULES = {
         items: [
           'A solve is worth up to 60 points: 60 on the first try, 50 on the second, 40 on the third, and so on down to 10 on the sixth.',
           'A vowel hint costs 10 points, and a consonant hint costs 15.',
+          'Each hint fills one letter of that kind into its slot on the board.',
           'You may take one vowel hint and one consonant hint per word. Hints come off the solve after the try cost.',
           'An unsolved word scores 0.',
           'Both of the day’s words add together on the daily leaderboard.',
@@ -59,6 +60,7 @@ const RULES = {
           'Fun Level gives 90 seconds, Really Good 60 and Master 45. Length and level are chosen separately, so any of the three lengths can be played on any level.',
           'Pressing Start runs a 10-second get-ready countdown, then the round begins. The clock starts when you type your second letter.',
           'Every guess must be a real word. A wrong word gets the same green, yellow and gray marks as the daily board.',
+          'A vowel hint or a consonant hint fills one letter into its slot on the board — one of each per round.',
           'If the clock runs out, the round is over and you can reveal the word.',
         ],
       },

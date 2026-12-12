@@ -36,7 +36,9 @@
     /* No Ugh's three answer colours. Green, yellow and gray have to read as
        exactly that at a glance, so they are their own tokens rather than a
        reuse of the status ink, which is tuned for text on the warm surface. */
-    --tile-correct: 150 60% 34%;
+    /* Deep enough that white letters on it reach 4.5:1 (WCAG 1.4.3). Yellow and
+       gray already clear it, so they are left as they were. */
+    --tile-correct: 150 62% 31%;
     --tile-correct-foreground: 0 0% 100%;
     --tile-present: 45 94% 51%;
     --tile-present-foreground: 40 60% 12%;
@@ -87,7 +89,9 @@
     --border: 0 0% 14.9%;
     --input: 0 0% 14.9%;
     --ring: 0 0% 83.1%;
-    --tile-correct: 150 55% 40%;
+    /* Same rule on the dark surface: the green is deepened so white letters on
+       it still clear 4.5:1, and it stays clearly green against near-black. */
+    --tile-correct: 150 58% 30%;
     --tile-correct-foreground: 0 0% 100%;
     --tile-present: 45 90% 55%;
     --tile-present-foreground: 40 60% 10%;

@@ -6,18 +6,23 @@ import { MAX_TRIES } from '@/lib/echoWords/logic';
 // rows show their marks; the active row shows the letters typed so far; the rest
 // stay empty. Every tile wears the shape its slot asks for — round for a vowel,
 // square for a consonant — on every row, so the pattern reads down the board.
-export default function EchoBoard({ guesses, results, current, shape }) {
+export default function EchoBoard({ guesses, results, current, shape, revealed = {} }) {
   const length = shape ? shape.length : 5;
   const columns = { gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` };
 
   const rows = Array.from({ length: MAX_TRIES }, (_, row) => {
     if (results[row]) return { letters: guesses[row].split(''), marks: results[row] };
     if (row === guesses.length) {
+      // A hinted letter holds its slot, and the letters the player types fill the
+      // slots still open — so a hint shows on the board itself, not only as a line
+      // of text below it.
       const typed = current.split('');
+      let t = 0;
+      const letters = Array.from({ length }, (_, i) => revealed[i] || typed[t++] || '');
       return {
         active: true,
-        letters: Array.from({ length }, (_, i) => typed[i] || ''),
-        marks: Array.from({ length }, (_, i) => (typed[i] ? 'filled' : 'empty')),
+        letters,
+        marks: letters.map((letter, i) => (revealed[i] ? 'hinted' : letter ? 'filled' : 'empty')),
       };
     }
     return {
