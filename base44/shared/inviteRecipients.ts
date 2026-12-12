@@ -24,7 +24,16 @@
 // up. Ownership alone is friction rather than a guarantee — a harvested address
 // can simply be saved as a contact first — so the account question itself is
 // bounded by the shared EmailProbe ledger (shared/emailProbeBudget.ts) and the
-// 24-hour contact-age gate wherever it is answered for a caller.
+// 24-hour contact-age gate, and both are enforced inside isRegistered below
+// rather than by each caller: a lookup that is too new or unpaid is never made,
+// and the address simply falls back to "invited, not emailed".
+
+import { chargeEmailLookups } from './emailProbeBudget.ts';
+
+// A saved contact can be typed in from a harvested list, so it counts as a
+// connection only after it has existed for a day — the same gate
+// check-keepsake-users applies.
+export const MIN_CONTACT_AGE_MS = 24 * 60 * 60 * 1000;
 
 function normalise(email: unknown): string {
   return String(email ?? '').trim().toLowerCase();
@@ -37,17 +46,21 @@ export type InviteTrust = {
   isRegistered: (email: string) => Promise<boolean>;
 };
 
-async function buildTrust(svc: any, owner: any): Promise<InviteTrust> {
+async function buildTrust(svc: any, owner: any, chargeClient: any): Promise<InviteTrust> {
   const ownEmail = normalise(owner?.email);
   let partnerEmail = '';
   const contactEmails = new Set<string>();
+  const contactByEmail = new Map<string, any>();
 
   // The host's own saved connections, pinned to their owner id.
   try {
     const people = await svc.entities.Person.filter({ created_by_id: owner?.id });
     for (const person of people || []) {
       const email = normalise(person?.email);
-      if (email) contactEmails.add(email);
+      if (email) {
+        contactEmails.add(email);
+        contactByEmail.set(email, person);
+      }
     }
   } catch (err: any) {
     console.error('inviteTrust: could not read connections:', err?.message || err);
@@ -70,12 +83,26 @@ async function buildTrust(svc: any, owner: any): Promise<InviteTrust> {
   const isRegistered = async (email: string): Promise<boolean> => {
     if (cache.has(email)) return cache.get(email) as boolean;
     let found = false;
-    try {
-      const matches = await svc.entities.User.filter({ email });
-      found = Array.isArray(matches) && matches.length > 0;
-    } catch (err: any) {
-      // Without a confirmed account nothing is auto-sent — the host still has links.
-      console.error('inviteTrust: could not check an address:', err?.message || err);
+    // Both gates live here, so no caller can answer this question without them:
+    // the contact must have existed for a day (a harvested address cannot be
+    // probed the moment it is saved), and the lookup must be charged against the
+    // account's shared EmailProbe ledger BEFORE it is made. A spent budget or a
+    // failed charge leaves the address unanswered, which simply means "not
+    // emailed" — the host still shares the private link.
+    const contact = contactByEmail.get(email);
+    const created = contact?.created_date ? new Date(contact.created_date).getTime() : 0;
+    const oldEnough = created > 0 && Date.now() - created >= MIN_CONTACT_AGE_MS;
+    if (contact && oldEnough) {
+      try {
+        const charge = await chargeEmailLookups(chargeClient, owner?.id, [contact]);
+        if (charge.allowed) {
+          const matches = await svc.entities.User.filter({ email });
+          found = Array.isArray(matches) && matches.length > 0;
+        }
+      } catch (err: any) {
+        // Without a confirmed account nothing is auto-sent — the host still has links.
+        console.error('inviteTrust: could not check an address:', err?.message || err);
+      }
     }
     cache.set(email, found);
     return found;
@@ -86,7 +113,7 @@ async function buildTrust(svc: any, owner: any): Promise<InviteTrust> {
 
 // For a request made by the host themselves.
 export async function inviteTrustForCaller(base44: any, user: any): Promise<InviteTrust> {
-  return buildTrust(base44?.asServiceRole || base44, user);
+  return buildTrust(base44?.asServiceRole || base44, user, base44);
 }
 
 // For a background job working on someone else's gathering.
@@ -98,7 +125,7 @@ export async function inviteTrustForOwner(db: any, ownerId: string): Promise<Inv
   } catch (err: any) {
     console.error('inviteTrustForOwner: could not read the host:', err?.message || err);
   }
-  return buildTrust(svc, owner || { id: ownerId });
+  return buildTrust(svc, owner || { id: ownerId }, db);
 }
 
 // True only for an address the host actually has as a connection — their own,

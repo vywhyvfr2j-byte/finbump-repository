@@ -70,6 +70,20 @@
       "type": "string",
       "format": "date-time",
       "description": "When a redeemed monthly pass expires; the plan auto-reverts to 'free' after this date."
+    },
+    "referralSource": {
+      "type": "string",
+      "description": "How the member said they found FinBump, answered once during signup. Read by the admin 'Where members found us' report.",
+      "enum": [
+        "friend_family",
+        "social",
+        "search",
+        "other"
+      ]
+    },
+    "referralSourceOther": {
+      "type": "string",
+      "description": "What the member typed when they picked 'Other' for how they found FinBump."
     }
   },
   "required": [

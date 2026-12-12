@@ -1,0 +1,59 @@
+{
+  "name": "ProfileVerification",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "type": "string",
+      "description": "Account the code was issued to. Stamped server-side from the signed-in session, never taken from the request."
+    },
+    "email": {
+      "type": "string",
+      "description": "The account's own email address the code was sent to."
+    },
+    "code": {
+      "type": "string",
+      "description": "Six-digit code the user must enter before changing their name. Never returned to the client."
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the code stops being valid (ten minutes after it was sent)."
+    },
+    "attempts": {
+      "type": "number",
+      "default": 0,
+      "description": "Failed entry attempts for this code. At five the code is retired, so it cannot be guessed."
+    },
+    "usedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Set when the code was successfully entered (or retired), so it can never be used twice."
+    }
+  },
+  "required": [
+    "userId",
+    "code"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

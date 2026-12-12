@@ -77,7 +77,9 @@ export default async function(req) {
       personName: displayName,
       recipientUserId,
       recipientEmail,
-      senderName: user.full_name || '',
+      // Signed with the name the person goes by in the app (their nickname),
+      // falling back to the account name only when no nickname is set.
+      senderName: user.nickname || user.full_name || '',
       senderLabel,
       delivery,
       deliveredAt: new Date().toISOString(),

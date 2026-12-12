@@ -4,7 +4,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Sparkles, Users, Mail, Copy, Check, Loader2, Send } from 'lucide-react';
 import AiTripPlanCard from '@/components/vacation/AiTripPlanCard';
 import InviteVerifyDialog from '@/components/invites/InviteVerifyDialog';
@@ -212,16 +212,14 @@ export default function TravelersPanel({ trip, people = [] }) {
         <p className="text-xs text-muted-foreground mb-3">They'll get a private link to share their preferences.</p>
         {connectionsWithEmail.length > 0 ? (
           <div className="mb-3">
-            <Select value={pickPersonId} onValueChange={pickConnection}>
-              <SelectTrigger className="h-10">
-                <SelectValue placeholder="Pick from your connections" />
-              </SelectTrigger>
-              <SelectContent>
-                {connectionsWithEmail.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <ResponsiveSelect
+              value={pickPersonId}
+              onValueChange={pickConnection}
+              options={connectionsWithEmail.map((p) => ({ value: p.id, label: p.name }))}
+              placeholder="Pick from your connections"
+              ariaLabel="Pick from your connections"
+              className="h-10"
+            />
           </div>
         ) : (
           <p className="text-xs text-muted-foreground mb-3">
@@ -237,7 +235,7 @@ export default function TravelersPanel({ trip, people = [] }) {
           />
         </div>
         <Button onClick={sendInvites} disabled={inviting} className="w-full h-10 mt-2.5">
-          {inviting ? <Loader2 size={16} className="animate-spin mr-1.5" /> : <Send size={15} className="mr-1.5" />}
+          {inviting ? <Loader2 size={16} className=" mr-1.5" /> : <Send size={15} className="mr-1.5" />}
           {inviting ? 'Sending…' : 'Send invitation'}
         </Button>
       </div>
@@ -251,7 +249,7 @@ export default function TravelersPanel({ trip, people = [] }) {
           Builds one plan from everyone's answers — destination, day-by-day itinerary, stays, restaurants, and a budget.
         </p>
         <Button onClick={generatePlan} disabled={generating} className="w-full h-11">
-          {generating ? <Loader2 size={16} className="animate-spin mr-1.5" /> : <Sparkles size={15} className="mr-1.5" />}
+          {generating ? <Loader2 size={16} className=" mr-1.5" /> : <Sparkles size={15} className="mr-1.5" />}
           {generating ? 'Building your plan…' : aiPlan ? 'Regenerate plan' : 'Build a plan for everyone'}
         </Button>
 

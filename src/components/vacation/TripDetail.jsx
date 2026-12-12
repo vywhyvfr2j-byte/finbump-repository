@@ -15,7 +15,7 @@ import TripReservations from '@/components/vacation/TripReservations';
 import { sortPeopleForPicker } from '@/lib/peopleConstants';
 import ShareTripButton from '@/components/vacation/ShareTripButton';
 import TripShareToggle from '@/components/vacation/TripShareToggle';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { X } from 'lucide-react';
 
 const SECTIONS = [
@@ -85,17 +85,17 @@ export default function TripDetail({ trip, section, setSection, onClose }) {
         {!trip._fromPartner && (
           <div className="mb-4">
             <p className="text-xs font-medium text-muted-foreground mb-1.5">Linked person</p>
-            <Select value={trip.personId || ''} onValueChange={(v) => updateTrip(trip.id, { personId: v })}>
-              <SelectTrigger className="h-10">
-                <SelectValue placeholder="No one (unassigned)" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={null}>No one (unassigned)</SelectItem>
-                {sortPeopleForPicker(people).map((p) => (
-                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <ResponsiveSelect
+              value={trip.personId || ''}
+              onValueChange={(v) => updateTrip(trip.id, { personId: v })}
+              options={[
+                { value: '', label: 'No one (unassigned)' },
+                ...sortPeopleForPicker(people).map((p) => ({ value: p.id, label: p.name })),
+              ]}
+              placeholder="No one (unassigned)"
+              ariaLabel="Who this trip is for"
+              className="h-10"
+            />
           </div>
         )}
 

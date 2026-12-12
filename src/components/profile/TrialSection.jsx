@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import TrialStatusCard from '@/components/billing/TrialStatusCard';
 import { activeTrialPurchase } from '@/lib/trialPlans';
+import { paymentAsksPaused } from '@/lib/paymentPause';
 import { Crown, ChevronRight } from 'lucide-react';
 
 // The plan block on the profile: a running trial shows its days left, the charge
@@ -27,7 +28,9 @@ export default function TrialSection({ showUpsell = true }) {
 
   if (loading) return null;
 
-  if (!trial && (isSubscriber || !showUpsell)) return null;
+  // While payment asks are paused (until Dec 20, 2026) the "see plans" way in is
+  // hidden; a running trial still shows its own card.
+  if (!trial && (isSubscriber || !showUpsell || paymentAsksPaused())) return null;
 
   return (
     <div className="space-y-2">
@@ -43,7 +46,7 @@ export default function TrialSection({ showUpsell = true }) {
             <div>
               <p className="font-display text-base font-semibold leading-none">No active trial</p>
               <p className="text-[11px] text-muted-foreground mt-1">
-                Start a 7-day free trial or pay now to unlock Premium.
+                Start a 10-day free trial or pay now to unlock Premium.
               </p>
             </div>
           </div>

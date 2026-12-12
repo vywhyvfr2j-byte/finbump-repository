@@ -29,7 +29,7 @@ export default function RemembranceSection({ remembrances = [] }) {
             key={r.key}
             type="button"
             onClick={() => navigate(r.kind === 'pet' ? `/pets?pet=${r.id}` : `/people?person=${r.id}`)}
-            className="w-full flex items-start gap-3 px-4 py-3 text-left border-b border-border/60 last:border-b-0 hover:bg-secondary/60 transition-colors"
+            className="w-full flex items-start gap-3 px-4 py-3 text-left border-b border-border/60 last:border-b-0 hover:bg-secondary/60 "
           >
             <div className="w-9 h-9 rounded-full bg-card border border-border flex items-center justify-center shrink-0">
               <Heart size={15} style={{ stroke: 'hsl(var(--primary))' }} />

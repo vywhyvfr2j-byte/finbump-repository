@@ -6,8 +6,10 @@ import { nextOccurrence } from '@/lib/peopleConstants';
 // Years between a stored date (YYYY-MM-DD) and the occurrence it rolls forward
 // to — the age someone is turning, or the number of years together.
 function yearsAt(dateStr, occurrence) {
-  const year = Number(String(dateStr).split('-')[0]);
-  const years = occurrence.getFullYear() - year;
+  // A birthday stored without a year (month and day only) has no age to show.
+  const parts = String(dateStr).split('-');
+  if (parts.length !== 3) return null;
+  const years = occurrence.getFullYear() - Number(parts[0]);
   return Number.isInteger(years) && years >= 0 ? years : null;
 }
 

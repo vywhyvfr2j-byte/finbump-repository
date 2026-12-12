@@ -3,7 +3,7 @@ import { useKeepsake } from '@/lib/keepsakeStore';
 import PersonBudgetAlerts from '@/components/gifts/PersonBudgetAlerts';
 import { buildNameCount, giftMatchesPerson } from '@/lib/giftMatch';
 
-const OCCASIONS = ['Birthday', 'Christmas', 'Anniversary', 'Other'];
+const OCCASIONS = ['Birthday', 'Holiday', 'Anniversary', 'Other'];
 const normalize = (val) => {
   if (!val) return {};
   if (typeof val === 'number') return { Other: val };

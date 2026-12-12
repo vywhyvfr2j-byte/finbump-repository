@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { CalendarPlus, Trash2, Utensils, BedDouble, Palmtree, Car, Sparkle, Loader2 } from 'lucide-react';
 
 // Traveler-side view of a trip's shared reservation list, shown on the public
@@ -132,12 +132,13 @@ export default function TripInviteReservations({ tripId, token, reservations: in
       <div className="rounded-2xl border border-border bg-card p-4 shadow-card space-y-2">
         <p className="font-medium text-sm mb-1">Suggest a reservation</p>
         <Input value={rName} onChange={(e) => setRName(e.target.value)} placeholder="Restaurant, tour, hotel…" className="h-11" />
-        <Select value={rType} onValueChange={setRType}>
-          <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <ResponsiveSelect
+          value={rType}
+          onValueChange={setRType}
+          options={TYPES.map((type) => ({ value: type.value, label: type.label }))}
+          ariaLabel="Reservation type"
+          className="h-11"
+        />
         <div className="grid grid-cols-2 gap-2">
           <Input type="datetime-local" value={rDateTime} onChange={(e) => setRDateTime(e.target.value)} className="h-11" />
           <Input type="number" min="1" max="50" value={rParty} onChange={(e) => setRParty(e.target.value)} placeholder="Party size" className="h-11" />
@@ -145,7 +146,7 @@ export default function TripInviteReservations({ tripId, token, reservations: in
         <Input value={rLocation} onChange={(e) => setRLocation(e.target.value)} placeholder="Location or area (optional)" className="h-11" />
         <Textarea value={rNotes} onChange={(e) => setRNotes(e.target.value)} placeholder="Notes (optional)" className="min-h-[56px] text-sm" />
         <Button onClick={add} disabled={saving} className="w-full h-11">
-          {saving ? <Loader2 size={16} className="animate-spin mr-1.5" /> : <CalendarPlus size={15} className="mr-1.5" />}
+          {saving ? <Loader2 size={16} className=" mr-1.5" /> : <CalendarPlus size={15} className="mr-1.5" />}
           {saving ? 'Adding…' : 'Add my suggestion'}
         </Button>
         {error && <p className="text-sm text-destructive">{error}</p>}

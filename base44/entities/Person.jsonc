@@ -5,6 +5,10 @@
     "name": {
       "type": "string"
     },
+    "lastName": {
+      "type": "string",
+      "description": "Family name, kept separately so two friends who share a first name (or nickname) can be told apart in every contact picker. Display names fall back to first + last when no preferred name is set."
+    },
     "preferredName": {
       "type": "string"
     },

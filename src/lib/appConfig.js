@@ -41,6 +41,7 @@ export const FEATURE_FLAGS = {
   groupMeals: { label: 'Grab a Meal', description: 'Group meal planning with AI venue suggestions and reminders' },
   remembrance: { label: 'Remembrance', description: 'Yearly remembrance dates with private photos' },
   memorySummary: { label: 'Year in Moments', description: 'A year-in-review of saved memory moments' },
+  noUgh: { label: 'No Ugh', description: 'The daily word game, with streaks, hints and group leaderboards' },
 };
 
 // Compares two semver strings. Returns -1, 0, or 1.

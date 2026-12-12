@@ -26,19 +26,19 @@ export default function Features() {
         <nav className="flex items-center gap-1.5">
           <a
             href="#pricing"
-            className="hidden rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+            className="hidden rounded-full px-3 py-2 text-sm text-muted-foreground  hover:text-foreground sm:inline-flex"
           >
             Pricing
           </a>
           <Link
             to="/login"
-            className="rounded-full px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            className="rounded-full px-3 py-2 text-sm font-medium text-foreground  hover:bg-muted"
           >
             Sign in
           </Link>
           <Link
             to="/register"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground  hover:bg-primary/90"
           >
             Get started
           </Link>
@@ -64,7 +64,7 @@ export default function Features() {
               <a
                 key={group.id}
                 href={`#${group.id}`}
-                className="rounded-full border border-border bg-card px-3 py-1.5 text-[13px] text-foreground/80 transition-colors hover:border-primary/40 hover:text-foreground"
+                className="rounded-full border border-border bg-card px-3 py-1.5 text-[13px] text-foreground/80  hover:border-primary/40 hover:text-foreground"
               >
                 {group.title}
               </a>
@@ -89,13 +89,13 @@ export default function Features() {
             <div className="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row">
               <Link
                 to="/register"
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground  hover:bg-primary/90 sm:w-auto"
               >
                 Create your account
               </Link>
               <Link
                 to="/welcome"
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-border px-6 text-sm font-medium text-foreground transition-colors hover:bg-muted sm:w-auto"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-border px-6 text-sm font-medium text-foreground  hover:bg-muted sm:w-auto"
               >
                 See plans and pricing
               </Link>

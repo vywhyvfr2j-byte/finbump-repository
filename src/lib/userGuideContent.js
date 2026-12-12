@@ -13,7 +13,7 @@ export const GUIDE_LESSONS = [
           'If you don\'t have an account yet, tap "Create Account"',
           'Type your email address and make up a password you\'ll remember',
           'In a hurry? Tap "Continue with Google" or "Continue with Apple" instead — no password needed',
-          'Check your email for a confirmation link and tap it',
+          'Check your email for a 6-digit code and type it in',
           'Forgot your password? Tap "Forgot password?" on the sign-in screen for a reset link',
         ],
       },
@@ -22,12 +22,12 @@ export const GUIDE_LESSONS = [
         bullets: [
           'The first question is "Choose your language" — pick English or Español',
           'The whole app switches language right away (in Spanish it\'s called ChocAleta)',
-          'The app will ask a few questions to set you up',
-          'It asks for your partner\'s name — type what you call them',
-          'It asks for their birthday and your anniversary (if you have one)',
-          'It asks for three things they love (this helps with gift ideas later)',
-          'It offers to pull in your Google contacts so your people are already there',
-          'It suggests a few starter acts of kindness — pick the ones you like',
+          'Then it asks if you\'re new — pick "I\'m new" and the setup questions follow',
+          'It asks your name, then the people who matter most — up to three, each marked partner, family, or friend',
+          'For each one it asks a birthday, and for your partner an anniversary too',
+          'You can add a pet or two, then set up your first act of kindness — pick one of two suggestions or write your own, and say who it\'s for and how often',
+          'Next is a short tour: what\'s already built in, then the optional features you want — Memory Moments, Personal Notes, Care & Prayer, and Scripture (with your faith tradition)',
+          'It ends with an optional look at Premium — which includes No Ugh, the daily word game — and a comfortable text-size choice',
           'Don\'t worry — you can change all of this later!',
         ],
       },
@@ -52,7 +52,7 @@ export const GUIDE_LESSONS = [
         bullets: [
           'At the very top, you\'ll see the FinBump logo and buttons for Chat, notifications, and your progress chart',
           'Right below that is a big countdown card — it shows your next occasion (like a birthday or anniversary) with how many days are left',
-          'If the occasion is today, you\'ll see "Today!" and a little confetti celebration 🎉',
+          'If the occasion is today, you\'ll see "Today!" and a warm note to reach out 🎉',
           'Tap the countdown card to send a card or open the occasion',
         ],
       },
@@ -127,6 +127,15 @@ export const GUIDE_LESSONS = [
         ],
       },
       {
+        heading: 'Import from Outlook or a Contact File',
+        bullets: [
+          'On the same Who You Love page, tap "Connect Outlook contacts" if your people live there',
+          'Or upload a .vcf file exported from your phone or iCloud',
+          'Names, birthdays, anniversaries, emails, and phones come in',
+          'Nothing you already entered is overwritten — you will see how many were added and how many were updated',
+        ],
+      },
+      {
         heading: 'Add Details (Optional but Helpful)',
         bullets: [
           'After saving, tap on the person\'s name to open their profile',
@@ -175,14 +184,33 @@ export const GUIDE_LESSONS = [
         ],
       },
       {
+        heading: 'Create and Track Are Two Different Jobs',
+        bullets: [
+          'The Acts page is split in two so it never gets confusing',
+          'The coral card at the top is "Step 1 · Create" — this is where you set a reminder up',
+          'The list below it is for tracking — this is where you check things off',
+          'Creating never marks anything done, and checking something off never changes its reminder',
+        ],
+      },
+      {
         heading: 'Add a New Act',
         bullets: [
-          'Tap the + button in the Acts of Support section on Home, or tap Acts at the bottom',
-          'Pick a common act from the list, or tap "Add your own" to type your own',
-          'Pick which person this is for',
-          'Choose how often: Every Day, Week, Month — or "One time" for something special',
-          'If you pick "One time," choose the date it\'s for (like an anniversary or a one-off surprise)',
-          'Tap Save',
+          'Tap Acts at the bottom, then tap "Create a new act from scratch" in the coral card',
+          'Pick what kind it is: Act of kindness, Prayer, Health & personal, or Other',
+          'Choose who it is for — any of your connections, or "Someone else…" and type a name for someone you have not saved yet',
+          'Write what you will do, or pick a ready-made idea from the "Pick an act of kindness" list',
+          'Choose how often: Daily, Weekly, Monthly — or a special occasion, where you pick the date (like an anniversary or a one-off surprise)',
+          'If you want, set the date of the first reminder so the cycle starts from that day instead of today',
+          'Tap Save — the icon is picked for you from the words you wrote, so there is nothing to choose there',
+        ],
+      },
+      {
+        heading: 'Start from a Template',
+        bullets: [
+          'The same coral card offers two starter templates: "Send a thinking-of-you message" and "Ask about their day"',
+          'Pick the person first, then tap the template — it is added right away',
+          'Before it is added you can change how often it comes back, or make it a one-time act with a date',
+          'An act you write yourself shows up in the template list for the rest of the day, so you can add it again quickly',
         ],
       },
       {
@@ -376,7 +404,7 @@ export const GUIDE_LESSONS = [
     steps: [
       {
         heading: 'Open the Gift Tracker',
-        bullets: ['Tap Explore at the bottom', 'Tap Budget & Tracker'],
+        bullets: ['Tap Explore at the bottom', 'Tap Gifts'],
       },
       {
         heading: 'Add a Gift Idea',
@@ -483,9 +511,10 @@ export const GUIDE_LESSONS = [
       {
         heading: 'Send a Group Message',
         bullets: [
-          'Inside a group, you can tap Message Everyone',
-          'Type a message and it goes to everyone in the group at once',
-          'Great for "Happy Birthday" texts or group invites!',
+          'Inside a group, tap "Bulk message (N)"',
+          'Pick who should get it, choose Text or Email, then edit the message and any shared link',
+          'FinBump opens your phone\'s own text or email app with everything filled in — you press send',
+          'Only people with a phone number (for text) or an email (for email) can be reached, and the sheet tells you who is missing what',
         ],
       },
     ],
@@ -692,44 +721,51 @@ export const GUIDE_LESSONS = [
     steps: [
       {
         heading: 'Open Settings',
-        bullets: ['Tap Explore at the bottom', 'Tap Settings'],
-      },
-      {
-        heading: 'Pick a Theme',
         bullets: [
-          'Find the Theme section',
-          'Tap different colors to change how the app looks',
-          'Pick the one that makes you happy!',
+          'Tap Explore at the bottom, then Settings',
+          'Settings has five tabs across the top: Account, Alerts, Your Needs, Sync, and Plan',
+          'Make your changes across any of them, then tap "Save settings" once at the bottom',
         ],
       },
       {
-        heading: 'Notifications',
+        heading: 'Account Tab',
         bullets: [
-          'Find the Notifications section',
-          'Turn on Push Notifications if you want reminders on your phone',
-          'You can also set up a Daily Digest — an email summary of what\'s due',
-          'Choose daily, weekly, or monthly',
+          'Your name and email, and the label you use for your partner',
+          'Color theme — tap any theme to recolor the whole app instantly, and it saves on its own',
+          'Accessibility — text size, high contrast, and reduce motion',
+          'Language, Little Steps, contact support, the legal pages, data export, and account deletion',
         ],
       },
       {
-        heading: 'Partner Sync',
+        heading: 'Alerts Tab',
         bullets: [
-          'Find the Partner Sync section',
-          'If you want to share your FinBump with your spouse/partner:',
-          'Tap Generate Pairing Code',
-          'Give the code to your partner',
-          'They enter it in their app under Partner Sync',
-          'Now you both see the same trips and share updates',
-          'Great for church groups or prayer chains',
+          'Turn reminders on or off: act due dates, overdue acts, upcoming dates, and daily push notifications',
+          'Per-item switches let you silence one act, event, or person without touching the rest',
+          'The evening memory reminder is its own switch, and the daily digest email cadence lives here too',
         ],
       },
       {
-        heading: 'Accessibility',
+        heading: 'Your Needs Tab',
         bullets: [
-          'In Settings, find the Accessibility section',
-          'Turn on High Contrast if text is hard to read',
-          'Turn on Reduce Motion if animations bother you',
-          'The app adjusts to make things easier to see and use',
+          'Daily encouragement: a short story, an encouragement message, and a daily scripture, each with its own switch',
+          'Pick your faith tradition — Christian, Jewish, Muslim, Hindu, Buddhist, or Other',
+          'The optional "Scripture topic" field steers the verse toward a subject or a Bible book',
+        ],
+      },
+      {
+        heading: 'Sync Tab',
+        bullets: [
+          'Generate a pairing code to connect with your partner, or enter the code they gave you',
+          'Import birthdays and anniversaries from a calendar file',
+          'See and approve sync requests from your connections',
+        ],
+      },
+      {
+        heading: 'Plan Tab',
+        bullets: [
+          'Your subscription, upgrading to a Lifetime pass, and cancel requests',
+          'Share a Family Vault pass, or redeem a pass code someone gave you',
+          'Admins also find access codes, the affiliate buy links, and the ops controls here',
         ],
       },
     ],
@@ -753,6 +789,189 @@ export const GUIDE_LESSONS = [
           '🟠 Orange/Red = Something is overdue — take care of this first!',
           '🟡 Yellow = Something is due soon — do this in the next day or two',
           '🟢 Green = You\'re all caught up — great job!',
+        ],
+      },
+      {
+        heading: 'Clearing the Feed',
+        bullets: [
+          'Opening a notification, or checking it off with its checkmark, removes its dot and crosses it through',
+          'Read and completed items stay until the day rolls over, so nothing vanishes mid-day',
+          '"Mark all read" clears every dot at once, and the trash button clears the whole feed',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Memory Moments & Year in Moments',
+    icon: 'Moon',
+    steps: [
+      {
+        heading: 'One Question Each Evening',
+        bullets: [
+          'Tap Explore at the bottom, then Memory Moments',
+          'Each evening FinBump asks one small question: "What\'s one moment today you\'d want to remember?"',
+          'Type it in your own words — a minute is enough',
+          'Add photos if you have them, then tap Save',
+        ],
+      },
+      {
+        heading: 'The Evening Nudge',
+        bullets: [
+          'If you haven\'t answered by 6pm Central, FinBump nudges you on your phone and in the bell',
+          'A gentler second nudge follows at 9pm if the moment is still unwritten',
+          'Turn both off with one switch: Settings → Alerts tab → "Evening memory reminder"',
+        ],
+      },
+      {
+        heading: 'Look Back Over a Year',
+        bullets: [
+          'Explore → Year in Moments shows your last twelve months as one scroll, month by month',
+          'It is a view for reading, not for adding — the moments themselves live in Memory Moments',
+          'On a person\'s page, "See their year" opens the same view for just them',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'No Ugh — The Daily Word Game',
+    icon: 'Puzzle',
+    steps: [
+      {
+        heading: 'Find the Game',
+        bullets: [
+          'Tap No Ugh at the bottom of the app, or open Explore and tap No Ugh',
+          'Two fresh words land each day — one at midnight Eastern and one at noon Eastern',
+          'No Ugh is part of Premium, and it is included in the 10-day free trial, so you can play every word of the trial',
+          'When the trial ends without a plan, opening the game shows a Premium card — your scores and streaks stay saved',
+          'Two more games share the screen: Ugh Mode (one word against the clock — Fun Level 90 seconds, Really Good 60, Master 45, with a 10-second get-ready countdown) and Ugh Unplugged! (45 seconds to list every word that fits two shown letters)',
+        ],
+      },
+      {
+        heading: 'How a Word Works',
+        bullets: [
+          'The word is 4, 5, or 6 letters long',
+          'The clue is shape, not letters: round slots are vowels, square slots are consonants, and Y can fill either',
+          'Every guess must be a real word that fits that pattern — a word the game does not know, or one that does not fit the shape, does not use up a try',
+          'You get six tries for each word',
+        ],
+      },
+      {
+        heading: 'What the Colors Mean',
+        bullets: [
+          '🟢 Green = right letter, right slot',
+          '🟡 Yellow = the letter is in the word, but in another slot',
+          '⚪ Gray = the letter is not in the word at all',
+          'Tap the hint button for a vowel and its slot, then a consonant — hints lower that word\'s score',
+        ],
+      },
+      {
+        heading: 'Your Streak, Profile & Leaderboard',
+        bullets: [
+          'The streak card at the top counts the days in a row you have solved a word',
+          'Tap the person icon at the top right of the game for your player profile: wins, streaks, perfect solves, and every word you have played',
+          'The Leaderboard tab inside the game ranks you and your groups for the day',
+          'When a word is finished, tap Share to send your result as an emoji grid',
+        ],
+      },
+      {
+        heading: 'The Morning Reminder',
+        bullets: [
+          'One gentle push each morning says the day\'s word is ready',
+          'Turn it off in Settings → Alerts tab → "No Ugh daily reminder"',
+          'The general daily-push switch and your quiet hours silence it too',
+          'It is a game for fun — no prizes and no official rankings, just a nice little break in the day',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Progress, History, Search & Saved Items',
+    icon: 'TrendingUp',
+    steps: [
+      {
+        heading: 'Progress & History',
+        bullets: [
+          'Tap Explore at the bottom, then Progress & History',
+          'Progress: charts of your acts of support by week, month, and year (the charts are the Premium part)',
+          'History: a month-by-month log of acts you completed and gifts you bought, with a contact dropdown to filter',
+          'Timeline: everything in one newest-first feed — acts, milestones, notes, appreciation jots, and memory moments',
+          'History and Timeline are open to everyone',
+        ],
+      },
+      {
+        heading: 'Search',
+        bullets: [
+          'The search box at the top of Explore looks across acts, people, pets, events, gift ideas, milestones, notes, and trips at once',
+          'Results are grouped by kind, with a count for each',
+          'Tap a result to open that part of the app',
+        ],
+      },
+      {
+        heading: 'Saved Items',
+        bullets: [
+          'Explore → Saved Items is your list of specific things you want to buy later',
+          'Add a title and an optional link, and it stays until you buy it',
+          'Anything you save from Ideas or the AI gift finder lands here too',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Little Steps',
+    icon: 'Footprints',
+    steps: [
+      {
+        heading: 'A Guided First Few Weeks',
+        bullets: [
+          'Little Steps is ten small lessons on days 1, 2, 3, 5, 7, 14, 30, 45, 60, and 90',
+          'Each one appears as a card on Home the first time you open the app that day',
+          'The same lesson also arrives by email, with buttons that open the right screen',
+        ],
+      },
+      {
+        heading: 'Every Lesson Is a Real Action',
+        bullets: [
+          'You are never asked to read a page — you are asked to do one small thing',
+          'Like checking one item off your Today list, or saving a birthday',
+          'A lesson counts as done once FinBump sees you do it',
+        ],
+      },
+      {
+        heading: 'Turn It Off or Start Over',
+        bullets: [
+          'Explore → Little Steps explains the whole series',
+          'Settings → Account tab → Little Steps turns the lesson emails off',
+          'The same place lets you start the series over from day 1',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Your Data & Getting Help',
+    icon: 'ShieldCheck',
+    steps: [
+      {
+        heading: 'Who Can See Your Data',
+        bullets: [
+          'Your people, acts, events, gifts, trips, and notes belong to your account — no other user can browse them',
+          'The only sharing is what you choose: pairing with your partner, or a friend connection you consent to',
+          'Photos in a memory moment are private, shown only through short-lived links',
+        ],
+      },
+      {
+        heading: 'Export or Delete',
+        bullets: [
+          'Settings → Account tab → Data Export downloads everything as a JSON file',
+          'Settings → Account tab → Account Deletion permanently deletes your account — this cannot be undone',
+        ],
+      },
+      {
+        heading: 'Where to Get Help',
+        bullets: [
+          'Help & Chat answers questions about the app instantly — the Sparkles button at the top of Home, or Explore → Help & Chat',
+          'Settings → Account tab → Contact us writes straight to the support inbox',
+          'Explore → Suggest a Change sends an idea to the team',
+          'Explore → About Us tells the story behind FinBump',
         ],
       },
     ],
@@ -858,7 +1077,7 @@ export const GUIDE_DAILY_EXPECT = {
       bullets: [
         'The Home countdown card always shows your next occasion within 30 days',
         'Card-sending reminders appear 18 days before birthdays and anniversaries',
-        'On the day of the occasion, the countdown shows "Today!" with confetti 🎉',
+        'On the day of the occasion, the countdown shows "Today!" so you can reach out 🎉',
       ],
     },
   ],

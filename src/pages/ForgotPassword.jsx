@@ -92,7 +92,7 @@ export default function ForgotPassword() {
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="w-4 h-4 mr-2 " />
                 {t('auth.sending')}
               </>
             ) : cooldown > 0 ? (
@@ -132,7 +132,7 @@ export default function ForgotPassword() {
           <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="w-4 h-4 mr-2 " />
                 {t('auth.sending')}
               </>
             ) : (
@@ -141,6 +141,9 @@ export default function ForgotPassword() {
           </Button>
         </form>
       )}
+      <Button asChild variant="ghost" className="w-full h-11 mt-3 font-medium">
+        <Link to="/change-password">Know your current password? Change it</Link>
+      </Button>
     </AuthLayout>
   );
 }

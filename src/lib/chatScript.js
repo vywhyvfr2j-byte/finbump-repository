@@ -26,13 +26,13 @@ export const CHAT_SCRIPT = [
     id: 'act-reminders',
     keywords: ['reminder', 'act reminder', 'set up reminder', 'notification', 'cadence', 'interval', 'recurring'],
     question: 'How do I set up reminders for acts?',
-    answer: `When you create or edit an act, set its cadence — Every Day, Week, Month, or "One time" — and make sure "Notify" is on. FinBump will remind you when the act is due based on that cadence. For a "One time" act, pick the date it's for and FinBump schedules it as a single, non-recurring event with "Coming up" reminders at 30 days, 10 days, 3 days, and the day of. You can also toggle which notifications you receive in Settings → Alerts tab, including daily push notifications that summarize due acts and care reminders straight to your phone. Acts show as fresh, due, overdue, or drifting depending on how long since you last completed them.`,
+    answer: `When you create or edit an act, set how often it comes back — Daily, Weekly, Monthly, or a special occasion with a date. FinBump will remind you when the act is due based on that cadence. For a "One time" act, pick the date it's for and FinBump schedules it as a single, non-recurring event with "Coming up" reminders at 30 days, 10 days, 3 days, and the day of. You can also toggle which notifications you receive in Settings → Alerts tab, including daily push notifications that summarize due acts and care reminders straight to your phone. Acts show as fresh, due, overdue, or drifting depending on how long since you last completed them.`,
   },
   {
     id: 'cancel-subscription',
     keywords: ['cancel', 'subscription', 'refund', 'trial', 'billing', 'premium cancel'],
     question: 'How do I cancel my subscription?',
-    answer: `Go to Settings → Plan tab and tap "Cancel Subscription." This creates a cancellation request for review. During your free trial, there's no refund needed — access simply ends when the trial expires. After the trial, you'll receive a prorated refund for the remaining months, effective at the end of your current billing month. FinBump has two paid tiers: Basic ($9.49/year, or $29.99 one-time for Lifetime Basic) covers core relationship tracking, and Premium ($18.99/year, or $59.99 one-time for Lifetime Premium) adds the AI features, Grab a Meal group planning, and family pass sharing. Annual plans include a 7-day free trial. You can also move to a Lifetime pass (one-time payment, never renews) from the Plan tab.`,
+    answer: `Go to Settings → Plan tab and tap "Cancel Subscription." This creates a cancellation request for review. During your free trial, there's no refund needed — access simply ends when the trial expires. After the trial, canceling stops the next renewal — you keep access to the end of the period you already paid for, and no refund is issued for unused time. FinBump has two paid tiers: Basic ($9.49/year, or $28.49 one-time for Lifetime Basic) covers core relationship tracking, and Premium ($18.49/year, or $57.59 one-time for Lifetime Premium) adds the AI features, Grab a Meal group planning, and Family Vault sharing. Annual plans include a 10-day free trial. You can also move to a Lifetime pass (one-time payment, never renews) from the Plan tab.`,
   },
   {
     id: 'what-to-track',
@@ -50,7 +50,7 @@ export const CHAT_SCRIPT = [
     id: 'gift-tracker',
     keywords: ['gift', 'budget', 'tracker', 'present', 'gift idea', 'gift budget'],
     question: 'How does the gift tracker work?',
-    answer: `The Gift Tracker (Budget & Tracker) lets you save gift ideas with a title, link, price, category, occasion, and budget. Mark gifts as purchased or gifted as you go. You can track spending against a budget per person or per trip, and AI gift suggestions use the person's likes, notes, and preferences to recommend personalized ideas.`,
+    answer: `The Gift Tracker (Explore → Gifts) lets you save gift ideas with a title, link, price, category, occasion, and budget. Mark gifts as purchased or gifted as you go. You can track spending against a budget per person or per trip, and AI gift suggestions use the person's likes, notes, and preferences to recommend personalized ideas.`,
   },
   {
     id: 'prayer-reminders',
@@ -62,7 +62,7 @@ export const CHAT_SCRIPT = [
     id: 'acts',
     keywords: ['what is an act', 'how do acts work', 'act of support', 'acts of support', 'support act'],
     question: 'What are acts of support?',
-    answer: `Acts are recurring or one-time things you do for someone — like "Send a sweet text", "Plan a date night", or "Call mom". Each act has a cadence (Every Day, Week, Month, or "One time"), a category (act, prayer, health, or other), and an assigned person. Pick "One time" and a date for a special, non-recurring act — it shows on your calendar and gets "Coming up" reminders at 30, 10, 3, and 0 days out. Check acts off when done and the next due date updates automatically.`,
+    answer: `Acts are recurring or one-time things you do for someone — like "Send a sweet text", "Plan a date night", or "Call mom". Open Acts and tap "Create a new act from scratch" in the coral Create card. You pick what kind it is (act of kindness, prayer, health & personal, or other), who it is for — any of your connections, or "Someone else…" with a typed name — what you will do, and how often (Daily, Weekly, Monthly, or a special occasion with a date). The icon is chosen for you from the words you write. Pick "One time" and a date for a non-recurring act — it shows on your calendar and gets "Coming up" reminders at 30, 10, 3, and 0 days out. Check acts off when done and the next due date updates automatically.`,
   },
   {
     id: 'events',
@@ -154,7 +154,7 @@ Step 3 — Other people: Go to Explore → All People and tap the add (+) button
     id: 'onboarding',
     keywords: ['onboarding', 'get started', 'setup', 'first time', 'new user', 'how do i start'],
     question: 'How do I get started with FinBump?',
-    answer: `When you first open FinBump, onboarding asks you to choose a language — English or Español — then whether you're new or already set up. If you're new, it walks you through setting up your primary person (partner/spouse by default) — their name, birthday, anniversary, and three things they love. You can edit your own profile separately from My Profile (Explore → My Profile). After onboarding, the Home dashboard shows your acts of support, event reminders, and quick stats. The bottom navigation has five tabs — Home, Acts, Partner, Calendar, and Explore — and the Explore tab is a grid of every feature, grouped by category. You can also enable Daily encouragement and Daily push notifications from Settings or My Profile anytime.`,
+    answer: `When you first open FinBump, setup asks you to choose a language — English or Español — then whether you're new or already set up. If you're new, it asks for your name, then the people who matter most (up to three, each marked partner, family, or friend, with a birthday — and an anniversary for your partner). Next you can add pets, then set up your first act of kindness (who it is for and how often) and confirm it all. After that comes a short tour: what is already built in, which optional features you want (Memory Moments, Personal Notes, Care & Prayer, Scripture), an optional look at the Premium features, and a text-size choice. Everything can be changed later, and your own profile lives in My Profile (Explore → My Profile). The bottom navigation has five tabs — Home, Acts, Partner, Calendar, and Explore — and Explore is a grid of every feature, grouped by category.`,
   },
   {
     id: 'delete-account',
@@ -170,28 +170,28 @@ Step 3 — Other people: Go to Explore → All People and tap the add (+) button
   },
   {
     id: 'family-package',
-    keywords: ['family package', 'family pass', 'super family', 'family starter', 'share pass', 'share premium', 'give pass', 'gift pass', 'family plan', 'family subscription'],
-    question: 'What are Family Packages and how do I share passes?',
-    answer: `Family Packages bundle your own annual Premium with shareable passes for friends and family:
+    keywords: ['family vault', 'vault', 'family package', 'family pass', 'super family', 'family starter', 'share pass', 'share premium', 'give pass', 'gift pass', 'family plan', 'family subscription'],
+    question: 'What is the Family Vault and how do I share passes?',
+    answer: `The Family Vault covers you and the people you add, all on the same tier:
 
-• Family Starter ($29.99/year): You + 1 annual pass to share.
-• Family Package ($44.99/year): You + 3 annual passes to share.
-• Super Family Pass ($49.99/year): You + 4 annual passes to share.
+• Basic family: you and the first person you add pay $9.49/year each; every person after them pays $7.49/year.
+• Premium family: you and the first person you add pay $18.49/year each; every person after them pays $12.49/year.
 
-All three family packages renew at 15% off the current package price — a loyalty discount that applies automatically from year 2 onward.
+You choose how many people to add at checkout — 1 to 10 with the buttons, or type any larger number — and the whole Family Vault is one plan, never a mix of Basic and Premium. Lifetime Family Vault is three years of the yearly family total plus $2, paid once.
 
-To share a pass: Go to Settings → Plan tab → "Share your passes." Generate an annual code, optionally add who it's for, and a unique code is created. Copy or share the code via text. The recipient enters it in their FinBump app under Settings → Plan → "Redeem a pass" to unlock Premium for 1 year.`,
+At six connections your own cost drops to $0, and filling the Family Vault earns you a lifetime membership for yourself. The Family Vault itself stays on a yearly plan that renews each year with the card saved at checkout.
+
+To share access: Go to Settings → Plan tab → "Share your passes." Generate an annual code, optionally add who it's for, and a unique code is created. Copy or share the code via text. The recipient enters it in their FinBump app under Settings → Plan → "Redeem a pass" to unlock their seat for 1 year.`,
   },
   {
     id: 'lifetime-passes',
     keywords: ['lifetime', 'lifetime pass', 'lifetime premium', 'one-time', 'never renews', 'lifetime plan', 'lifetime essential', 'lifetime plus', 'lifetime family'],
     question: 'What are Lifetime passes and how do they work?',
-    answer: `Lifetime passes are one-time payments for permanent Premium access — they never renew and never expire. Available from Settings → Plan tab:
+    answer: `Lifetime passes are one-time payments for permanent access — Basic or Premium — and they never renew and never expire. Available from Settings → Plan tab:
 
-• Lifetime Basic ($29.99): permanent Basic for you.
-• Lifetime Premium ($59.99): permanent Premium for you.
-• Lifetime Plus ($119.99): permanent Premium for you + 2 annual passes to share.
-• Lifetime Family/Group Plan ($179.99): permanent Premium for you + 4 annual passes to share (add more people anytime for $10 each).
+• Lifetime Basic ($28.49): permanent Basic for you.
+• Lifetime Premium ($57.59): permanent Premium for you.
+• Lifetime Family Vault: your lifetime price once plus one year for each person you add — you are covered for life, and the people you add join for one year.
 
 If you're currently on a monthly subscription, you can upgrade to a lifetime pass within 60 days of your most recent payment and pay only the difference between the lifetime price and what you've already paid. Lifetime passes are a one-time charge — no subscription, no renewal, no cancellation needed.`,
   },
@@ -220,7 +220,7 @@ An annual pass lasts 1 year. Each code is single-use, so once it's redeemed it c
     question: 'How do I add a person using a free pass?',
     answer: `To add a person and give them a free Premium pass:
 
-1. First, make sure you have a Family Package (Settings → Plan tab). Your remaining passes show as "Annual passes" in the "Share your passes" section.
+1. First, make sure you have a Family Vault (Settings → Plan tab). Your remaining passes show as "Annual passes" in the "Share your passes" section.
 2. Go to Settings → Plan → "Share your passes" and generate an annual code. Optionally add their name in the "who is this pass for?" field so you can track it.
 3. Share the code with them via text or copy it.
 4. They download FinBump, create their account, and go to Settings → Plan → "Redeem a pass" to enter the code. They'll get Premium access linked to their own account.
@@ -464,7 +464,7 @@ answer: `There's a search box at the top of Progress & History that looks across
 id: 'global-search',
 keywords: ['search', 'find something', 'magnifier', 'look for', 'search all', 'where is my', 'how do i find'],
 question: 'What does Search cover?',
-answer: `Search (the magnifier at the top of Home) looks across your acts, people, pets, events, gift ideas, milestones, personal notes, and trips at once, grouping results by kind with a count for each. Tapping a result opens that part of the app — acts open your Acts list, people open Who You Love, gifts open Budget & Tracker, and so on — and "View all" opens the same place.`,
+answer: `Search (the search box at the top of Explore) looks across your acts, people, pets, events, gift ideas, milestones, personal notes, and trips at once, grouping results by kind with a count for each. Tapping a result opens that part of the app — acts open your Acts list, people open Who You Love, gifts open Gifts, and so on — and "View all" opens the same place.`,
 },
 {
 id: 'saved-items',
@@ -524,25 +524,25 @@ answer: `FinBump runs in your phone's browser and can be added to your home scre
 id: 'multiple-devices',
 keywords: ['multiple devices', 'another device', 'same data', 'other phone', 'tablet', 'two phones', 'different device'],
 question: 'Can I use FinBump on more than one device?',
-answer: `Yes — sign in with the same account and everything you've saved is there: people, acts, moments, cards, gifts, and trips. Give it a moment and pull down on Home to refresh if something looks behind. A few display choices (text size, high contrast, reduce motion) are set per device, so set those once on each device you use.`,
+answer: `Yes — sign in with the same account and everything you've saved is there: people, acts, moments, cards, gifts, and trips. Give it a moment and close and reopen the app if something looks behind. A few display choices (text size, high contrast, reduce motion) are set per device, so set those once on each device you use.`,
 },
 {
 id: 'access-code-screen',
 keywords: ['access code', 'invite only', 'sign up', 'signup', 'create an account', 'unlock', 'locked out', 'approval'],
 question: 'How do I create an account?',
-answer: `Anyone can join — no invite and no waiting for approval. Tap Get started on the welcome page, enter your email and a password (or continue with Google or Apple), then type the 6-digit code we email you. You're in straight away and can start adding the people you care about. Choose Basic or Premium whenever you're ready; annual plans come with a 7-day free trial.`,
+answer: `Anyone can join — no invite and no waiting for approval. Tap Get started on the welcome page, enter your email and a password (or continue with Google or Apple), then type the 6-digit code we email you. You're in straight away and can start adding the people you care about. Choose Basic or Premium whenever you're ready; annual plans come with a 10-day free trial.`,
 },
 {
 id: 'basic-vs-premium',
 keywords: ['basic vs premium', 'difference between basic and premium', 'which plan', 'what is premium', 'tiers', 'what do i get', 'plans'],
 question: 'What is the difference between Basic and Premium?',
-answer: `Basic ($9.49/year, or $29.99 once for Lifetime Basic) covers core relationship tracking: unlimited people, pets and groups; acts with reminders; the calendar and countdowns; the gift tracker; personal notes and the appreciation journal; prayer and care reminders; standard cards; and Progress & History. Premium ($18.99/year, or $59.99 once for Lifetime Premium) adds the AI features — the AI gift finder, Message Writer, Help & Chat assistant, and AI card art, plus the AI trip and meal plans — along with Grab a Meal and family pass sharing.`,
+answer: `Basic ($9.49/year, or $28.49 once for Lifetime Basic) covers core relationship tracking: unlimited people, pets and groups; acts with reminders; the calendar and countdowns; personal notes and the appreciation journal; prayer and care reminders; standard cards; and Progress & History. Premium ($18.49/year, or $57.59 once for Lifetime Premium) adds the gift tracker, the AI features — the AI gift finder, Message Writer, Help & Chat assistant, and AI card art, plus the AI trip and meal plans — along with Grab a Meal and Family Vault sharing.`,
 },
 {
 id: 'trial-and-refunds',
 keywords: ['trial end', 'free trial', 'refund', 'my trial', 'charged after', 'money back', 'trial has ended', 'when does my trial'],
 question: 'What happens when my free trial ends, and how do refunds work?',
-answer: `Annual plans include a 7-day free trial and nothing is charged during it. When the trial ends FinBump shows your plan options once ("Your free trial has ended") — pick a plan to keep going, or dismiss and decide later. To cancel, use Settings → Plan tab → "Cancel Subscription", which creates a request the team reviews: during the trial access simply ends when the trial does, and after the trial the refund is prorated for the unused months and takes effect at the end of your current billing period.`,
+answer: `Annual plans include a 10-day free trial and nothing is charged during it. When the trial ends FinBump shows your plan options once ("Your free trial has ended") — pick a plan to keep going, or dismiss and decide later. To cancel, use Settings → Plan tab → "Cancel Subscription", which creates a request the team reviews: during the trial access simply ends when the trial does, and after the trial you keep access to the end of the period you already paid for, with no refund for unused time.`,
 },
 {
 id: 'statement-and-card',
@@ -553,8 +553,8 @@ answer: `Charges are processed by our payment provider, Base44 Payments, and app
 {
 id: 'extra-person-addon',
 keywords: ['extra person', 'add another person', 'add more people', 'add more family', 'one more pass', 'ten dollars', 'extra pass'],
-question: 'How does the $10 extra person add-on work?',
-answer: `On the Lifetime Family/Group plan you can add extra people for $10 each, one-time, with no limit. Each add-on grants one more annual pass to share, and you'll find it with the passes in Settings → Plan tab.`,
+question: 'How does the Family Vault handle adding more people?',
+    answer: `The Family Vault is priced when you buy it: you choose how many people to add — 1 to 10 with the buttons, or type any larger number — and pay your own rate, your first connection at that same rate, and the discounted per-person price for each one after — all in one plan. A Lifetime Family Vault is three years of that yearly total plus $2, paid once. There is no separate per-person add-on — everyone is on the same plan from the start, and at six connections your own cost drops to $0.`,
 },
 {
 id: 'upgrade-to-lifetime',
@@ -572,7 +572,7 @@ answer: `AI features have a daily allowance so costs stay sustainable. The AI me
 id: 'which-ai-needs-premium',
 keywords: ['which ai features need premium', 'ai premium', 'what needs premium', 'premium features', 'what is premium only'],
 question: 'Which AI features need Premium?',
-answer: `The AI features are Premium: the AI gift finder, the Message Writer, the Help & Chat assistant, AI card art, the AI trip itinerary in the vacation planner, and Grab a Meal's AI plan. Everything else works on Basic — reminders, acts, the calendar, memory moments, the gift tracker, cards, and Progress & History.`,
+answer: `The AI features are Premium: the AI gift finder, the Message Writer, the Help & Chat assistant, AI card art, the AI trip itinerary in the vacation planner, and Grab a Meal's AI plan. The gift tracker is Premium too. Everything else works on Basic — reminders, acts, the calendar, memory moments, personal notes, cards, and Progress & History.`,
 },
 {
 id: 'trouble-invite-email',
@@ -602,7 +602,7 @@ answer: `Pull down on Home to refresh your data, and FinBump also checks for a n
 id: 'trouble-device-sync',
 keywords: ['not showing on other device', 'missing on my other phone', 'data not there', 'missing data', 'data not appearing'],
 question: 'My data isn\'t showing on my other device.',
-answer: `Everything you save belongs to your account, so signing in on another device shows the same people, acts, moments, gifts, and cards — give it a moment and pull down on Home to refresh. Check that you're signed in with the same account, and remember a few display choices (text size, high contrast, reduce motion) stay on the device you set them on.`,
+answer: `Everything you save belongs to your account, so signing in on another device shows the same people, acts, moments, gifts, and cards — give it a moment and close and reopen the app. Check that you're signed in with the same account, and remember a few display choices (text size, high contrast, reduce motion) stay on the device you set them on.`,
 },
 {
 id: 'trouble-buy-links',

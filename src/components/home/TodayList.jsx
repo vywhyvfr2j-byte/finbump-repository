@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import confetti from 'canvas-confetti';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { useCareReminders } from '@/hooks/useCareReminders';
 import { cardBuilderLink } from '@/lib/cardBuilderLink';
@@ -10,10 +9,6 @@ import { actStatus, HOME_OCCASION_WINDOW_DAYS } from '@/lib/keepsakeUtils';
 import { pulseCheck } from '@/lib/reward';
 import { useEnsureEntities } from '@/hooks/useEnsureEntities';
 import TodayRow from '@/components/home/TodayRow';
-
-// Occasions already celebrated this session — the confetti burst fires once per
-// occasion, not every time the user comes back to Home.
-const celebratedOccasions = new Set();
 
 // How many rows Home shows before the rest wait behind one tap.
 const VISIBLE_ROWS = 3;
@@ -98,9 +93,9 @@ export default function TodayList({ acts = [], personReminders = [] }) {
           key: `act-${a.id}`,
           emoji: a.emoji || '💛',
           title: a.name,
-          // Never leave the who-line blank — an act nobody is linked to is labelled
-          // the same way the Acts page labels it.
-          subtitle: who ? t('today.forName', { name: who }) : t('act.general'),
+          // The who-line only appears when the act is for someone; an act with no
+          // person carries no placeholder label.
+          subtitle: who ? t('today.forName', { name: who }) : null,
           action: t('today.markDone'),
           check: true,
           priority: overdue ? 96 : 86,
@@ -157,24 +152,6 @@ export default function TodayList({ acts = [], personReminders = [] }) {
       .sort((a, b) => b.priority - a.priority);
   }, [acts, careItems, personReminders, people, checkOffAct, navigate, t, handledActIds, personalNotes, myPreferences]);
 
-  // A birthday or anniversary happening today still gets its little burst of
-  // confetti — it just fires from the Today list now.
-  useEffect(() => {
-    const dayOf = personReminders.find((r) => r.days === 0);
-    if (!dayOf) return;
-    const key = `${dayOf.key}-${dayOf.date}`;
-    if (celebratedOccasions.has(key)) return;
-    celebratedOccasions.add(key);
-    confetti({
-      particleCount: 50,
-      spread: 60,
-      origin: { y: 0.35 },
-      colors: ['#E87878', '#FFD93D', '#18A999', '#FF6B6B'],
-      disableForReducedMotion: true,
-      scalar: 0.8,
-    });
-  }, [personReminders]);
-
   const visible = expanded ? items : items.slice(0, VISIBLE_ROWS);
 
   return (
@@ -211,7 +188,7 @@ export default function TodayList({ acts = [], personReminders = [] }) {
                 className="w-full flex items-center justify-center gap-1 min-h-[44px] -my-2 text-xs font-medium text-primary"
               >
                 {expanded ? t('today.less') : t('today.more', { count: items.length - VISIBLE_ROWS })}
-                <ChevronDown size={14} className={expanded ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                <ChevronDown size={14} className={expanded ? 'rotate-180 ' : ''} />
               </button>
             )}
           </div>

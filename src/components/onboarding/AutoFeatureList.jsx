@@ -12,7 +12,14 @@ export default function AutoFeatureList({ items }) {
         <div key={item.name} className="flex items-start gap-2.5 px-3.5 py-2.5">
           <Check size={15} className="mt-[3px] shrink-0 text-primary" />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-foreground leading-snug">{item.name}</p>
+            <p className="text-sm font-semibold text-foreground leading-snug">
+              {item.name}
+              {item.premium && (
+                <span className="ml-1.5 align-middle text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-primary/15 text-primary">
+                  Premium
+                </span>
+              )}
+            </p>
             <p className="text-xs text-muted-foreground leading-snug">{item.desc}</p>
           </div>
         </div>

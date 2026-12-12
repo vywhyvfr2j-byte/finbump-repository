@@ -7,7 +7,7 @@ import { useKeepsake } from '@/lib/keepsakeStore';
 //
 // - textSize: sets font-size on <html> so rem-based Tailwind scales up.
 // - highContrast: adds a class that boosts border opacity and text color.
-// - reduceMotion: disables framer-motion animations via a CSS class.
+// - reduceMotion: shortens every remaining transition via a CSS class.
 export function useAccessibilityApplier() {
   const { settings } = useKeepsake();
   const acc = settings.accessibility || {};

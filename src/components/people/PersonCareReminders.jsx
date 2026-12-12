@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -77,21 +77,13 @@ export default function PersonCareReminders({ person, onUpdate }) {
           className="min-h-[60px]"
         />
         <div className="flex items-center gap-2">
-          <Select
+          <ResponsiveSelect
             value={cadenceValue(person.healthReminderDays)}
             onValueChange={(v) => setCadence('healthReminderDays', v)}
-          >
-            <SelectTrigger className="h-9 flex-1" aria-label="Health check-in cadence">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {CADENCE_OPTIONS.map((o) => (
-                <SelectItem key={o.value} value={o.value}>
-                  {o.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={CADENCE_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+            ariaLabel="Health check-in cadence"
+            className="h-9 flex-1"
+          />
           <Button
             variant="outline"
             size="sm"

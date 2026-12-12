@@ -84,7 +84,7 @@ export default function OutlookContactsSync() {
   if (connected === null) {
     return (
       <div className="flex items-center justify-center py-5">
-        <Loader2 className="animate-spin text-muted-foreground" size={18} />
+        <Loader2 className=" text-muted-foreground" size={18} />
       </div>
     );
   }
@@ -108,7 +108,7 @@ export default function OutlookContactsSync() {
         Outlook connected — {outlookCount > 0 ? `${outlookCount} contacts available` : 'ready to sync'}. Syncing adds new contacts and fills in missing birthdays, anniversaries, and phones for existing ones (it never overwrites what you've already entered).
       </p>
       <Button onClick={handleSync} disabled={syncing} className="w-full h-11 gap-2">
-        {syncing ? <Loader2 className="animate-spin" size={16} /> : <RefreshCw size={16} />}
+        {syncing ? <Loader2 className="" size={16} /> : <RefreshCw size={16} />}
         {syncing ? 'Syncing…' : 'Sync contacts now'}
       </Button>
       {result && (
@@ -119,9 +119,9 @@ export default function OutlookContactsSync() {
       <button
         onClick={handleDisconnect}
         disabled={disconnecting}
-        className="w-full flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors py-1"
+        className="w-full flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-destructive  py-1"
       >
-        {disconnecting ? <Loader2 className="animate-spin" size={12} /> : <Unlink size={12} />}
+        {disconnecting ? <Loader2 className="" size={12} /> : <Unlink size={12} />}
         Disconnect Outlook
       </button>
     </div>

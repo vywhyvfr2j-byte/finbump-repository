@@ -143,7 +143,7 @@ export default function SectionResults({ query }) {
                   </span>
                   <ChevronDown
                     size={15}
-                    className={`shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}
+                    className={`shrink-0 text-muted-foreground  ${open ? 'rotate-180' : ''}`}
                   />
                 </button>
 

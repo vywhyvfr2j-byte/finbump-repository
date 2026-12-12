@@ -53,7 +53,7 @@ export default function TripBudget({ trip, onAddCategory, onUpdateCategory, onDe
           <>
             <div className="h-2 rounded-full bg-muted overflow-hidden">
               <div
-                className={`h-full transition-all ${over ? 'bg-destructive' : 'bg-primary'}`}
+                className={`h-full  ${over ? 'bg-destructive' : 'bg-primary'}`}
                 style={{ width: `${pct}%` }}
               />
             </div>

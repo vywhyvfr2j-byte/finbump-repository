@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { startCheckout } from '@/lib/checkout';
 import { trialProgress, planLabel, planPrice, TRIAL_DAYS } from '@/lib/trialPlans';
+import { paymentAsksPaused } from '@/lib/paymentPause';
 import { Crown, CalendarClock, CreditCard, ShieldCheck, Loader2, ChevronRight } from 'lucide-react';
 
 const fmtDate = (d) =>
@@ -102,7 +103,7 @@ export default function TrialStatusCard({ purchase, onChanged }) {
         <div>
           <div className="h-2 rounded-full bg-secondary overflow-hidden">
             <div
-              className="h-full rounded-full bg-primary transition-all"
+              className="h-full rounded-full bg-primary "
               style={{ width: `${progress.percent}%` }}
             />
           </div>
@@ -132,16 +133,18 @@ export default function TrialStatusCard({ purchase, onChanged }) {
 
         {!canceled && (
           <div className="space-y-2">
-            <Button onClick={payNow} disabled={paying || canceling} className="w-full h-11 rounded-xl">
-              {paying ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Opening checkout…
-                </>
-              ) : (
-                <>Pay now{price ? ` — ${price}` : ''} and keep {label}</>
-              )}
-            </Button>
+            {!paymentAsksPaused() && (
+              <Button onClick={payNow} disabled={paying || canceling} className="w-full h-11 rounded-xl">
+                {paying ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 " />
+                    Opening checkout…
+                  </>
+                ) : (
+                  <>Pay now{price ? ` — ${price}` : ''} and keep {label}</>
+                )}
+              </Button>
+            )}
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="outline" className="w-full h-10 rounded-xl" disabled={canceling || paying}>
@@ -185,13 +188,15 @@ export default function TrialStatusCard({ purchase, onChanged }) {
             See your trial dashboard
             <ChevronRight size={12} />
           </Link>
-          <Link
-            to="/paywall"
-            className="flex items-center gap-1 text-[11px] font-medium text-primary py-1"
-          >
-            Pay now / other plans
-            <ChevronRight size={12} />
-          </Link>
+          {!paymentAsksPaused() && (
+            <Link
+              to="/paywall"
+              className="flex items-center gap-1 text-[11px] font-medium text-primary py-1"
+            >
+              Pay now / other plans
+              <ChevronRight size={12} />
+            </Link>
+          )}
         </div>
       </div>
     </div>

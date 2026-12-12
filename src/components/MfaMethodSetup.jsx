@@ -106,7 +106,7 @@ export default function MfaMethodSetup({ session, method, onDone, onBack, signIn
     <div className="grid grid-cols-2 gap-3 pt-2">
       <Button variant="outline" className="h-11" disabled={busy} onClick={onSecondary}>{secondary}</Button>
       <Button className="h-11" disabled={busy || disabled} onClick={onPrimary}>
-        {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+        {busy && <Loader2 className="w-4 h-4 mr-2 " />}
         {primary}
       </Button>
     </div>
@@ -117,7 +117,7 @@ export default function MfaMethodSetup({ session, method, onDone, onBack, signIn
       <div className="space-y-4">
         <h2 className="text-lg font-semibold text-center">Set up your authenticator app</h2>
         <MfaNotice error={error} signInPath={signInPath} />
-        {!setup && !error && <Loader2 className="mx-auto w-6 h-6 animate-spin text-muted-foreground" />}
+        {!setup && !error && <Loader2 className="mx-auto w-6 h-6  text-muted-foreground" />}
         {setup && (isTouchDevice() ? (
           <div className="space-y-3 text-sm">
             <ol className="list-decimal pl-5 space-y-1 text-muted-foreground">

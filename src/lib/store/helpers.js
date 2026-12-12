@@ -235,3 +235,13 @@ export async function migrateLegacyData(legacy, entities) {
 
   return { newPeople, newMovies, newBooks, newSeries, newTreats };
 }
+
+// An admin's list read returns every account's records, so a shared collection
+// is narrowed to the signed-in account. A regular member's reads are already
+// limited by row-level security, so this changes nothing for them. Records with
+// no owner (older data, or an optimistic local entry) are kept so nothing
+// silently disappears.
+export function ownRecords(list, accountId) {
+  if (!accountId) return list || [];
+  return (list || []).filter((r) => !r.created_by_id || r.created_by_id === accountId);
+}

@@ -4,7 +4,7 @@ import { FEATURE_FLAGS, APP_VERSION } from '@/lib/appConfig';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { useToast } from '@/components/ui/use-toast';
 import { Shield, Flag, Bell, Tag, Wrench, RefreshCw, Save } from 'lucide-react';
 
@@ -116,16 +116,17 @@ export default function OpsControlPanel() {
                 placeholder="e.g. We're aware of an issue with gift syncing, working on it."
                 className="h-10"
               />
-              <Select value={statusLevel} onValueChange={setStatusLevel}>
-                <SelectTrigger className="h-10">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="info">Info (blue)</SelectItem>
-                  <SelectItem value="warning">Warning (amber)</SelectItem>
-                  <SelectItem value="critical">Critical (red)</SelectItem>
-                </SelectContent>
-              </Select>
+              <ResponsiveSelect
+                value={statusLevel}
+                onValueChange={setStatusLevel}
+                options={[
+                  { value: 'info', label: 'Info (blue)' },
+                  { value: 'warning', label: 'Warning (amber)' },
+                  { value: 'critical', label: 'Critical (red)' },
+                ]}
+                ariaLabel="Status level"
+                className="h-10"
+              />
             </div>
 
             {/* Minimum version gate */}
@@ -154,17 +155,18 @@ export default function OpsControlPanel() {
                   <p className="text-xs text-muted-foreground">% of users who can access non-core features</p>
                 </div>
               </div>
-              <Select value={String(rolloutPercentage)} onValueChange={(v) => setRolloutPercentage(Number(v))}>
-                <SelectTrigger className="h-10">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">1% — canary</SelectItem>
-                  <SelectItem value="10">10% — early</SelectItem>
-                  <SelectItem value="50">50% — half</SelectItem>
-                  <SelectItem value="100">100% — full</SelectItem>
-                </SelectContent>
-              </Select>
+              <ResponsiveSelect
+                value={String(rolloutPercentage)}
+                onValueChange={(v) => setRolloutPercentage(Number(v))}
+                options={[
+                  { value: '1', label: '1% — canary' },
+                  { value: '10', label: '10% — early' },
+                  { value: '50', label: '50% — half' },
+                  { value: '100', label: '100% — full' },
+                ]}
+                ariaLabel="Rollout percentage"
+                className="h-10"
+              />
             </div>
 
             <Button onClick={save} disabled={saving} className="w-full h-11 rounded-xl mt-2">

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ACT_CATEGORIES } from '@/lib/actTags';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
 // A compact filter row for the Home acts list: a contacts dropdown (replaces
@@ -12,7 +12,7 @@ export default function HomeActFilters({ people, acts, filter, onChange }) {
     <button
       type="button"
       onClick={onClick}
-      className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors whitespace-nowrap ${
+      className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border  whitespace-nowrap ${
         active
           ? 'bg-primary text-primary-foreground border-primary'
           : 'bg-card text-foreground border-border hover:bg-secondary/60'
@@ -31,7 +31,7 @@ export default function HomeActFilters({ people, acts, filter, onChange }) {
 
   return (
     <div className="space-y-2 -mx-1 px-1 pb-1">
-      <Select
+      <ResponsiveSelect
         value={selectedValue}
         onValueChange={(val) => {
           if (val === 'all') onChange({ type: 'all' });
@@ -40,19 +40,14 @@ export default function HomeActFilters({ people, acts, filter, onChange }) {
             if (p) onChange({ type: 'person', personId: p.id, name: p.name });
           }
         }}
-      >
-        <SelectTrigger className="h-9 w-full rounded-full text-sm">
-          <SelectValue placeholder={t('home.allContacts')} />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{t('home.allContacts')}</SelectItem>
-          {sortedPeople.map((p) => (
-            <SelectItem key={p.id} value={p.id}>
-              {p.preferredName || p.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        options={[
+          { value: 'all', label: t('home.allContacts') },
+          ...sortedPeople.map((p) => ({ value: p.id, label: p.preferredName || p.name })),
+        ]}
+        placeholder={t('home.allContacts')}
+        ariaLabel={t('home.allContacts')}
+        className="h-9 w-full rounded-full text-sm"
+      />
       <div className="flex flex-wrap gap-1.5">
         <Chip active={filter.type === 'all'} onClick={() => onChange({ type: 'all' })}>
           {t('home.filterAll')}

@@ -20,7 +20,7 @@ export default async function(req) {
     // Per-user daily cap to prevent runaway credit spend.
     const rate = await checkAiRateLimit(base44, user.id, 'generate-message');
     if (!rate.allowed) {
-      return Response.json({ error: 'Daily AI limit reached', limit: rate.limit }, { status: 429 });
+      return Response.json({ error: rate.message, limit: rate.limit, paidLimit: rate.paidLimit, isTrial: rate.isTrial }, { status: 429 });
     }
 
     const body = await req.json();

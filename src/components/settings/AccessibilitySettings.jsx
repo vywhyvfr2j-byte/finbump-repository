@@ -1,7 +1,7 @@
 import React from 'react';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { Switch } from '@/components/ui/switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Eye, Type, Contrast } from 'lucide-react';
 
 // Accessibility settings for users who need larger text, higher contrast,
@@ -27,16 +27,17 @@ export default function AccessibilitySettings() {
             <p className="text-xs text-muted-foreground mt-0.5">Make all text larger for easier reading</p>
           </div>
         </div>
-        <Select value={acc.textSize || 'normal'} onValueChange={(v) => update({ textSize: v })}>
-          <SelectTrigger className="ml-auto h-9 w-auto min-w-[7rem] shrink-0" aria-label="Text size">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="normal">Normal</SelectItem>
-            <SelectItem value="large">Large</SelectItem>
-            <SelectItem value="xlarge">Extra large</SelectItem>
-          </SelectContent>
-        </Select>
+        <ResponsiveSelect
+          value={acc.textSize || 'normal'}
+          onValueChange={(v) => update({ textSize: v })}
+          options={[
+            { value: 'normal', label: 'Normal' },
+            { value: 'large', label: 'Large' },
+            { value: 'xlarge', label: 'Extra large' },
+          ]}
+          ariaLabel="Text size"
+          className="ml-auto h-9 w-auto min-w-[7rem] shrink-0"
+        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4">

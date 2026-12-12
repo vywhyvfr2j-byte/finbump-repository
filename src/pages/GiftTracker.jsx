@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { base44 } from '@/api/base44Client';
 import TopNav from '@/components/TopNav';
-import PullToRefresh from '@/components/PullToRefresh';
 import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -13,10 +12,12 @@ import CategoryAddPanel from '@/components/gifts/CategoryAddPanel';
 import GiftIdeaItem from '@/components/gifts/GiftIdeaItem';
 import BulkActionBar from '@/components/gifts/BulkActionBar';
 import GiftTemplates from '@/components/gifts/GiftTemplates';
+import GiftOptionsGrid from '@/components/gifts/GiftOptionsGrid';
+import SampleRecommendations from '@/components/ideas/SampleRecommendations';
 import { useFeatureTracking } from '@/hooks/useFeatureTracking';
 import { CATEGORIES, CATEGORY_ICONS, OCCASIONS } from '@/lib/giftConstants';
 import { Sparkles, Search, X } from 'lucide-react';
-import { sortPeopleForPicker } from '@/lib/peopleConstants';
+import { sortPeopleForPicker, defaultPersonId } from '@/lib/peopleConstants';
 import EmptyState from '@/components/EmptyState';
 import AffiliateDisclosure from '@/components/AffiliateDisclosure';
 import { KsGifts } from '@/components/icons/KsIcons';
@@ -33,7 +34,11 @@ export default function GiftTracker({ title, showBudgetSummary = true }) {
   const budgetParam = urlParams.get('budget') === '1';
   const sortedPeople = sortPeopleForPicker(people);
   const [selectedPersonId, setSelectedPersonId] = useState(
-    () => people.find((p) => p.name === personParam)?.id || sortedPeople[0]?.id || ''
+    () =>
+      people.find((p) => p.name === personParam)?.id ||
+      defaultPersonId(people) ||
+      sortedPeople[0]?.id ||
+      ''
   );
   const [filter, setFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -46,7 +51,7 @@ export default function GiftTracker({ title, showBudgetSummary = true }) {
     if (!sortedPeople.length) return;
     if (!selectedPersonId || !people.find((p) => p.id === selectedPersonId)) {
       const fromQuery = people.find((p) => p.name === personParam);
-      setSelectedPersonId(fromQuery?.id || sortedPeople[0].id);
+      setSelectedPersonId(fromQuery?.id || defaultPersonId(people) || sortedPeople[0].id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sortedPeople, selectedPersonId, personParam]);
@@ -67,7 +72,7 @@ export default function GiftTracker({ title, showBudgetSummary = true }) {
     setSelectedPersonId(id);
     setFilter('All');
     setTimeout(() => {
-      giftListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      giftListRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
     }, 60);
   };
   const goToPersonBudget = (row) => {
@@ -75,7 +80,7 @@ export default function GiftTracker({ title, showBudgetSummary = true }) {
     setFilter('All');
     setBudgetOpenSignal((s) => s + 1);
     setTimeout(() => {
-      budgetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      budgetRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
     }, 60);
   };
 
@@ -107,7 +112,7 @@ export default function GiftTracker({ title, showBudgetSummary = true }) {
   // straight to the per-person budget section.
   useEffect(() => {
     if (!budgetParam || !matchedPerson) return;
-    const t = setTimeout(() => budgetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    const t = setTimeout(() => budgetRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' }), 120);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [budgetParam, matchedPerson]);
@@ -436,24 +441,30 @@ export default function GiftTracker({ title, showBudgetSummary = true }) {
     clearSelection();
   };
   const bulkSetStatus = (status) => {
-    [...selectedIds].forEach((id) =>
+    const byId = new Map(giftIdeas.map((g) => [g.id, g]));
+    [...selectedIds].forEach((id) => {
+      const g = byId.get(id);
+      const bought = status !== 'Idea';
       updateGiftIdea(id, {
-        purchased: status !== 'Idea',
+        purchased: bought,
         gifted: status === 'Gifted',
         giftedAt: status === 'Gifted' ? new Date().toISOString() : null,
-        purchasedAt: status !== 'Idea' ? new Date().toISOString() : null,
-      })
-    );
+        purchasedAt: bought ? new Date().toISOString() : null,
+        // Buying records the item's cost, so it deducts from the person's
+        // budget and the holiday total straight away.
+        ...(bought && g && g.actualCost == null && g.budget != null ? { actualCost: g.budget } : {}),
+      });
+    });
     clearSelection();
   };
 
   const subtitle = matchedPerson ? t('gifts.subtitleFor', { name: selectedPerson }) : t('gifts.noPersonSelected');
 
   return (
-    <div className={`min-h-[100dvh] bg-background max-w-[440px] mx-auto ${selectedIds.size > 0 ? 'pb-44' : 'pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]'}`}>
+    <div className={`min-h-[100dvh] bg-background max-w-[440px] sm:max-w-[600px] lg:max-w-[680px] mx-auto ${selectedIds.size > 0 ? 'pb-44' : 'pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]'}`}>
       <TopNav title={resolvedTitle} subtitle={subtitle} />
 
-      <PullToRefresh>
+      <div className="relative">
       {showBudgetSummary && <GiftSpendingSummary hideLink onRowClick={goToPersonBudget} />}
       <div className="px-5 mt-2">
         {/* Global search — searches across all people and categories by title or category */}
@@ -490,6 +501,10 @@ export default function GiftTracker({ title, showBudgetSummary = true }) {
             />
           </div>
         )}
+
+        {/* Gift finder — personalized retailer searches for the selected person.
+            Lives here so finding an idea and tracking it are one page. */}
+        {matchedPerson && <GiftOptionsGrid person={matchedPerson} />}
 
         {/* Quick add an idea (merged from the old Gift Ideas page) */}
         <div className="rounded-2xl border p-4 space-y-2.5 mb-5 shadow-card ks-card-tint">
@@ -690,6 +705,7 @@ export default function GiftTracker({ title, showBudgetSummary = true }) {
               onSaveEdit={updateGiftIdea}
               selected={selectedIds.has(g.id)}
               onToggleSelect={toggleSelect}
+              store={(myPreferences.shoppingLocations || []).find(Boolean)}
             />
           ))}
           {filteredIdeas.length === 0 && (
@@ -702,8 +718,10 @@ export default function GiftTracker({ title, showBudgetSummary = true }) {
           {filteredIdeas.length > 0 && <AffiliateDisclosure />}
         </div>
         </div>
+
+        <SampleRecommendations />
       </div>
-      </PullToRefresh>
+      </div>
 
       <BulkActionBar
         count={selectedIds.size}

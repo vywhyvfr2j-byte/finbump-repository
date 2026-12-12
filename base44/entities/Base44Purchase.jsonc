@@ -34,7 +34,8 @@
     },
     "quantity": {
       "type": "number",
-      "default": 1
+      "default": 1,
+      "description": "Units bought. For a family plan this is the number of additional people added at checkout, which is how the webhook grants one pass per person and detects the six-person lifetime threshold."
     },
     "amount": {
       "type": "string",
@@ -66,6 +67,10 @@
       "type": "string",
       "format": "date-time",
       "description": "When this subscription was last read back from Base44 Payments, so a stale flag is visible rather than trusted."
+    },
+    "grantsLifetimeTier": {
+      "type": "string",
+      "description": "Lifetime tier this purchase earned the buyer permanently, written by the webhook. A family purchaser who added all six people earns lifetime access for themselves, which must survive the family's yearly plan ending \u2014 the entitlement check reads this field."
     },
     "paidAt": {
       "type": "string",

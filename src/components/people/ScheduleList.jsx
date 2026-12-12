@@ -78,7 +78,7 @@ export default function ScheduleList({ personName, personId }) {
                   </div>
                   <button
                     onClick={() => navigate(`/add-act?editId=${a.id}`)}
-                    className="w-11 h-11 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors shrink-0"
+                    className="w-11 h-11 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground  shrink-0"
                     aria-label="Edit item"
                   >
                     <Pencil size={16} />
@@ -88,7 +88,7 @@ export default function ScheduleList({ personName, personId }) {
                       const answer = await confirm({ title: `Remove "${a.name}"?`, confirmLabel: 'Remove' });
                       if (answer) deleteAct(a.id);
                     }}
-                    className="w-11 h-11 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors shrink-0"
+                    className="w-11 h-11 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive  shrink-0"
                     aria-label="Delete item"
                   >
                     <Trash2 size={16} />

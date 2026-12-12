@@ -53,11 +53,11 @@
     "effectiveDate": {
       "type": "string",
       "format": "date-time",
-      "description": "Calculated end-of-month cancellation date"
+      "description": "The day the paid period ends and access stops"
     },
     "refundAmount": {
       "type": "number",
-      "description": "Calculated prorated refund amount"
+      "description": "Always 0: FinBump issues no prorated refunds on any plan, the Family Vault included. Kept so existing records and the admin screen still line up."
     },
     "annualPrice": {
       "type": "number",

@@ -1,0 +1,64 @@
+{
+  "name": "InviteNudge",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "type": "string",
+      "description": "Member who was sent an invite to pass along. Stamped server-side by send-invite-nudges from the member's own record, never chosen by the client."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "family",
+        "individual"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "description": "family = a paid family seat with nobody on it; individual = a member on their own plan, invited to bring a friend. Each kind is limited to once per 120 days per member."
+    },
+    "sentAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the invite email went out. The next invite of the same kind is only sent 120 days after this."
+    },
+    "code": {
+      "type": "string",
+      "description": "The pass code the family email carried, so the record shows what was handed out. Empty for an individual invite, which carries no code."
+    }
+  },
+  "required": [
+    "userId",
+    "kind"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.userId": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

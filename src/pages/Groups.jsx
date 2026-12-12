@@ -86,7 +86,7 @@ export default function Groups() {
                     key={c.key}
                     type="button"
                     onClick={() => setColor(c.key)}
-                    className={`w-11 h-11 -m-1 rounded-full ${c.dot} border-2 transition-transform ${color === c.key ? 'scale-110 border-foreground/40' : 'border-transparent'}`}
+                    className={`w-11 h-11 -m-1 rounded-full ${c.dot} border-2  ${color === c.key ? 'scale-110 border-foreground/40' : 'border-transparent'}`}
                     aria-label={c.label}
                   />
                 ))}

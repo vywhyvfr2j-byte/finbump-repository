@@ -1,5 +1,8 @@
 import { actStatus, daysUntil, collectOccasions } from '@/lib/keepsakeUtils';
 import { nextRemembrance, remembranceLeadDays } from '@/lib/remembrance';
+import { classifyRelation } from '@/lib/peopleConstants';
+import { resolveCheckInDays, checkInCadenceLabel } from '@/lib/content/relationshipCheckIns';
+import { encouragementDayKey } from '@/lib/dailyContent';
 
 const DEFAULT_REMINDER_DAYS = [30, 7, 3];
 const DEFAULT_GIFT_SEARCH_DAYS = [30, 14, 7];
@@ -314,6 +317,33 @@ export function buildNotifications({ acts, events, milestones, giftIdeas, people
     });
   }
 
+  // Relationship check-in — at the cadence the user chose (three weeks by
+  // default), one warm invitation to pause and
+  // look at how the user is nurturing their partnership, and whether they have
+  // been fully present in it. Measured from the last saved check-in; a partner
+  // the user has never checked in on is invited straight away, so the habit
+  // starts the moment they add them rather than three weeks later.
+  const partner = (people || []).find((p) => classifyRelation(p.relation) === 'partner');
+  if (partner && settings.notifyRelationshipCheckIn !== false) {
+    const cadence = resolveCheckInDays(settings.relationshipCheckInDays);
+    const checkIns = (personalNotes || []).filter((n) => n.type === 'relationship_checkin');
+    const lastAt = checkIns.map((n) => n.created_date || n.createdAt).filter(Boolean).sort().pop();
+    const days = lastAt
+      ? Math.floor((now.getTime() - new Date(lastAt).getTime()) / 86400000)
+      : cadence;
+    if (!Number.isNaN(days) && days >= cadence) {
+      const name = partner.preferredName || partner.name || 'your partner';
+      out.push({
+        id: `relationship-checkin-${lastAt ? String(lastAt).slice(0, 10) : 'first'}`,
+        title: `A minute for you and ${name}`,
+        body: `It's been ${checkInCadenceLabel(cadence)}. Take a minute to think about how you're nurturing your relationship with ${name} — and whether you've been fully present. Tap to check in.`,
+        type: 'relationship', itemId: 'relationship-checkin', personId: partner.id, personName: name,
+        route: '/relationship-checkin',
+        severity: 'low', createdAt: now.toISOString(),
+      });
+    }
+  }
+
   // Daily personal notes reminder — a gentle once-per-day nudge to jot down a
   // memory or feeling, with a direct link to the Personal Notes page.
   if (settings.notifyPersonalNotes !== false) {
@@ -331,7 +361,9 @@ export function buildNotifications({ acts, events, milestones, giftIdeas, people
   // default, and switchable off in Settings. Content is picked once per day and
   // never repeated.
   if (settings.dailyEncouragement && dailyEncouragementContent) {
-    const today = localDayStr(now);
+    // Same 6am boundary as the picker, so the ids change exactly when the
+    // content does — never a duplicate verse at midnight.
+    const today = encouragementDayKey(now);
     if (settings.encouragementStory !== false && dailyEncouragementContent.story) {
       out.push({
         id: `encouragement-story-${today}`,
@@ -340,6 +372,15 @@ export function buildNotifications({ acts, events, milestones, giftIdeas, people
           ? `${dailyEncouragementContent.story}\n\nSource: ${dailyEncouragementContent.storySource}`
           : dailyEncouragementContent.story,
         type: 'encouragement', itemId: 'encouragement-story', personId: null,
+        severity: 'low', createdAt: now.toISOString(),
+      });
+    }
+    if (settings.encouragementJoke !== false && dailyEncouragementContent.joke) {
+      out.push({
+        id: `encouragement-joke-${today}`,
+        title: 'A joke for today',
+        body: dailyEncouragementContent.joke,
+        type: 'encouragement', itemId: 'encouragement-joke', personId: null,
         severity: 'low', createdAt: now.toISOString(),
       });
     }

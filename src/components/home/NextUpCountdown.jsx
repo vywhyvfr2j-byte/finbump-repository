@@ -1,18 +1,11 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import confetti from 'canvas-confetti';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { usePersonDateReminders } from '@/hooks/usePersonDateReminders';
 import { daysUntil, showsOnHomeRhythm } from '@/lib/keepsakeUtils';
 import { cardBuilderLink } from '@/lib/cardBuilderLink';
 import { Cake, Heart, Gift, ChevronRight } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
-
-// Track which day-of occasions have already celebrated this session so
-// confetti only fires once per occasion — not every time the user navigates
-// back to Home.
-const celebratedOccasions = new Set();
 
 const OCCASION_META = {
   birthday: { emoji: '🎂', label: 'Birthday', icon: Cake, occasionKey: 'birthday' },
@@ -94,24 +87,9 @@ export default function NextUpCountdown() {
     };
   }, [personReminders, events, pets]);
 
-  // Celebrate day-of occasions with a confetti burst when the hero first
-  // appears — reinforces the "never forget to show up" promise. Called before
-  // the early return so the hook order stays stable across renders.
+  // A day-of occasion is simply stated in the hero; nothing is drawn over the
+  // screen. Computed before the early return so the hook order stays stable.
   const isToday = next?.next?.days === 0;
-  useEffect(() => {
-    if (!isToday) return;
-    const occasionKey = `${next.next.kind}-${next.next.name}-${next.next.date}`;
-    if (celebratedOccasions.has(occasionKey)) return;
-    celebratedOccasions.add(occasionKey);
-    confetti({
-      particleCount: 50,
-      spread: 60,
-      origin: { y: 0.35 },
-      colors: ['#E87878', '#FFD93D', '#18A999', '#FF6B6B'],
-      disableForReducedMotion: true,
-      scalar: 0.8,
-    });
-  }, [isToday]);
 
   if (!next) return null;
 
@@ -133,15 +111,10 @@ export default function NextUpCountdown() {
   const handleClick = () => navigate(cardLink);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="mx-5 mt-3"
-    >
+    <div className="mx-5 mt-3">
       <button
         onClick={handleClick}
-        className="relative w-full overflow-hidden rounded-3xl text-left shadow-xl active:scale-[0.98] transition-transform duration-150 ease-out"
+        className="relative w-full overflow-hidden rounded-3xl text-left shadow-xl "
         style={{
           background: 'linear-gradient(135deg, hsl(9 55% 45%), hsl(24 70% 38%))',
         }}
@@ -151,7 +124,7 @@ export default function NextUpCountdown() {
 
         <div className="relative flex items-center gap-4 px-5 py-5">
           {/* Countdown badge */}
-          <div className="shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-black/25 backdrop-blur-sm border border-white/30 shadow-sm">
+          <div className="shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-black/25 border border-white/30 shadow-sm">
             {isToday ? (
               <span className="font-display text-lg font-bold text-white leading-tight text-center px-1">{t('home.todayExclaim')}</span>
             ) : (
@@ -200,14 +173,14 @@ export default function NextUpCountdown() {
               <button
                 key={`${u.kind}-${u.name}-${u.date}`}
                 onClick={() => navigate(uLink)}
-                className="relative w-full overflow-hidden rounded-2xl text-left shadow-lg active:scale-[0.98] transition-transform duration-150 ease-out"
+                className="relative w-full overflow-hidden rounded-2xl text-left shadow-lg "
                 style={{
                   background: 'linear-gradient(135deg, hsl(9 45% 48%), hsl(24 62% 40%))',
                 }}
               >
                 <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at 85% 0%, rgba(0, 0, 0, 0.18), transparent 65%)' }} />
                 <div className="relative flex items-center gap-3 px-4 py-3">
-                  <div className="shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl bg-black/25 backdrop-blur-sm border border-white/30 shadow-sm">
+                  <div className="shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl bg-black/25 border border-white/30 shadow-sm">
                     <UIcon size={28} className="text-white" style={{ stroke: 'white' }} />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -228,6 +201,6 @@ export default function NextUpCountdown() {
           })}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }

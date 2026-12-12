@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { pickDailyContent } from '@/lib/dailyContent';
+import { useEffect, useRef, useState } from 'react';
+import { pickDailyContent, encouragementDayKey } from '@/lib/dailyContent';
 
 // Daily encouragement now uses pre-written static content libraries that
 // rotate deterministically by day-of-year. No LLM calls, zero integration
@@ -9,15 +9,28 @@ import { pickDailyContent } from '@/lib/dailyContent';
 // Cache: the picked content is persisted in localStorage keyed by day-of-year
 // + settings hash so it's available instantly on app open — before the hook
 // even runs. This eliminates the first-render flash where content is null.
-const CACHE_KEY = 'keepsake_daily_encouragement_v1';
+// v2: scripture now shows even before a faith tradition is stored, so content
+// cached by v1 (which could be missing its verse) must not be reused.
+const CACHE_KEY = 'keepsake_daily_encouragement_v2';
 
+// The day a set of content belongs to. It starts at 6:00am, so the verse
+// refreshes every morning at six rather than at midnight — see dailyContent.js.
 function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  return encouragementDayKey();
 }
 
-function settingsHash({ faithTradition, scriptureSubject, wantStory, wantMessage, wantScripture, storyCategories }) {
-  return [faithTradition, scriptureSubject, wantStory, wantMessage, wantScripture, (storyCategories || []).join(',')].join('|');
+function settingsHash({ faithTradition, faithTraditionOther, scriptureSubject, wantStory, wantMessage, wantScripture, wantJoke, storyCategories, jokeCategories }) {
+  return [
+    faithTradition,
+    faithTraditionOther,
+    scriptureSubject,
+    wantStory,
+    wantMessage,
+    wantScripture,
+    wantJoke,
+    (storyCategories || []).join(','),
+    (jokeCategories || []).join(','),
+  ].join('|');
 }
 
 function loadCached(dayKey, hash) {
@@ -40,14 +53,35 @@ function saveCached(dayKey, hash, content) {
   }
 }
 
-export function useDailyEncouragement({ enabled, faithTradition, scriptureSubject, encouragementStory, encouragementMessage, encouragementScripture, storyCategories, setContent }) {
+export function useDailyEncouragement({ enabled, faithTradition, faithTraditionOther, scriptureSubject, encouragementStory, encouragementMessage, encouragementScripture, encouragementJoke, storyCategories, jokeCategories, setContent }) {
   const setContentRef = useRef(setContent);
   setContentRef.current = setContent;
+
+  // The day the shown content belongs to. It is watched rather than read once,
+  // so the verse rolls over on its own at midnight — hours before 6am — even
+  // when the app is left open or resumed from the background.
+  const [dayKey, setDayKey] = useState(todayKey);
 
   // Normalize toggles — undefined/null defaults to true (backward compatible).
   const wantStory = encouragementStory !== false;
   const wantMessage = encouragementMessage !== false;
   const wantScripture = encouragementScripture !== false;
+  const wantJoke = encouragementJoke !== false;
+
+  useEffect(() => {
+    const syncDay = () => setDayKey((prev) => {
+      const next = todayKey();
+      return next === prev ? prev : next;
+    });
+    const id = setInterval(syncDay, 60 * 1000);
+    window.addEventListener('focus', syncDay);
+    document.addEventListener('visibilitychange', syncDay);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('focus', syncDay);
+      document.removeEventListener('visibilitychange', syncDay);
+    };
+  }, []);
 
   useEffect(() => {
     if (!enabled) {
@@ -56,13 +90,12 @@ export function useDailyEncouragement({ enabled, faithTradition, scriptureSubjec
     }
 
     // If every item is toggled off, there's nothing to show.
-    if (!wantStory && !wantMessage && !wantScripture) {
+    if (!wantStory && !wantMessage && !wantScripture && !wantJoke) {
       setContentRef.current(null);
       return;
     }
 
-    const hash = settingsHash({ faithTradition, scriptureSubject, wantStory, wantMessage, wantScripture, storyCategories });
-    const dayKey = todayKey();
+    const hash = settingsHash({ faithTradition, faithTraditionOther, scriptureSubject, wantStory, wantMessage, wantScripture, wantJoke, storyCategories, jokeCategories });
 
     // Try the cache first — instant content on app open.
     const cached = loadCached(dayKey, hash);
@@ -74,14 +107,17 @@ export function useDailyEncouragement({ enabled, faithTradition, scriptureSubjec
     // Cache miss — pick fresh content and persist it for the rest of the day.
     const content = pickDailyContent({
       faithTradition,
+      faithTraditionOther,
       scriptureSubject,
       wantStory,
       wantMessage,
       wantScripture,
+      wantJoke,
       storyCategories,
+      jokeCategories,
     });
 
     saveCached(dayKey, hash, content);
     setContentRef.current(content);
-  }, [enabled, faithTradition, scriptureSubject, wantStory, wantMessage, wantScripture, storyCategories]);
+  }, [enabled, faithTradition, faithTraditionOther, scriptureSubject, wantStory, wantMessage, wantScripture, wantJoke, storyCategories, jokeCategories, dayKey]);
 }

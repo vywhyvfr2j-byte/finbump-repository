@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useKeepsake } from '@/lib/keepsakeStore';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
@@ -53,18 +53,14 @@ export default function ConnectionSyncRequests() {
         </p>
       </div>
 
-      <Select value={personId} onValueChange={setPersonId}>
-        <SelectTrigger className="h-11">
-          <SelectValue placeholder="Choose a person" />
-        </SelectTrigger>
-        <SelectContent>
-          {sortPeopleForPicker(otherPeople).map((p) => (
-            <SelectItem key={p.id} value={p.id}>
-              {p.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={personId}
+        onValueChange={setPersonId}
+        options={sortPeopleForPicker(otherPeople).map((p) => ({ value: p.id, label: p.name }))}
+        placeholder="Choose a person"
+        ariaLabel="Choose a person"
+        className="h-11"
+      />
 
       <label className="flex items-center gap-2.5 cursor-pointer">
         <Checkbox checked={wantsSync} onCheckedChange={(v) => setWantsSync(!!v)} />
@@ -78,21 +74,17 @@ export default function ConnectionSyncRequests() {
       {syncedConnections.length > 0 && (
         <div className="space-y-2.5">
           <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">Synced connections</p>
-          <Select value={viewId} onValueChange={setViewId}>
-            <SelectTrigger className="h-11">
-              <SelectValue placeholder="View a connection's sync details" />
-            </SelectTrigger>
-            <SelectContent>
-              {syncedConnections.map((r) => {
-                const p = people.find((pp) => pp.id === r.personId);
-                return (
-                  <SelectItem key={r.personId} value={r.personId}>
-                    {p?.name || 'Unknown'}
-                  </SelectItem>
-                );
-              })}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={viewId}
+            onValueChange={setViewId}
+            options={syncedConnections.map((r) => {
+              const p = people.find((pp) => pp.id === r.personId);
+              return { value: r.personId, label: p?.name || 'Unknown' };
+            })}
+            placeholder="View a connection's sync details"
+            ariaLabel="View a connection's sync details"
+            className="h-11"
+          />
 
           {selected && selectedPerson && (
             <div className="bg-secondary/40 rounded-xl px-3.5 py-3 space-y-2">

@@ -52,7 +52,7 @@ export default function InviteVerifyDialog({ open, kind = 'meal', invitees = [],
 
         {checking ? (
           <p className="text-xs text-muted-foreground flex items-center gap-2 py-2">
-            <Loader2 size={13} className="animate-spin" /> Checking your connections…
+            <Loader2 size={13} className="" /> Checking your connections…
           </p>
         ) : (
           <ul className="space-y-2 py-1">
@@ -79,7 +79,7 @@ export default function InviteVerifyDialog({ open, kind = 'meal', invitees = [],
         <DialogFooter className="gap-2 sm:gap-2">
           <Button variant="outline" onClick={onCancel} disabled={sending} className="h-11">Cancel</Button>
           <Button onClick={onConfirm} disabled={sending || checking} className="h-11 flex-1">
-            {sending ? <Loader2 size={15} className="animate-spin mr-1.5" /> : <Mail size={15} className="mr-1.5" />}
+            {sending ? <Loader2 size={15} className=" mr-1.5" /> : <Mail size={15} className="mr-1.5" />}
             {sending ? 'Sending…' : emailed.length > 0 ? `Send ${emailed.length} email${emailed.length === 1 ? '' : 's'} & invite` : `Send ${kind} invitations`}
           </Button>
         </DialogFooter>

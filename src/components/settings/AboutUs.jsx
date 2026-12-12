@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart } from 'lucide-react';
+import { Heart, ExternalLink } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
@@ -55,6 +55,23 @@ export default function AboutUs() {
         <p className="text-sm leading-relaxed text-foreground">
           {t('app.aboutWhyBody3')}
         </p>
+      </div>
+
+      {/* Website — more about FinBump, outside the app */}
+      <div className="rounded-2xl bg-card border border-border p-5 space-y-2">
+        <h3 className="font-heading text-sm font-semibold">More about FinBump</h3>
+        <p className="text-sm leading-relaxed text-foreground">
+          Our website has more about the story behind FinBump, what it is for, and the plans available.
+        </p>
+        <a
+          href="https://finbump.online"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4 min-h-[2.75rem]"
+        >
+          Visit finbump.online
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
       </div>
 
       {/* Owner / company */}

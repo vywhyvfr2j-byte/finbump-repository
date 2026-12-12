@@ -12,7 +12,16 @@
         "annual",
         "monthly"
       ],
-      "description": "Whether this credit redeems as a 1-year or 1-month Premium pass"
+      "description": "Whether this credit redeems as a 1-year or 1-month pass"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "basic",
+        "premium"
+      ],
+      "default": "premium",
+      "description": "Tier this pass unlocks when redeemed. A family plan grants its own tier to every person added, so a Basic family never hands out Premium access."
     },
     "packageId": {
       "type": "string",

@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { PartyPopper, Repeat, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -12,14 +11,9 @@ export default function FirstActCongrats({ actName, personName, addedCount = 1, 
   return (
     <div className="space-y-6">
       <div className="text-center space-y-3">
-        <motion.div
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 220, damping: 16 }}
-          className="mx-auto w-20 h-20 rounded-full bg-secondary/20 flex items-center justify-center"
-        >
+        <div className="mx-auto w-20 h-20 rounded-full bg-secondary/20 flex items-center justify-center">
           <PartyPopper size={34} aria-hidden="true" />
-        </motion.div>
+        </div>
         <h2 className="font-display text-2xl font-semibold leading-tight">
           Nice — your first act of kindness is set up
         </h2>

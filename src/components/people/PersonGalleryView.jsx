@@ -39,12 +39,12 @@ export default function PersonGalleryView() {
   }
 
   const chipClass = (active) =>
-    `shrink-0 h-9 px-3.5 rounded-full text-sm font-medium border transition-colors ${active ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`;
+    `shrink-0 h-9 px-3.5 rounded-full text-sm font-medium border  ${active ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`;
 
   return (
     <div className="space-y-3">
       {/* Contact picker — everyone with photos, or all of them together. */}
-      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 pb-0.5">
+      <div className="flex gap-2 overflow-x-auto -mx-5 px-5 pb-0.5">
         <button type="button" onClick={() => select('all')} className={chipClass(activeId === 'all')}>
           {t('people.all')}
         </button>

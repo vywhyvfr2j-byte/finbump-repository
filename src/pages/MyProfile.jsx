@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { base44 } from '@/api/base44Client';
 import TopNav from '@/components/TopNav';
@@ -7,7 +8,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Switch } from '@/components/ui/switch';
-import { Camera, Loader2, X } from 'lucide-react';
+import { toast } from '@/components/ui/use-toast';
+import { Camera, ChevronRight, Gift, Loader2, X } from 'lucide-react';
 import MyGroupsDropdown from '@/components/profile/MyGroupsDropdown';
 import AppRatingSection from '@/components/profile/AppRatingSection';
 import ShoppingLocationsSection from '@/components/profile/ShoppingLocationsSection';
@@ -17,7 +19,9 @@ import MemoryMomentsLink from '@/components/memory/MemoryMomentsLink';
 import FoundingMemberCard from '@/components/profile/FoundingMemberCard';
 import BadgeShelf from '@/components/profile/BadgeShelf';
 import TrialSection from '@/components/profile/TrialSection';
+import ChangePasswordForm from '@/components/auth/ChangePasswordForm';
 import StoryCategoryPicker from '@/components/settings/StoryCategoryPicker';
+import ScriptureToggle from '@/components/settings/ScriptureToggle';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
 const LOVE_LANGUAGES = ['Words of affirmation', 'Quality time', 'Receiving gifts', 'Acts of service', 'Physical touch'];
@@ -51,18 +55,6 @@ export default function MyProfile() {
 
   const setS = (key) => (e) => updateSettings({ [key]: e.target.value });
 
-  // The nickname is what the Home greeting calls the user, so it is saved on the
-  // account too (not only in this browser's cache) — otherwise clearing storage
-  // or opening the app elsewhere falls back to the login name.
-  const nicknameTimer = useRef(null);
-  const setNickname = (e) => {
-    const nickname = e.target.value;
-    updateSettings({ nickname });
-    clearTimeout(nicknameTimer.current);
-    nicknameTimer.current = setTimeout(() => {
-      base44.auth.updateMe({ nickname }).catch(() => {});
-    }, 700);
-  };
   const setP = (key) => (e) => updateMyPreferences({ [key]: e.target.value });
 
   const toggleLoveLanguage = (lang) => {
@@ -83,7 +75,9 @@ export default function MyProfile() {
     updateMyPreferences({ details: (myPreferences.details || []).filter((x) => x.id !== id) });
   };
 
-  const displayName = settings.preferredName;
+  // The nickname is the name FinBump calls the person; the account name is the
+  // login handle and is only the fallback.
+  const displayName = settings.nickname || settings.preferredName;
 
   const handlePhotoChange = async (e) => {
     const file = e.target.files?.[0];
@@ -112,7 +106,7 @@ export default function MyProfile() {
             </div>
           )}
           <div className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center">
-            {uploading ? <Loader2 size={13} className="animate-spin" /> : <Camera size={13} />}
+            {uploading ? <Loader2 size={13} className="" /> : <Camera size={13} />}
           </div>
         </button>
         <input ref={fileInputRef} type="file" accept="image/*" aria-label={t('myProfile.uploadPhoto')} className="hidden" onChange={handlePhotoChange} />
@@ -130,17 +124,55 @@ export default function MyProfile() {
 
         <MemoryMomentsLink />
 
-        <Field label={t('myProfile.name')}>
-          <Input value={settings.preferredName} disabled className="h-11" />
-        </Field>
+        {/* The holiday budget: what the member plans to spend on gifts for each
+            person, open to everyone whatever their tradition. */}
+        <Link
+          to="/holiday-budget"
+          className="flex items-center justify-between rounded-2xl border border-border p-4 hover:bg-secondary/60 "
+        >
+          <div className="min-w-0">
+            <p className="text-sm font-medium flex items-center gap-2">
+              <Gift size={16} className="shrink-0" />
+              Holiday budget
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5 truncate">
+              Plan what you&apos;ll spend on gifts for each person.
+            </p>
+          </div>
+          <ChevronRight size={16} className="text-muted-foreground shrink-0" aria-hidden="true" />
+        </Link>
 
-        <Field label={t('myProfile.nickname')}>
-          <Input value={settings.nickname} onChange={setNickname} className="h-11" placeholder={t('myProfile.nicknamePlaceholder')} />
-        </Field>
+        {/* Name, nickname and email are edited (and confirmed) on their own
+            page, so this is the way in rather than a second copy of the form. */}
+        <Link
+          to="/account"
+          className="flex items-center justify-between rounded-2xl border border-border p-4 hover:bg-secondary/60 "
+        >
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{t('myProfile.accountDetails')}</p>
+            <p className="text-xs text-muted-foreground mt-0.5 truncate">
+              {displayName || '—'} · {settings.email || '—'}
+            </p>
+          </div>
+          <ChevronRight size={16} className="text-muted-foreground shrink-0" aria-hidden="true" />
+        </Link>
 
-        <Field label={t('myProfile.email')}>
-          <Input type="email" value={settings.email} disabled className="h-11" />
-        </Field>
+        <div className="rounded-2xl border border-border p-4 space-y-3">
+          <div>
+            <p className="text-sm font-medium">Change password</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Enter your current password, then choose a new one.
+            </p>
+          </div>
+          <ChangePasswordForm />
+          <p className="text-center text-xs text-muted-foreground">
+            Forgot your current password?{" "}
+            <Link to="/forgot-password" className="text-primary hover:underline">
+              Reset it by email
+            </Link>
+            .
+          </p>
+        </div>
 
         <MyGroupsDropdown />
 
@@ -190,7 +222,7 @@ export default function MyProfile() {
                   key={l}
                   type="button"
                   onClick={() => toggleLoveLanguage(l)}
-                  className={`px-3.5 h-9 rounded-full text-sm font-medium transition-colors ${
+                  className={`px-3.5 h-9 rounded-full text-sm font-medium  ${
                     active
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
@@ -333,10 +365,11 @@ export default function MyProfile() {
                 </div>
                 <div className="flex items-center justify-between py-1.5">
                   <span className="text-sm">{t('myProfile.dailyScripture')}</span>
-                  <Switch
+                  <ScriptureToggle
                     checked={settings.encouragementScripture !== false}
-                    onCheckedChange={(v) => updateSettings({ encouragementScripture: v })}
-                    aria-label="Daily scripture"
+                    label={t('myProfile.dailyScripture')}
+                    ariaLabel="Daily scripture"
+                    onChange={(patch) => updateSettings(patch)}
                   />
                 </div>
               </div>

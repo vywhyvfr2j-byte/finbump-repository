@@ -38,7 +38,7 @@ export default function PageSkeleton() {
       </div>
 
       {/* Bottom nav silhouette */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] border-t border-border bg-background/95 backdrop-blur-sm">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] border-t border-border bg-background/95">
         <div className="flex justify-around items-center py-2.5" style={{ paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom))' }}>
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="flex flex-col items-center gap-1">

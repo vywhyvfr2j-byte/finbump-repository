@@ -57,6 +57,7 @@ export const DEFAULT_MY_PREFERENCES = {
   exerciseReminderDays: 0,
   pushNotifications: true,
   habitNudge: true,
+  noUghReminder: true,
   quietHoursEnabled: false,
   quietHoursStart: '21:00',
   quietHoursEnd: '07:00',
@@ -80,6 +81,8 @@ export const DEFAULT_SETTINGS = {
   syncDateReminders: true,
   customSyncReminderDates: [],
   notifyPersonalNotes: true,
+  // How often the relationship check-in returns (see CHECK_IN_CADENCE_OPTIONS).
+  relationshipCheckInDays: 21,
   prayerEnabled: true,
   defaultsDismissed: false,
   // On by default: a brand-new member receives the scripture, story and
@@ -87,16 +90,27 @@ export const DEFAULT_SETTINGS = {
   dailyEncouragement: true,
   encouragementStory: true,
   storyCategories: [],
+  encouragementJoke: true,
+  jokeCategories: [],
   encouragementMessage: true,
   encouragementScripture: true,
   faithTradition: '',
   faithTraditionOther: '',
   scriptureSubject: '',
+  // Verses the member starred on the Favorite verses screen. Each entry is
+  // { id, scripture, scriptureExplanation, tradition }; they join the daily
+  // scripture rotation one day in three.
+  favoriteVerses: [],
   partnerLabel: 'partner',
   friendShareSettings: { name: true, photo: true },
   theme: 'default',
+  // Light, dark, or follow the phone. 'system' until the member picks one in
+  // Settings → Appearance, where an explicit choice then wins over the phone.
+  colorMode: 'system',
   appLockEnabled: false,
   privacyBlur: false,
+  // How the member shares their care points across the garden's plant types.
+  gardenMix: { trees: 45, shrubs: 20, flowers: 25, herbs: 10 },
 };
 
 export const DEFAULT_PARTNER_DATA = {

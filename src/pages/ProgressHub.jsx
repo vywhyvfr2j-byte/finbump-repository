@@ -47,7 +47,7 @@ export default function ProgressHub() {
                   type="button"
                   onClick={() => setTab(id)}
                   aria-pressed={tab === id}
-                  className={`flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg text-[13px] font-medium transition-colors ${
+                  className={`flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg text-[13px] font-medium  ${
                     tab === id ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'
                   }`}
                 >

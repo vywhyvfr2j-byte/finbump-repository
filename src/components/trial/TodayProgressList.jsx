@@ -21,7 +21,7 @@ export default function TodayProgressList({ items }) {
           <Link
             key={item.key}
             to={item.to}
-            className="flex items-center gap-3 rounded-xl px-1 py-2.5 hover:bg-secondary/50 transition-colors"
+            className="flex items-center gap-3 rounded-xl px-1 py-2.5 hover:bg-secondary/50 "
           >
             {item.done ? (
               <CheckCircle2 size={20} className="shrink-0 text-primary" />

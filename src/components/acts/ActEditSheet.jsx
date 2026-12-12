@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Trash2 } from 'lucide-react';
 import { ACT_TAGS, ACT_CATEGORIES } from '@/lib/actTags';
-import { sortPeopleForPicker } from '@/lib/peopleConstants';
+import { sortPeopleForPicker, personFullName } from '@/lib/peopleConstants';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 
@@ -27,7 +27,7 @@ export default function ActEditSheet({ act, people, onClose, onSave, onDelete })
   const [date, setDate] = useState('');
   const [startFresh, setStartFresh] = useState(false);
   const [category, setCategory] = useState('act');
-  const [personId, setPersonId] = useState('__general__');
+  const [personId, setPersonId] = useState('');
 
   useEffect(() => {
     if (!act) return;
@@ -42,7 +42,7 @@ export default function ActEditSheet({ act, people, onClose, onSave, onDelete })
     setDate(act.nextDue ? act.nextDue.slice(0, 10) : '');
     setStartFresh(false);
     setCategory(act.category || 'act');
-    setPersonId(act.personId || '__general__');
+    setPersonId(act.personId || '');
   }, [act]);
 
   const isSpecial = tag === 'special';
@@ -61,7 +61,7 @@ export default function ActEditSheet({ act, people, onClose, onSave, onDelete })
       category,
       intervalDays,
       person: matchedPerson?.name || '',
-      personId: personId === '__general__' ? '' : personId,
+      personId,
     };
     if (isSpecial) {
       patch.repeat = false;
@@ -104,7 +104,7 @@ export default function ActEditSheet({ act, people, onClose, onSave, onDelete })
             <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('acts.edit.icon')}</label>
             <div className="flex flex-wrap gap-2">
               {EMOJIS.map((e) => (
-                <button key={e} onClick={() => setEmoji(e)} className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl transition-colors ${emoji === e ? 'bg-primary/15 ring-2 ring-primary' : 'bg-secondary'}`}>{e}</button>
+                <button key={e} onClick={() => setEmoji(e)} className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl  ${emoji === e ? 'bg-primary/15 ring-2 ring-primary' : 'bg-secondary'}`}>{e}</button>
               ))}
             </div>
           </div>
@@ -114,7 +114,7 @@ export default function ActEditSheet({ act, people, onClose, onSave, onDelete })
             <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('acts.edit.howOften')}</label>
             <div className="flex flex-wrap gap-2">
               {ACT_TAGS.map((tg) => (
-                <button key={tg.key} onClick={() => { setTag(tg.key); setUnit(CATEGORY_UNIT[tg.key]); }} className={`px-3 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5 transition-colors ${tag === tg.key ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>
+                <button key={tg.key} onClick={() => { setTag(tg.key); setUnit(CATEGORY_UNIT[tg.key]); }} className={`px-3 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5  ${tag === tg.key ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${tg.dot}`} />{t(tg.labelKey)}
                 </button>
               ))}
@@ -130,7 +130,7 @@ export default function ActEditSheet({ act, people, onClose, onSave, onDelete })
                   <Input type="number" min="1" value={intervalValue} onChange={(e) => setIntervalValue(e.target.value)} className="h-12 flex-1" />
                   <div className="flex gap-1 bg-secondary rounded-lg p-1">
                     {['days', 'weeks', 'months'].map((u) => (
-                      <button key={u} onClick={() => setUnit(u)} className={`px-3 h-10 rounded text-sm font-medium capitalize transition-colors ${unit === u ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}>{t(`acts.unit.${u}`)}</button>
+                      <button key={u} onClick={() => setUnit(u)} className={`px-3 h-10 rounded text-sm font-medium capitalize  ${unit === u ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}>{t(`acts.unit.${u}`)}</button>
                     ))}
                   </div>
                 </div>
@@ -148,7 +148,7 @@ export default function ActEditSheet({ act, people, onClose, onSave, onDelete })
             <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('acts.edit.whatKind')}</label>
             <div className="flex flex-wrap gap-2">
               {ACT_CATEGORIES.map((c) => (
-                <button key={c.key} onClick={() => setCategory(c.key)} className={`px-3 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5 transition-colors ${category === c.key ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>
+                <button key={c.key} onClick={() => setCategory(c.key)} className={`px-3 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5  ${category === c.key ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>
                   <span>{c.emoji}</span>{t(c.labelKey)}
                 </button>
               ))}
@@ -159,9 +159,8 @@ export default function ActEditSheet({ act, people, onClose, onSave, onDelete })
           <div>
             <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('acts.edit.whoFor')}</label>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => setPersonId('__general__')} className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${personId === '__general__' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>{t('acts.edit.general')}</button>
               {sortPeopleForPicker(people).map((p) => (
-                <button key={p.id} onClick={() => setPersonId(p.id)} className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${personId === p.id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>{p.name}</button>
+                <button key={p.id} onClick={() => setPersonId(p.id)} className={`px-3 py-1.5 rounded-full text-sm font-medium  ${personId === p.id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>{personFullName(p)}</button>
               ))}
             </div>
           </div>

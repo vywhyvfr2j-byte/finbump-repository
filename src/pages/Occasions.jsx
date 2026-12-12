@@ -67,7 +67,7 @@ export default function Occasions() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-background max-w-[440px] mx-auto pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]">
+    <div className="min-h-[100dvh] bg-background max-w-[440px] sm:max-w-[600px] lg:max-w-[680px] mx-auto pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]">
       <TopNav
         title={t('occasions.title')}
         subtitle={t('occasions.subtitle')}

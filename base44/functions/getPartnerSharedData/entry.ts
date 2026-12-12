@@ -3,8 +3,15 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    // An expired or cleared session makes auth.me() throw. That is not a server
+    // fault: answer "sign in again" (401) so the app can tell the two apart.
+    let user;
+    try {
+      user = await base44.auth.me();
+    } catch {
+      return Response.json({ error: 'Please sign in again.' }, { status: 401 });
+    }
+    if (!user) return Response.json({ error: 'Please sign in again.' }, { status: 401 });
 
     if (!user.partnerUserId) {
       return Response.json({

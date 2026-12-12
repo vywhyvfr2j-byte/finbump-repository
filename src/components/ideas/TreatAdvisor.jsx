@@ -49,7 +49,7 @@ export default function TreatAdvisor({ personId, personName }) {
 
   // Auto-scroll to the latest message.
   useEffect(() => {
-    scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    scrollRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
   }, [messages]);
 
   const sendMessage = async () => {
@@ -86,7 +86,7 @@ export default function TreatAdvisor({ personId, personName }) {
       : 'done';
     return (
       <div key={idx} className="mt-1.5 text-xs text-muted-foreground flex items-center gap-1.5">
-        <ChefHat size={12} className={isFailed ? 'text-destructive' : isDone ? 'text-accent-foreground' : 'animate-pulse'} />
+        <ChefHat size={12} className={isFailed ? 'text-destructive' : isDone ? 'text-accent-foreground' : ''} />
         <span>{label}</span>
         <span className={isFailed ? 'text-destructive' : 'text-muted-foreground/70'}>· {statusText}</span>
       </div>
@@ -100,7 +100,7 @@ export default function TreatAdvisor({ personId, personName }) {
           setOpen(true);
           startConversation();
         }}
-        className="w-full flex items-center justify-between gap-2 rounded-2xl bg-gradient-to-br from-accent/30 to-accent/10 border border-accent/40 px-4 py-3 mb-4 hover:from-accent/40 hover:to-accent/20 transition-colors"
+        className="w-full flex items-center justify-between gap-2 rounded-2xl bg-gradient-to-br from-accent/30 to-accent/10 border border-accent/40 px-4 py-3 mb-4 hover:from-accent/40 hover:to-accent/20 "
       >
         <div className="flex items-center gap-2 min-w-0">
           <Sparkles size={18} className="text-accent-foreground shrink-0" />
@@ -138,7 +138,7 @@ export default function TreatAdvisor({ personId, personName }) {
       <div className="max-h-[420px] overflow-y-auto px-4 py-3 space-y-3">
         {messages.length === 0 && loading && (
           <div className="flex items-center justify-center py-8 text-muted-foreground text-sm">
-            <ChefHat size={16} className="animate-pulse mr-2" /> Analyzing {personName}'s preferences…
+            <ChefHat size={16} className=" mr-2" /> Analyzing {personName}'s preferences…
           </div>
         )}
         {messages.map((msg, idx) => {
@@ -166,9 +166,9 @@ export default function TreatAdvisor({ personId, personName }) {
         })}
         {loading && messages.length > 0 && (
           <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
-            <span className="w-1.5 h-1.5 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-            <span className="w-1.5 h-1.5 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: '120ms' }} />
-            <span className="w-1.5 h-1.5 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: '240ms' }} />
+            <span className="w-1.5 h-1.5 bg-muted-foreground/50 rounded-full" />
+            <span className="w-1.5 h-1.5 bg-muted-foreground/50 rounded-full" />
+            <span className="w-1.5 h-1.5 bg-muted-foreground/50 rounded-full" />
           </div>
         )}
         <div ref={scrollRef} />

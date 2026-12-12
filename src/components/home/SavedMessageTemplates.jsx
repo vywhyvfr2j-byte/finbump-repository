@@ -11,7 +11,7 @@ export default function SavedMessageTemplates({ templates, onPick, onEdit, onRem
   return (
     <div>
       <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('home.savedMessages')}</label>
-      <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+      <div className="flex gap-2 overflow-x-auto pb-0.5">
         {templates.map((tpl) => (
           <span
             key={tpl.id}

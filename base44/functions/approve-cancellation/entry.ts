@@ -6,9 +6,11 @@ import { calculateProration, getPlanConfig } from "../../shared/cancellationPror
 // On approve:
 //   - Trial cancellation: soft-cancel via Wix (immediate: false) so the user
 //     keeps access until the trial ends, then is not charged. No refund needed.
-//   - Post-trial cancellation: immediate-cancel via Wix (immediate: true),
-//     revoke app access (User.plan → free), and record the prorated refund
-//     amount for the developer to process manually through the Wix dashboard.
+//   - Post-trial cancellation: soft-cancel via Wix as well (immediate: false).
+//     The member keeps the access they already paid for until the period ends,
+//     and no refund is issued on any plan, the Family Vault included. Access is
+//     dropped when the subscription actually ends, by the SUBSCRIPTION_CANCELED
+//     / SUBSCRIPTION_EXPIRED webhook.
 //
 // On reject: simply marks the request as rejected — no changes to the subscription.
 
@@ -76,7 +78,6 @@ export default async function (req: Request) {
     const planConfig = getPlanConfig(purchase.productId);
     const proration = calculateProration(purchase.paidAt, purchase.trialEndDate, now, planConfig);
     const isTrial = proration.isTrial;
-    const userId = purchase.appUserId;
 
     // Approve: cancel the subscription via Wix
     const apiKey = Deno.env.get('WIX_PAYMENTS_API_KEY');
@@ -87,7 +88,8 @@ export default async function (req: Request) {
     }
 
     const cancelUrl = `https://www.wixapis.com/payments/base44/v1/subscriptions/${subscriptionId}/cancel`;
-    const immediate = !isTrial;
+    // Always a soft cancel: the paid period runs out and nothing is refunded.
+    const immediate = false;
 
     const wixRes = await fetch(cancelUrl, {
       method: 'POST',
@@ -98,7 +100,7 @@ export default async function (req: Request) {
       },
       body: JSON.stringify({
         subscription_id: subscriptionId,
-        reason: 'User requested cancellation with prorated refund. Approved by admin.',
+        reason: 'User requested cancellation. No refund — access continues to the end of the paid period.',
         immediate,
       }),
     });
@@ -143,15 +145,9 @@ export default async function (req: Request) {
       // Don't fail the cancellation — the weekly sync re-reads this subscription.
     }
 
-    // Revoke app access immediately for post-trial cancellations
-    if (!isTrial) {
-      try {
-        await base44.asServiceRole.entities.User.update(userId, { plan: 'free' });
-      } catch (err) {
-        console.error('approve-cancellation: User.update failed', err);
-        // Don't fail — the SUBSCRIPTION_CANCELED webhook will also revoke
-      }
-    }
+    // Access is deliberately left alone here: the member paid for this period,
+    // and no refund is issued, so they keep it until the subscription ends. The
+    // SUBSCRIPTION_CANCELED / SUBSCRIPTION_EXPIRED webhook drops them to free.
 
     await base44.asServiceRole.entities.CancelRequest.update(request.id, {
       status: 'approved',

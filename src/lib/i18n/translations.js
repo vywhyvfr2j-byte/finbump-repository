@@ -15,6 +15,7 @@ export const translations = {
     'nav.acts': 'Acts',
     'nav.calendar': 'Calendar',
     'nav.explore': 'Explore',
+    'nav.echoWords': 'No Ugh',
     'nav.partner': 'Partner',
     // Hover tooltips for the bottom navigation bar
     'navTip.home': 'Your day at a glance',
@@ -22,6 +23,7 @@ export const translations = {
     'navTip.partner': 'Their profile, dates and gifts',
     'navTip.calendar': 'Dates, reminders and appreciation',
     'navTip.explore': 'All features in one place',
+    'navTip.noUgh': 'A daily word puzzle',
     'nav.settings': 'Settings',
     'nav.profile': 'Profile',
     'nav.people': 'People',
@@ -305,6 +307,13 @@ export const translations = {
     'home.sendACard': 'Send a card',
     'home.sendCardToNameType': 'Send {type} Card to {name}',
 
+    // ── Home: DatesCalendar ──
+    'home.datesToRemember': 'Dates to remember',
+    'home.prevMonth': 'Previous month',
+    'home.nextMonth': 'Next month',
+    'home.noDatesThisMonth': 'No birthdays or anniversaries this month',
+    'home.showWholeMonth': 'Show the whole month',
+
     // ── Home: NextUpCountdown ──
     'home.todayExclaim': 'Today!',
     'home.days': 'days',
@@ -331,7 +340,6 @@ export const translations = {
     'act.notDoneYet': 'Not done yet',
     'act.doneStatus': 'Done {date} · {status}',
     'act.notYetStatus': 'Not yet · {status}',
-    'act.general': 'General',
     'act.selected': 'Selected',
     'act.selectAct': 'Select act',
     'act.completed': 'Completed',
@@ -420,10 +428,11 @@ export const translations = {
     'acts.category.other': 'Other',
 
     // ── Acts: templates ──
-    'acts.templates.prompt': 'Templates — pick one, then choose a contact',
+    'acts.templates.prompt': 'Acts of support — choose a contact, then pick a common act',
     'acts.templates.chooseContact': 'Now choose a contact to add it',
+    'acts.templates.chooseAct': 'Now choose a common act to add it',
     'acts.templates.customPrompt': 'Name your own act, then choose a contact',
-    'acts.templates.chooseTemplate': 'Choose a common act…',
+    'acts.templates.chooseTemplate': 'Choose a common act, or add your own',
     'acts.templates.added': '(added)',
     'acts.templates.addOwn': '✍️ Add your own…',
     'acts.templates.chooseContactPlaceholder': 'Choose a contact',
@@ -479,7 +488,6 @@ export const translations = {
     'acts.bulkEdit.everyNUnit': 'Every {n} {unit}',
     'acts.bulkEdit.whoFor': 'Who is this for?',
     'acts.bulkEdit.changeWhoFor': 'Change who it\'s for',
-    'acts.bulkEdit.general': 'General',
     'acts.bulkEdit.apply': 'Apply to {count} act{s}',
 
     // ── Acts: time units ──
@@ -499,7 +507,6 @@ export const translations = {
     'acts.edit.startFreshHint': 'Resets the cycle — next reminder counts from today.',
     'acts.edit.whatKind': 'What kind',
     'acts.edit.whoFor': 'Who is this for?',
-    'acts.edit.general': 'General',
     'acts.edit.saveChanges': 'Save changes',
     'acts.edit.removeAct': 'Remove act',
     'acts.edit.confirmRemove': 'Remove "{name}"?',
@@ -519,6 +526,7 @@ export const translations = {
     'nav.suggestChange': 'Suggest a Change',
 
     // ── More sheet groups ──
+    'navGroup.gifts': 'Gifts',
     'navGroup.peoplePets': 'People & Pets',
     'navGroup.connectExpress': 'Connect & Express',
     'navGroup.giftsIdeas': 'Gifts & Ideas',
@@ -588,7 +596,6 @@ export const translations = {
     'addAct.oneTimeHint': 'One-time — scheduled for the date above.',
     'addAct.whatKind': 'What kind',
     'addAct.whoFor': 'Who is this for?',
-    'addAct.general': 'General',
     'addAct.save': 'Save',
     'addAct.deleteAct': 'Delete act',
     'addAct.confirmDelete': 'Delete this act?',
@@ -736,7 +743,7 @@ export const translations = {
     'prayer.empty.other.1': 'Add someone to start tracking custom care reminders.',
 
     // ── Gift Tracker page ──
-    'gifts.title': 'Gift tracker',
+    'gifts.title': 'Gifts & gift finder',
     'gifts.subtitleFor': 'For {name}',
     'gifts.noPersonSelected': 'No person selected',
     'gifts.searchAll': 'Search across all lists',
@@ -746,8 +753,8 @@ export const translations = {
     'gifts.choosePersonAria': 'Choose a person',
     'gifts.giftIdea': 'Gift idea',
     'gifts.giftIdeaAria': 'Gift idea',
-    'gifts.linkOptional': 'Link to item (optional)',
-    'gifts.linkAria': 'Link to item',
+    'gifts.linkOptional': 'URL for item (optional)',
+    'gifts.linkAria': 'URL for item',
     'gifts.targetDateAria': 'Target date',
     'gifts.budgetPlaceholder': 'Budget ($)',
     'gifts.budgetAria': 'Budget',
@@ -872,6 +879,7 @@ export const translations = {
     'goals.allConnections': 'All connections',
     'goals.completedSingle': '{count} goal completed in the past 6 months',
     'goals.completedPlural': '{count} goals completed in the past 6 months',
+    'goals.byPerson': 'Completed per person',
     'goals.unknown': 'Unknown',
 
     // ── Gift Spending Summary ──
@@ -905,6 +913,7 @@ export const translations = {
     'nav.acts': 'Actos',
     'nav.calendar': 'Calendario',
     'nav.explore': 'Explorar',
+    'nav.echoWords': 'No Ugh',
     'nav.partner': 'Pareja',
     // Descripciones al pasar el cursor sobre la barra de navegación
     'navTip.home': 'Tu día de un vistazo',
@@ -912,6 +921,7 @@ export const translations = {
     'navTip.partner': 'Su perfil, fechas y regalos',
     'navTip.calendar': 'Fechas, recordatorios y agradecimientos',
     'navTip.explore': 'Todas las funciones en un lugar',
+    'navTip.noUgh': 'Un acertijo diario de palabras',
     'nav.settings': 'Ajustes',
     'nav.profile': 'Perfil',
     'nav.people': 'Personas',
@@ -1195,6 +1205,13 @@ export const translations = {
     'home.sendACard': 'Enviar una tarjeta',
     'home.sendCardToNameType': 'Enviar tarjeta de {type} a {name}',
 
+    // ── Inicio: DatesCalendar ──
+    'home.datesToRemember': 'Fechas para recordar',
+    'home.prevMonth': 'Mes anterior',
+    'home.nextMonth': 'Mes siguiente',
+    'home.noDatesThisMonth': 'Sin cumpleaños ni aniversarios este mes',
+    'home.showWholeMonth': 'Ver todo el mes',
+
     // ── Inicio: NextUpCountdown ──
     'home.todayExclaim': '¡Hoy!',
     'home.days': 'días',
@@ -1221,7 +1238,6 @@ export const translations = {
     'act.notDoneYet': 'Aún no hecho',
     'act.doneStatus': 'Hecho {date} · {status}',
     'act.notYetStatus': 'Aún no · {status}',
-    'act.general': 'General',
     'act.selected': 'Seleccionado',
     'act.selectAct': 'Seleccionar acto',
     'act.completed': 'Completado',
@@ -1290,10 +1306,11 @@ export const translations = {
     'acts.category.other': 'Otro',
 
     // ── Actos: plantillas ──
-    'acts.templates.prompt': 'Plantillas — elige una y luego un contacto',
+    'acts.templates.prompt': 'Actos de apoyo — elige un contacto y luego un acto común',
     'acts.templates.chooseContact': 'Ahora elige un contacto para añadirlo',
+    'acts.templates.chooseAct': 'Ahora elige un acto común para añadirlo',
     'acts.templates.customPrompt': 'Nombra tu propio acto y luego elige un contacto',
-    'acts.templates.chooseTemplate': 'Elige un acto común…',
+    'acts.templates.chooseTemplate': 'Elige un acto común, o añade el tuyo',
     'acts.templates.added': '(añadido)',
     'acts.templates.addOwn': '✍️ Añade el tuyo…',
     'acts.templates.chooseContactPlaceholder': 'Elige un contacto',
@@ -1349,7 +1366,6 @@ export const translations = {
     'acts.bulkEdit.everyNUnit': 'Cada {n} {unit}',
     'acts.bulkEdit.whoFor': '¿Para quién es?',
     'acts.bulkEdit.changeWhoFor': 'Cambiar para quién es',
-    'acts.bulkEdit.general': 'General',
     'acts.bulkEdit.apply': 'Aplicar a {count} acto{s}',
 
     // ── Actos: unidades de tiempo ──
@@ -1369,7 +1385,6 @@ export const translations = {
     'acts.edit.startFreshHint': 'Reinicia el ciclo — el próximo recordatorio cuenta desde hoy.',
     'acts.edit.whatKind': 'Qué tipo',
     'acts.edit.whoFor': '¿Para quién es?',
-    'acts.edit.general': 'General',
     'acts.edit.saveChanges': 'Guardar cambios',
     'acts.edit.removeAct': 'Quitar acto',
     'acts.edit.confirmRemove': '¿Quitar "{name}"?',
@@ -1396,6 +1411,7 @@ export const translations = {
     'nav.suggestChange': 'Sugerir cambio',
 
     // ── More sheet groups ──
+    'navGroup.gifts': 'Regalos',
     'navGroup.peoplePets': 'Personas y mascotas',
     'navGroup.connectExpress': 'Conectar y expresar',
     'navGroup.giftsIdeas': 'Regalos e ideas',
@@ -1483,7 +1499,6 @@ export const translations = {
     'addAct.oneTimeHint': 'Único — programado para la fecha de arriba.',
     'addAct.whatKind': 'Qué tipo',
     'addAct.whoFor': '¿Para quién es?',
-    'addAct.general': 'General',
     'addAct.save': 'Guardar',
     'addAct.deleteAct': 'Eliminar acto',
     'addAct.confirmDelete': '¿Eliminar este acto?',
@@ -1631,7 +1646,7 @@ export const translations = {
     'prayer.empty.other.1': 'Añade a alguien para empezar a seguir los recordatorios de cuidado personalizados.',
 
     // ── Página de registro de regalos ──
-    'gifts.title': 'Registro de regalos',
+    'gifts.title': 'Regalos y buscador de regalos',
     'gifts.subtitleFor': 'Para {name}',
     'gifts.noPersonSelected': 'Ninguna persona seleccionada',
     'gifts.searchAll': 'Buscar en todas las listas',
@@ -1767,6 +1782,7 @@ export const translations = {
     'goals.allConnections': 'Todas las conexiones',
     'goals.completedSingle': '{count} meta completada en los últimos 6 meses',
     'goals.completedPlural': '{count} metas completadas en los últimos 6 meses',
+    'goals.byPerson': 'Completadas por persona',
     'goals.unknown': 'Desconocido',
 
     // ── Resumen de gasto en regalos ──

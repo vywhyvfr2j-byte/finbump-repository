@@ -39,7 +39,7 @@ export default function TodayRow({ row, doneNow, t }) {
           onClick={row.onAction}
           title={row.action}
           aria-label={row.action}
-          className={`relative ks-hit ml-auto shrink-0 inline-flex items-center gap-1 h-7 px-2.5 rounded-full text-[11px] font-medium transition-colors ${
+          className={`ks-press relative ks-hit ml-auto shrink-0 inline-flex items-center gap-1 h-7 px-2.5 rounded-full text-[11px] font-medium  ${
             doneNow
               ? 'bg-emerald-600 text-primary-foreground ks-check-pop'
               : 'bg-primary text-primary-foreground hover:bg-primary/90'

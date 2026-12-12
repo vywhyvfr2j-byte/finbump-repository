@@ -2,10 +2,11 @@ import React, { useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { RELATIONS } from '@/lib/peopleConstants';
+import ResponsiveSelect from '@/components/ui/responsive-select';
+import { RELATIONS, personInitials } from '@/lib/peopleConstants';
 import { base44 } from '@/api/base44Client';
-import { Camera, Loader2 } from 'lucide-react';
+import { Camera, Info, Loader2 } from 'lucide-react';
+import BirthdayInput from '@/components/people/BirthdayInput';
 
 export default function PersonEditForm({ draft, setDraft, onSave, onCancel }) {
   const fileInputRef = useRef(null);
@@ -32,32 +33,35 @@ export default function PersonEditForm({ draft, setDraft, onSave, onCancel }) {
             <img src={draft.photoUrl} alt={draft.name} loading="lazy" className="w-16 h-16 rounded-full object-cover" />
           ) : (
             <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center text-muted-foreground font-display text-xl font-semibold">
-              {(draft.name || '?').charAt(0).toUpperCase()}
+              {personInitials(draft)}
             </div>
           )}
           <div className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-card border border-border flex items-center justify-center">
-            {uploading ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
+            {uploading ? <Loader2 size={12} className="" /> : <Camera size={12} />}
           </div>
         </button>
         <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
       </div>
-      <Input value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} placeholder="Name" className="h-11" />
+      <div className="grid grid-cols-2 gap-2.5">
+        <Input value={draft.name || ''} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} placeholder="First name" aria-label="First name" className="h-11" />
+        <Input value={draft.lastName || ''} onChange={(e) => setDraft((d) => ({ ...d, lastName: e.target.value }))} placeholder="Last name (optional)" aria-label="Last name" className="h-11" />
+      </div>
       <Input value={draft.preferredName || ''} onChange={(e) => setDraft((d) => ({ ...d, preferredName: e.target.value }))} placeholder="Preferred name (optional)" className="h-11" />
-      <Select value={draft.relation} onValueChange={(v) => setDraft((d) => ({ ...d, relation: v }))}>
-        <SelectTrigger className="h-11">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {RELATIONS.map((r) => (
-            <SelectItem key={r.key} value={r.key}>
-              {r.emoji} {r.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={draft.relation}
+        onValueChange={(v) => setDraft((d) => ({ ...d, relation: v }))}
+        options={RELATIONS.map((r) => ({ value: r.key, label: `${r.emoji} ${r.label}` }))}
+        ariaLabel="Relationship"
+        className="h-11"
+      />
+      <p className="flex items-start gap-1.5 rounded-lg bg-secondary/30 px-2.5 py-2 text-[11px] leading-relaxed text-muted-foreground">
+        <Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+        <span>Two people with the same name? A last name or a preferred name like “Sarah M.” tells them apart when you pick a contact. Without a photo, their initials are shown.</span>
+      </p>
       <div className="space-y-1.5">
         <label className="text-xs font-medium text-muted-foreground pl-1">🎂 Birthday</label>
-        <Input type="date" value={draft.birthday || ''} onChange={(e) => setDraft((d) => ({ ...d, birthday: e.target.value }))} className="h-11" />
+        <BirthdayInput value={draft.birthday || ''} onChange={(v) => setDraft((d) => ({ ...d, birthday: v }))} />
+        <p className="text-[11px] text-muted-foreground/80 pl-1">Month and day are enough — the year is optional.</p>
       </div>
       <div className="space-y-1.5">
         <label className="text-xs font-medium text-muted-foreground pl-1">💍 Anniversary</label>

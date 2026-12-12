@@ -1,8 +1,10 @@
 import { useState, useCallback } from 'react';
 import { useAuth } from '@/lib/AuthContext';
+import { useActiveTrial } from '@/hooks/useActiveTrial';
 
 const STORAGE_KEY = 'keepsake_ai_message_usage';
 const FREE_LIMIT = 2;
+const TRIAL_LIMIT = 3;
 const PAID_LIMIT = 4;
 
 function getTodayKey() {
@@ -34,11 +36,13 @@ function writeUsage(count) {
 }
 
 // Tracks daily AI message generation count in localStorage.
-// Free and Basic users: 2/day. Premium members (premium plan, premium lifetime, or admin): 4/day.
+// Free and Basic users: 2/day. 7-day free trial: 3/day (Premium features, smaller
+// allowance). Paid Premium (premium plan, premium lifetime, or admin): 4/day.
 export function useAIMessageLimit() {
   const { user } = useAuth();
+  const { isTrial } = useActiveTrial();
   const isPremium = user?.role === 'admin' || user?.plan === 'premium' || (!!user?.lifetimeTier && user?.lifetimeTier !== 'lifetime-basic');
-  const limit = isPremium ? PAID_LIMIT : FREE_LIMIT;
+  const limit = isTrial ? TRIAL_LIMIT : isPremium ? PAID_LIMIT : FREE_LIMIT;
   const [used, setUsed] = useState(readUsage);
 
   const increment = useCallback(() => {
@@ -52,5 +56,5 @@ export function useAIMessageLimit() {
   const remaining = Math.max(0, limit - used);
   const canGenerate = used < limit;
 
-  return { used, limit, remaining, canGenerate, increment, isPremium };
+  return { used, limit, remaining, canGenerate, increment, isPremium, isTrial, paidLimit: PAID_LIMIT };
 }

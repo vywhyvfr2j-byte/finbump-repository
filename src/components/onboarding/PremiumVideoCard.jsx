@@ -54,7 +54,7 @@ export default function PremiumVideoCard({ name, desc, to, videoUrl, posterUrl }
               className="w-full h-full object-cover"
             />
             <span className="absolute inset-0 flex items-center justify-center">
-              <span className="w-12 h-12 rounded-full bg-primary/90 text-primary-foreground flex items-center justify-center shadow-lg group-active:scale-95 transition-transform">
+              <span className="w-12 h-12 rounded-full bg-primary/90 text-primary-foreground flex items-center justify-center shadow-lg  ">
                 <Play size={22} className="ml-0.5" fill="currentColor" />
               </span>
             </span>

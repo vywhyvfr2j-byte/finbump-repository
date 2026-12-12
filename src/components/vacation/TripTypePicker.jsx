@@ -56,7 +56,7 @@ export default function TripTypePicker({ value = '', onChange, label = 'Trip typ
               aria-pressed={selected}
               onClick={() => toggle(t)}
               disabled={full}
-              className={`px-3 h-8 rounded-full border text-xs transition-colors ${
+              className={`px-3 h-8 rounded-full border text-xs  ${
                 selected
                   ? 'border-primary bg-primary/10 font-medium'
                   : `border-border text-muted-foreground ${full ? 'opacity-40' : ''}`

@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Pencil, Check, Camera, Loader2, Trash2, BadgeCheck, CalendarRange, Gift, Heart } from 'lucide-react';
+import { Pencil, Check, Camera, Loader2, Trash2, BadgeCheck, CalendarRange, Gift, Heart, ChevronDown, UserPlus } from 'lucide-react';
 import { nextRemembrance } from '@/lib/remembrance';
 import { base44 } from '@/api/base44Client';
-import { RELATIONS } from '@/lib/peopleConstants';
+import { RELATIONS, classifyRelation, personFullName, personInitials } from '@/lib/peopleConstants';
 import PersonRelatedEntries from './PersonRelatedEntries';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import ContactTimeline from './ContactTimeline';
@@ -16,6 +16,7 @@ import { Image } from '@/components/ui/image';
 import { Input } from '@/components/ui/input';
 import RelationshipHealthScore from './RelationshipHealthScore';
 import PhotoGallery from '@/components/shared/PhotoGallery';
+import PersonInviteSheet from './PersonInviteSheet';
 import { useEnsureEntities } from '@/hooks/useEnsureEntities';
 import {
   AlertDialog,
@@ -38,6 +39,8 @@ export default function PersonProfilePanel({ person, people = [], keepsakeEmails
   const [uploading, setUploading] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [budget, setBudget] = useState(person.giftBudget || '');
+  // Inviting this person onto the member's own family circle, right from their card.
+  const [inviteOpen, setInviteOpen] = useState(false);
   useEffect(() => setBudget(person.giftBudget || ''), [person.giftBudget]);
   const fileInputRef = useRef(null);
 
@@ -48,6 +51,8 @@ export default function PersonProfilePanel({ person, people = [], keepsakeEmails
   const save = () => {
     // likes + otherItems are managed live, so don't let the draft overwrite them.
     const { likes, otherItems, ...rest } = draft;
+    // A contact always keeps a name: an emptied field leaves the stored one.
+    if (!(rest.name || '').trim()) delete rest.name;
     onUpdate(rest);
     setEditing(false);
   };
@@ -62,7 +67,21 @@ export default function PersonProfilePanel({ person, people = [], keepsakeEmails
     setUploading(false);
   };
 
-  const info = RELATIONS.find((r) => r.key === person.relation) || RELATIONS[4];
+  // The stored relation may be a plain category key ("other") or a freeform
+  // label ("spouse"), so fall back to the classified category to label it.
+  const relationKey = RELATIONS.some((r) => r.key === person.relation)
+    ? person.relation
+    : classifyRelation(person.relation);
+  const info = RELATIONS.find((r) => r.key === relationKey) || RELATIONS[4];
+
+  // Moving someone between categories is one tap here — e.g. turning an
+  // "Other" connection into the partner, which every part of the app reads
+  // from this same field.
+  const changeRelation = (key) => {
+    if (key === relationKey) return;
+    onUpdate({ relation: key });
+    if (editing) setDraft((d) => ({ ...d, relation: key }));
+  };
 
   return (
     <div className="space-y-4">
@@ -83,16 +102,16 @@ export default function PersonProfilePanel({ person, people = [], keepsakeEmails
             />
           ) : (
             <div className="w-20 h-20 rounded-full ks-brand-gradient flex items-center justify-center text-primary-foreground font-display text-2xl font-semibold">
-              {(person.name || '?').charAt(0).toUpperCase()}
+              {personInitials(editing ? draft : person)}
             </div>
           )}
           <div className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center">
-            {uploading ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
+            {uploading ? <Loader2 size={14} className="" /> : <Camera size={14} />}
           </div>
         </button>
         <input ref={fileInputRef} type="file" accept="image/*" aria-label="Upload profile photo" className="hidden" onChange={handlePhotoChange} />
         <h2 className="font-display text-xl font-semibold mt-3 flex items-center justify-center gap-1.5">
-          {person.name || 'Add a name'}
+          {personFullName(person) || 'Add a name'}
           {keepsakeEmails[(person.email || '').trim().toLowerCase()] && (
             <BadgeCheck
               size={20}
@@ -102,7 +121,23 @@ export default function PersonProfilePanel({ person, people = [], keepsakeEmails
             />
           )}
         </h2>
-        <p className="text-xs text-muted-foreground mt-0.5">{info.emoji} {info.label}</p>
+        {/* Relationship is a platform-native picker: tapping it opens the
+            system's own selection list, never a menu drawn by the page. */}
+        <label className="relative mt-1 inline-flex items-center h-9 rounded-full border border-border bg-card text-xs font-medium text-muted-foreground">
+          <span className="pl-2.5 pr-1" aria-hidden="true">{info.emoji}</span>
+          <select
+            value={relationKey}
+            onChange={(event) => changeRelation(event.target.value)}
+            aria-label={`Relationship: ${info.label}. Change relationship category`}
+            title="Change relationship category"
+            className="appearance-none bg-transparent pr-7 pl-0.5 h-full text-xs font-medium text-muted-foreground"
+          >
+            {RELATIONS.map((r) => (
+              <option key={r.key} value={r.key}>{r.label}</option>
+            ))}
+          </select>
+          <ChevronDown size={13} className="pointer-events-none absolute right-2 opacity-60" aria-hidden="true" />
+        </label>
         <div className="mt-1.5 flex items-center gap-2">
           {!person.remembering && (
             <RelationshipHealthScore personId={person.id} personName={person.name} size={36} />
@@ -139,10 +174,22 @@ export default function PersonProfilePanel({ person, people = [], keepsakeEmails
 
       <Link
         to={`/memory-summary?person=${person.id}`}
-        className="flex items-center justify-center gap-2 w-full h-11 rounded-2xl bg-secondary/15 text-secondary-foreground font-medium text-sm hover:bg-secondary/25 transition-colors"
+        className="flex items-center justify-center gap-2 w-full h-11 rounded-2xl bg-secondary/15 text-secondary-foreground font-medium text-sm hover:bg-secondary/25 "
       >
         <CalendarRange size={16} /> {t('memorySummary.seeTheirYear')}
       </Link>
+
+      {/* The invitation belongs to the person, not to Settings: this is where the
+          member is already thinking about them. Hidden once they are on FinBump. */}
+      {!person.remembering && !keepsakeEmails[(person.email || '').trim().toLowerCase()] && (
+        <button
+          type="button"
+          onClick={() => setInviteOpen(true)}
+          className="flex items-center justify-center gap-2 w-full h-11 rounded-2xl border border-primary/30 text-primary font-medium text-sm hover:bg-primary/10 "
+        >
+          <UserPlus size={16} /> Invite {person.preferredName || person.name || 'them'} to FinBump
+        </button>
+      )}
 
       <div className="bg-secondary rounded-2xl border-2 border-primary/50 p-4 space-y-3 shadow-md">
         <div className="flex items-center justify-between">
@@ -204,6 +251,8 @@ export default function PersonProfilePanel({ person, people = [], keepsakeEmails
       <PersonGoalsDropdown personId={person.id} personName={person.name} />
 
       <ContactTimeline personId={person.id} personName={person.name} />
+
+      <PersonInviteSheet person={person} open={inviteOpen} onOpenChange={setInviteOpen} />
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>

@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { checkAiRateLimit } from "../../shared/aiRateLimit.ts";
 import { checkPremiumEntitlement } from "../../shared/entitlement.ts";
+import { hasMemberAccess } from "../../shared/memberAccess.ts";
 
 // Narrow, app-specific LLM endpoint for the occasion-card picker. Given a
 // person + occasion + tone category, returns short ready-to-send greeting
@@ -25,13 +26,19 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
+    // Only accounts the app has actually let in may spend AI credits here —
+    // the same gate the other AI endpoints use.
+    if (!(await hasMemberAccess(base44, user))) {
+      return Response.json({ error: 'FinBump access required' }, { status: 403 });
+    }
+
     // Derive premium status from the immutable ledger so a client-side
     // updateMe({ plan: 'premium' }) cannot raise the daily AI rate limit.
     const entitlement = await checkPremiumEntitlement(base44.asServiceRole, user.id, user.email);
     const isPremium = user.role === 'admin' || entitlement.isPremium;
     const rate = await checkAiRateLimit(base44, user.id, 'suggest-cards', isPremium);
     if (!rate.allowed) {
-      return Response.json({ error: 'Daily AI limit reached', limit: rate.limit }, { status: 429 });
+      return Response.json({ error: rate.message, limit: rate.limit, paidLimit: rate.paidLimit, isTrial: rate.isTrial }, { status: 429 });
     }
 
     const body = await req.json();

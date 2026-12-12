@@ -4,23 +4,28 @@ import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/lib/AuthContext';
 import { startCheckout } from '@/lib/checkout';
+import { openCheckoutUrl } from '@/lib/openCheckoutUrl';
+import { Button } from '@/components/ui/button';
+import FamilyPlanBuilder from '@/components/billing/FamilyPlanBuilder';
+import { familyTotal, LIFETIME_PEOPLE_THRESHOLD, money } from '@/lib/familyPlans';
 import { activeTrialPurchase } from '@/lib/trialPlans';
 import BrandLogo from '@/components/BrandLogo';
 import NoAdsNote from '@/components/NoAdsNote';
 import PlanOptionList from '@/components/billing/PlanOptionList';
 import {
-  Crown, Gift, MessageSquare, MessageCircle, Image, Plane, Users, X, Heart, CalendarRange,
+  Crown, Gift, ShoppingBag, MessageSquare, MessageCircle, Image, Plane, Users, X, Heart, CalendarRange,
 } from 'lucide-react';
 
 const PREMIUM_FEATURES = [
   { icon: Gift, label: 'AI Gift Finder' },
+  { icon: ShoppingBag, label: 'Gift Tracker & Budgets' },
   { icon: MessageSquare, label: 'AI Message Writer' },
   { icon: MessageCircle, label: 'AI Chat Assistant' },
   { icon: Image, label: 'AI Card Art' },
   { icon: Plane, label: 'Vacation Planner' },
   { icon: Heart, label: 'Remembrance' },
   { icon: CalendarRange, label: 'Year in Moments' },
-  { icon: Users, label: 'Family Pass Sharing' },
+  { icon: Users, label: 'Family Vault sharing' },
 ];
 
 // Two ways in, never a hidden toggle: every plan carries its own "Pay now"
@@ -33,6 +38,8 @@ export default function Paywall() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(null);
   const [trialState, setTrialState] = useState({ checked: false, running: false, used: false });
+  // The Family Vault builder opens inline, under the card that leads the plans.
+  const [showFamily, setShowFamily] = useState(false);
 
   const forcePay = new URLSearchParams(window.location.search).get('payNow') === '1';
   const trialEnded = !!user?.passExpiresAt && new Date(user.passExpiresAt).getTime() < Date.now();
@@ -51,7 +58,10 @@ export default function Paywall() {
         setTrialState({
           checked: true,
           running: !!activeTrialPurchase(paid) || expiryRunning,
-          used: paid.some((p) => !!p.trialEndDate),
+          // `trialIncluded` survives the trial converting to a paid plan (only the
+          // end date is cleared), so a member who used a trial and later cancelled
+          // is still recognized as having used it — no second free week.
+          used: paid.some((p) => p.trialIncluded === true || !!p.trialEndDate),
         });
       })
       .catch(() => {
@@ -79,7 +89,39 @@ export default function Paywall() {
     } catch (error) {
       toast({
         title: 'Could not start checkout',
-        description: error?.response?.data?.error || error?.message || 'Please try again.',
+        description:
+          error?.response?.data?.message ||
+          error?.response?.data?.error ||
+          error?.message ||
+          'Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(null);
+    }
+  };
+
+  // A family checkout carries the number of people added as `seats`; the server
+  // prices it from that count, never from anything the browser sends as an amount.
+  const startFamily = async (productId, people) => {
+    setLoading(`${productId}:family`);
+    try {
+      const res = await base44.functions.invoke('create-checkout', {
+        productId,
+        isUpgrade: false,
+        ...(people ? { seats: people } : {}),
+      });
+      const redirectUrl = res?.redirectUrl || res?.data?.redirectUrl;
+      if (redirectUrl) {
+        openCheckoutUrl(redirectUrl);
+        return;
+      }
+      toast({ title: 'Could not start checkout', variant: 'destructive' });
+    } catch (error) {
+      toast({
+        title: 'Could not start checkout',
+        description:
+          error?.response?.data?.message || error?.response?.data?.error || error?.message || 'Please try again.',
         variant: 'destructive',
       });
     } finally {
@@ -102,14 +144,14 @@ export default function Paywall() {
       ? 'Your free trial has ended'
       : 'Choose your plan';
   const subline = trialState.running
-    ? 'Your trial is free until day 8. Pick a plan to pay today instead — it starts right away and the trial is stopped, so you are never charged twice.'
+    ? 'Your trial is free until day 11. Pick a plan to pay today instead — it starts right away and the trial is stopped, so you are never charged twice.'
     : trialEnded
       ? 'Keep every moment close. Pick a plan to turn everything back on.'
       : 'Start with 7 free days, or pay now and it is yours today. A card is required either way.';
 
   return (
     <div className="min-h-[100dvh] bg-background">
-      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-md pt-[calc(14px+env(safe-area-inset-top))]">
+      <header className="bg-background pt-[calc(14px+env(safe-area-inset-top))]">
         <div className="flex items-center justify-between px-4 pb-3">
           <div className="flex items-center gap-2">
             <BrandLogo size={26} />
@@ -117,7 +159,7 @@ export default function Paywall() {
           </div>
           <button
             onClick={dismiss}
-            className="flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 transition-colors"
+            className="flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 "
             aria-label="Maybe later"
           >
             <X size={20} />
@@ -135,6 +177,37 @@ export default function Paywall() {
         </section>
 
         <section className="space-y-2">
+          {/* Family Vault leads the plans: a circle of six is the cheapest way in
+              per person, and filling it makes the member's own membership free
+              for life — the strongest reason to choose it at this moment. */}
+          <div className="rounded-2xl border-2 border-accent/40 bg-gradient-to-br from-accent/10 to-primary/5 p-4 space-y-2">
+            <div className="flex items-center gap-2">
+              <Users size={20} className="text-accent shrink-0" />
+              <p className="font-display text-base font-semibold leading-tight">
+                Family Vault — one membership, six people
+              </p>
+            </div>
+            <p className="text-xs text-muted-foreground leading-snug">
+              Six people on Basic is {money(familyTotal('basic', LIFETIME_PEOPLE_THRESHOLD, false))} a year —
+              about ${(familyTotal('basic', LIFETIME_PEOPLE_THRESHOLD, false) / LIFETIME_PEOPLE_THRESHOLD / 12).toFixed(2)} per
+              person, per month, against $9.49 for one. Fill all {LIFETIME_PEOPLE_THRESHOLD} and your own
+              membership is free for life.
+            </p>
+            <Button
+              variant={showFamily ? 'outline' : 'default'}
+              className="w-full h-11 rounded-xl"
+              onClick={() => setShowFamily((v) => !v)}
+            >
+              {showFamily ? 'Hide the family builder' : 'Build your Family Vault'}
+            </Button>
+            {showFamily && (
+              <FamilyPlanBuilder
+                mode="both"
+                onCheckout={(productId, lifetime, people) => startFamily(productId, people)}
+                loading={loading !== null}
+              />
+            )}
+          </div>
           <PlanOptionList payOnly={payOnly} loading={loading} onStart={start} />
           <NoAdsNote />
         </section>
@@ -155,13 +228,13 @@ export default function Paywall() {
 
         <button
           onClick={dismiss}
-          className="block w-full text-center text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
+          className="block w-full text-center text-sm text-muted-foreground hover:text-foreground  py-1"
         >
           Maybe later
         </button>
 
         <p className="text-center text-[11px] text-muted-foreground">
-          Subscriptions renew automatically. Cancel anytime from Settings with a prorated refund.
+          Subscriptions renew automatically. Cancel anytime from Settings — you keep access to the end of the period you paid for, and no refund is issued for unused time.
         </p>
       </main>
     </div>

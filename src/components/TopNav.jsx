@@ -4,6 +4,7 @@ import { ChevronLeft } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import NotificationBell from '@/components/notifications/NotificationBell';
 import { useI18n } from '@/lib/i18n/I18nContext';
+import { isNativeApp } from '@/lib/nativeApp';
 
 export default function TopNav({ title, subtitle, back = true, backTo, right, showBell = false }) {
   const navigate = useNavigate();
@@ -13,12 +14,12 @@ export default function TopNav({ title, subtitle, back = true, backTo, right, sh
     else navigate(-1);
   };
   return (
-    <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md pt-[calc(14px+env(safe-area-inset-top))]">
+    <header className={`bg-background pt-[calc(14px+env(safe-area-inset-top))]${isNativeApp() ? ' ks-safe-x sticky top-0 z-30' : ''}`}>
       <div className="flex items-center gap-2 px-4 pb-3.5">
         {back ? (
           <button
             onClick={handleBack}
-            className="flex items-center justify-center w-11 h-11 -ml-2 rounded-full hover:bg-secondary/60 transition-colors"
+            className="flex items-center justify-center w-11 h-11 -ml-2 rounded-full hover:bg-secondary/60"
             aria-label="Back"
           >
             <ChevronLeft size={22} />

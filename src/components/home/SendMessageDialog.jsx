@@ -76,7 +76,7 @@ export default function SendMessageDialog({ open, onClose, personId, personName,
 
         <DialogFooter className="mt-4 flex-col gap-2 sm:flex-col">
           <Button onClick={handleSend} disabled={sending || !text.trim()} className="w-full h-11 rounded-2xl">
-            {sending ? <Loader2 className="animate-spin" size={16} /> : t('home.sendMessageConfirm')}
+            {sending ? <Loader2 className="" size={16} /> : t('home.sendMessageConfirm')}
           </Button>
           <Button variant="outline" onClick={onClose} className="w-full h-11 rounded-2xl">
             {t('common.cancel')}

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, X, Plus, PawPrint } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { sortPeopleForPicker, sortPetsForPicker } from '@/lib/peopleConstants';
 
@@ -33,33 +33,69 @@ export const RELATIONSHIP_TYPES = [
 // also the user's own connections appear — entries pointing to someone outside
 // the user's people/pets lists show as "(removed)".
 export default function PersonRelationships({ person, people, onUpdate, onSelectPerson }) {
-  const { pets } = useKeepsake();
+  const { pets, addPet, addPerson } = useKeepsake();
   const [adding, setAdding] = useState(false);
   const [relType, setRelType] = useState('Spouse');
   const [customType, setCustomType] = useState('');
   const [targetId, setTargetId] = useState('');
+  const [newName, setNewName] = useState('');
 
   const relationships = person.relationships || [];
+  // A record created from the picker is saved asynchronously; the link is
+  // written once it exists, so read the current list at that moment.
+  const relationshipsRef = useRef(relationships);
+  relationshipsRef.current = relationships;
+
+  const NEW_PERSON = '__new_person';
+  const NEW_PET = '__new_pet';
+  const creatingNew = targetId === NEW_PERSON || targetId === NEW_PET;
 
   // Build the available-target list from the user's own people + pets, minus
   // self and anyone already linked.
   const availablePeople = sortPeopleForPicker(people.filter((p) => p.id !== person.id && !relationships.some((r) => r.personId === p.id)));
   const availablePets = sortPetsForPicker(pets.filter((p) => !relationships.some((r) => r.petId === p.id)));
 
-  const addRelationship = () => {
-    if (!targetId) return;
-    const type = relType === 'Other' ? customType.trim() || 'Other' : relType;
-    const isPet = availablePets.some((p) => p.id === targetId);
-    const entry = {
-      id: 'r' + Date.now(),
-      ...(isPet ? { petId: targetId } : { personId: targetId }),
-      type,
-    };
-    onUpdate({ relationships: [...relationships, entry] });
+  const resetPicker = () => {
     setAdding(false);
     setRelType('Spouse');
     setCustomType('');
     setTargetId('');
+    setNewName('');
+  };
+
+  const addRelationship = () => {
+    const type = relType === 'Other' ? customType.trim() || 'Other' : relType;
+    const entryId = 'r' + Date.now();
+
+    // Someone or a pet who isn't in the connections yet: the record is created
+    // first, then linked by its stored id. A pet is created as this person's,
+    // so it also shows up in their pets.
+    if (creatingNew) {
+      const name = newName.trim();
+      if (!name) return;
+      const isPet = targetId === NEW_PET;
+      const linkCreated = (created) =>
+        onUpdate({
+          relationships: [
+            ...relationshipsRef.current,
+            { id: entryId, ...(isPet ? { petId: created.id } : { personId: created.id }), type: isPet ? 'Pet' : type },
+          ],
+        });
+      if (isPet) addPet({ name, ownerId: person.id }, linkCreated);
+      else addPerson({ name, relation: 'other' }, linkCreated);
+      resetPicker();
+      return;
+    }
+
+    if (!targetId) return;
+    const isPet = availablePets.some((p) => p.id === targetId);
+    const entry = {
+      id: entryId,
+      ...(isPet ? { petId: targetId } : { personId: targetId }),
+      type,
+    };
+    onUpdate({ relationships: [...relationships, entry] });
+    resetPicker();
   };
 
   const removeRelationship = (id) =>
@@ -125,16 +161,13 @@ export default function PersonRelationships({ person, people, onUpdate, onSelect
 
       {adding ? (
         <div className="bg-card rounded-2xl border border-border p-3 space-y-2">
-          <Select value={relType} onValueChange={setRelType}>
-            <SelectTrigger className="h-10">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {RELATIONSHIP_TYPES.map((t) => (
-                <SelectItem key={t} value={t}>{t}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={relType}
+            onValueChange={setRelType}
+            options={RELATIONSHIP_TYPES.map((type) => ({ value: type, label: type }))}
+            ariaLabel="Relationship type"
+            className="h-10"
+          />
           {relType === 'Other' && (
             <Input
               value={customType}
@@ -143,36 +176,48 @@ export default function PersonRelationships({ person, people, onUpdate, onSelect
               className="h-10"
             />
           )}
-          <Select value={targetId} onValueChange={setTargetId}>
-            <SelectTrigger className="h-10">
-              <SelectValue placeholder="Connect to…" />
-            </SelectTrigger>
-            <SelectContent>
-              {availablePeople.length > 0 && (
-                <>
-                  <SelectItem key="__people_header" value="__people_header" disabled className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    People
-                  </SelectItem>
-                  {availablePeople.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                  ))}
-                </>
-              )}
-              {availablePets.length > 0 && (
-                <>
-                  <SelectItem key="__pets_header" value="__pets_header" disabled className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Pets
-                  </SelectItem>
-                  {availablePets.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>🐾 {p.name}</SelectItem>
-                  ))}
-                </>
-              )}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={targetId}
+            onValueChange={setTargetId}
+            groups={[
+              ...(availablePeople.length > 0
+                ? [{ label: 'People', options: availablePeople.map((p) => ({ value: p.id, label: p.name })) }]
+                : []),
+              ...(availablePets.length > 0
+                ? [{ label: 'Pets', options: availablePets.map((p) => ({ value: p.id, label: `🐾 ${p.name}` })) }]
+                : []),
+              {
+                label: null,
+                options: [
+                  { value: NEW_PERSON, label: '＋ Someone new' },
+                  { value: NEW_PET, label: '🐾 ＋ New pet' },
+                ],
+              },
+            ]}
+            placeholder="Connect to…"
+            ariaLabel="Connect to"
+            className="h-10"
+          />
+          {creatingNew && (
+            <Input
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addRelationship(); } }}
+              placeholder={targetId === NEW_PET ? "Pet's name" : 'Their name'}
+              aria-label={targetId === NEW_PET ? "New pet's name" : "New person's name"}
+              className="h-10"
+              autoFocus
+            />
+          )}
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setAdding(false)} className="flex-1 h-9">Cancel</Button>
-            <Button onClick={addRelationship} disabled={!targetId || targetId.startsWith('__')} className="flex-1 h-9">Connect</Button>
+            <Button variant="outline" onClick={resetPicker} className="flex-1 h-9">Cancel</Button>
+            <Button
+              onClick={addRelationship}
+              disabled={creatingNew ? !newName.trim() : (!targetId || targetId.startsWith('__'))}
+              className="flex-1 h-9"
+            >
+              Connect
+            </Button>
           </div>
         </div>
       ) : (
@@ -232,7 +277,7 @@ export default function PersonRelationships({ person, people, onUpdate, onSelect
                 <Link
                   key={r.id}
                   to={`/pets?pet=${encodeURIComponent(target.id)}`}
-                  className="flex items-center gap-3 bg-secondary/60 rounded-xl px-3 py-2.5 hover:bg-secondary transition-colors"
+                  className="flex items-center gap-3 bg-secondary/60 rounded-xl px-3 py-2.5 hover:bg-secondary "
                 >
                   {rowContent}
                 </Link>
@@ -243,7 +288,7 @@ export default function PersonRelationships({ person, people, onUpdate, onSelect
                 key={r.id}
                 type="button"
                 onClick={() => onSelectPerson?.(target.id)}
-                className="flex items-center gap-3 bg-secondary/60 rounded-xl px-3 py-2.5 hover:bg-secondary transition-colors w-full text-left"
+                className="flex items-center gap-3 bg-secondary/60 rounded-xl px-3 py-2.5 hover:bg-secondary  w-full text-left"
               >
                 {rowContent}
               </button>

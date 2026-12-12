@@ -60,7 +60,7 @@ export default function PetsSetup({ rows, onRowsChange }) {
                     onClick={() => setRow(i, species === 'Other'
                       ? { speciesOther: true, species: '' }
                       : { species, speciesOther: false })}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium  ${
                       selected
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-secondary/60 text-muted-foreground'

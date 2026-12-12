@@ -49,7 +49,7 @@ export default function Analytics() {
       <div className="max-w-2xl mx-auto px-4 pt-4 space-y-6">
         <Link
           to="/reviews"
-          className="flex items-center justify-between rounded-xl border p-4 hover:bg-secondary/40 transition-colors shadow-card ks-card-tint"
+          className="flex items-center justify-between rounded-xl border p-4 hover:bg-secondary/40  shadow-card ks-card-tint"
         >
           <div className="flex items-center gap-2">
             <Star className="w-5 h-5" />
@@ -62,7 +62,7 @@ export default function Analytics() {
         </Link>
         <Link
           to="/growth"
-          className="flex items-center justify-between rounded-xl border p-4 hover:bg-secondary/40 transition-colors shadow-card"
+          className="flex items-center justify-between rounded-xl border p-4 hover:bg-secondary/40  shadow-card"
         >
           <div className="flex items-center gap-2">
             <TrendingUp className="w-5 h-5" />
@@ -73,9 +73,35 @@ export default function Analytics() {
           </div>
           <span className="text-xs font-medium text-primary">{t('analytics.openArrow')}</span>
         </Link>
+        <Link
+          to="/who-paid"
+          className="flex items-center justify-between rounded-xl border p-4 hover:bg-secondary/40  shadow-card"
+        >
+          <div className="flex items-center gap-2">
+            <Users className="w-5 h-5" />
+            <div>
+              <p className="text-sm font-medium">Who's paid</p>
+              <p className="text-xs text-muted-foreground">Name, email, plan and renewal date for every paying member</p>
+            </div>
+          </div>
+          <span className="text-xs font-medium text-primary">{t('analytics.openArrow')}</span>
+        </Link>
+        <Link
+          to="/referral-report"
+          className="flex items-center justify-between rounded-xl border p-4 hover:bg-secondary/40  shadow-card"
+        >
+          <div className="flex items-center gap-2">
+            <Users className="w-5 h-5" />
+            <div>
+              <p className="text-sm font-medium">Where members found us</p>
+              <p className="text-xs text-muted-foreground">The signup answers, counted and broken down by month</p>
+            </div>
+          </div>
+          <span className="text-xs font-medium text-primary">{t('analytics.openArrow')}</span>
+        </Link>
         {loading && (
           <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 border-4 border-slate-200 border-t-primary rounded-full animate-spin" />
+            <div className="w-8 h-8 border-4 border-slate-200 border-t-primary rounded-full " />
           </div>
         )}
 
@@ -127,7 +153,7 @@ export default function Analytics() {
                 {data.dailyActive.map((d) => (
                   <div key={d.date} className="flex-1 flex flex-col items-center gap-1">
                     <div
-                      className="w-full rounded-t bg-primary/70 min-h-[2px] transition-all"
+                      className="w-full rounded-t bg-primary/70 min-h-[2px] "
                       style={{ height: `${(d.count / maxDaily) * 100}%` }}
                       title={`${d.date}: ${d.count} ${t('analytics.users')}`}
                     />

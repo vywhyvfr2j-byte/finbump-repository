@@ -1,6 +1,6 @@
 import React from 'react';
 import { CalendarDays, X } from 'lucide-react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
 // Month / year jump for the timeline, so any month or year of entries is one
@@ -19,38 +19,32 @@ export default function TimelineDateFilter({ year, month, years, onChange }) {
   return (
     <div className="flex items-center gap-2 mb-3">
       <CalendarDays size={15} className="shrink-0" />
-      <Select value={year} onValueChange={(v) => onChange({ year: v, month })}>
-        <SelectTrigger className="h-10 rounded-xl bg-card flex-1" aria-label={t('timeline.filterYearLabel')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{t('timeline.yearAll')}</SelectItem>
-          {years.map((y) => (
-            <SelectItem key={y} value={String(y)}>
-              {y}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Select value={month} onValueChange={(v) => onChange({ year, month: v })}>
-        <SelectTrigger className="h-10 rounded-xl bg-card flex-1" aria-label={t('timeline.filterMonthLabel')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{t('timeline.monthAll')}</SelectItem>
-          {months.map((m) => (
-            <SelectItem key={m.value} value={m.value}>
-              {m.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={year}
+        onValueChange={(v) => onChange({ year: v, month })}
+        options={[
+          { value: 'all', label: t('timeline.yearAll') },
+          ...years.map((y) => ({ value: String(y), label: String(y) })),
+        ]}
+        ariaLabel={t('timeline.filterYearLabel')}
+        className="h-10 rounded-xl bg-card flex-1"
+      />
+      <ResponsiveSelect
+        value={month}
+        onValueChange={(v) => onChange({ year, month: v })}
+        options={[
+          { value: 'all', label: t('timeline.monthAll') },
+          ...months.map((m) => ({ value: m.value, label: m.label })),
+        ]}
+        ariaLabel={t('timeline.filterMonthLabel')}
+        className="h-10 rounded-xl bg-card flex-1"
+      />
       {active && (
         <button
           type="button"
           onClick={() => onChange({ year: 'all', month: 'all' })}
           aria-label={t('timeline.clearDateFilter')}
-          className="shrink-0 h-10 w-10 flex items-center justify-center rounded-xl text-primary hover:bg-secondary/60 transition-colors"
+          className="shrink-0 h-10 w-10 flex items-center justify-center rounded-xl text-primary hover:bg-secondary/60 "
         >
           <X size={16} />
         </button>

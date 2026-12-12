@@ -5,7 +5,6 @@ import { useEnsureEntities } from '@/hooks/useEnsureEntities';
 import { useFeatureTracking } from '@/hooks/useFeatureTracking';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import TopNav from '@/components/TopNav';
-import PullToRefresh from '@/components/PullToRefresh';
 import EmptyState from '@/components/EmptyState';
 import MemoryComposer from '@/components/memory/MemoryComposer';
 import MemoryMomentList from '@/components/memory/MemoryMomentList';
@@ -39,7 +38,7 @@ export default function MemoryMoments() {
     <div className="min-h-[100dvh] bg-background max-w-[440px] mx-auto pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]">
       <TopNav title={t('memory.title')} subtitle={t('memory.subtitle')} back />
 
-      <PullToRefresh>
+      <div className="relative">
         <div className="px-5 mt-2">
           <MemoryComposer />
           <MemorySummaryLink />
@@ -63,7 +62,7 @@ export default function MemoryMoments() {
             <EmptyState icon={Moon} title={t('memory.empty')} subtitle={t('memory.emptyDesc')} />
           )}
         </div>
-      </PullToRefresh>
+      </div>
     </div>
   );
 }

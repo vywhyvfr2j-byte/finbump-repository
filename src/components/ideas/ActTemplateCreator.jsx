@@ -70,7 +70,7 @@ export default function ActTemplateCreator({ personId }) {
           <button
             key={e}
             onClick={() => setEmoji(e)}
-            className={`text-lg w-11 h-11 -m-1 rounded-lg border flex items-center justify-center transition-colors ${emoji === e ? 'border-primary bg-primary/10' : 'border-border'}`}
+            className={`text-lg w-11 h-11 -m-1 rounded-lg border flex items-center justify-center  ${emoji === e ? 'border-primary bg-primary/10' : 'border-border'}`}
           >
             {e}
           </button>

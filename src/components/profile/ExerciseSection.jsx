@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Dumbbell, X, Pencil } from 'lucide-react';
@@ -134,26 +134,23 @@ export default function ExerciseSection() {
       )}
 
       {!addingCustom ? (
-        <Select
+        <ResponsiveSelect
           value=""
           onValueChange={(v) => {
             if (v === '__custom') setAddingCustom(true);
             else addExercise(v);
           }}
-        >
-          <SelectTrigger className="h-10" aria-label="Add an exercise">
-             <SelectValue placeholder="+ Add an exercise…" />
-          </SelectTrigger>
-          <SelectContent>
-            {availablePresets.map((p) => (
-              <SelectItem key={p} value={p}>{p}</SelectItem>
-            ))}
-            {availablePresets.length === 0 && (
-              <SelectItem value="__custom" disabled>All presets added — add a custom one</SelectItem>
-            )}
-            <SelectItem value="__custom">+ Add custom…</SelectItem>
-          </SelectContent>
-        </Select>
+          options={[
+            ...availablePresets.map((p) => ({ value: p, label: p })),
+            ...(availablePresets.length === 0
+              ? [{ value: '__presets_done', label: 'All presets added — add a custom one', disabled: true }]
+              : []),
+            { value: '__custom', label: '+ Add custom…' },
+          ]}
+          placeholder="+ Add an exercise…"
+          ariaLabel="Add an exercise"
+          className="h-10"
+        />
       ) : (
         <div className="flex items-center gap-2">
           <Input
@@ -202,16 +199,14 @@ export default function ExerciseSection() {
 
       <div>
         <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Exercise reminder</label>
-        <Select value={String(reminderDays)} onValueChange={(v) => setReminder(Number(v))}>
-          <SelectTrigger className="h-11" aria-label="Exercise reminder cadence">
-            <SelectValue placeholder="Off" />
-          </SelectTrigger>
-          <SelectContent>
-            {CADENCE_OPTIONS.map((o) => (
-              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <ResponsiveSelect
+          value={String(reminderDays)}
+          onValueChange={(v) => setReminder(Number(v))}
+          options={CADENCE_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+          placeholder="Off"
+          ariaLabel="Exercise reminder cadence"
+          className="h-11"
+        />
         {reminderDays > 0 && (
           <p className="text-[11px] text-muted-foreground mt-1.5">Added to your acts as a recurring health reminder.</p>
         )}

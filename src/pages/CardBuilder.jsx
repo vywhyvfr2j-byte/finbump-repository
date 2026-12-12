@@ -19,8 +19,9 @@ import CardMessagePicker from '@/components/cards/CardMessagePicker';
 import SendGiftPromptDialog from '@/components/cards/SendGiftPromptDialog';
 import { useKeepsakeUsers } from '@/hooks/useKeepsakeUsers';
 import KeepsakeUserBadge from '@/components/people/KeepsakeUserBadge';
-import { RELATIONS, classifyRelation, sortPeopleForPicker } from '@/lib/peopleConstants';
+import { RELATIONS, classifyRelation, sortPeopleForPicker, defaultPersonId } from '@/lib/peopleConstants';
 import { useI18n } from '@/lib/i18n/I18nContext';
+import { paymentAsksPaused } from '@/lib/paymentPause';
 
 const OCCASION_LABELS = {
   birthday: 'birthday card message',
@@ -73,6 +74,8 @@ export default function CardBuilder() {
   const initialRecipient =
     recipientOptions.find((o) => o.value === prePersonId)?.value ||
     recipientOptions.find((o) => o.label === prePerson)?.value ||
+    // Partner/spouse is preselected — most cards go to them.
+    defaultPersonId(people) ||
     '';
 
   const [recipient, setRecipient] = useState(initialRecipient);
@@ -101,7 +104,9 @@ export default function CardBuilder() {
   const [loadingArt, setLoadingArt] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [giftPromptOpen, setGiftPromptOpen] = useState(false);
-  const [senderName, setSenderName] = useState(user?.full_name || '');
+  // The card is signed with the name the sender goes by (their nickname), never
+  // the email handle the account was created with.
+  const [senderName, setSenderName] = useState(user?.nickname || '');
 
   const handleGenerateArt = async () => {
     if (!isPremium) return;
@@ -110,7 +115,7 @@ export default function CardBuilder() {
       const res = await base44.functions.invoke('generate-card-art', { occasion, keywords });
       setImageUrl(res.data.url);
     } catch (e) {
-      toast({ title: t('cardBuilder.couldNotGenBg'), description: e?.message });
+      toast({ title: t('cardBuilder.couldNotGenBg'), description: e?.response?.data?.error || e?.message });
     }
     setLoadingArt(false);
   };
@@ -133,7 +138,7 @@ export default function CardBuilder() {
       const res = await base44.functions.invoke('generate-message', { prompt });
       setMessage(res.data.message);
     } catch (e) {
-      toast({ title: t('cardBuilder.couldNotGen'), description: e?.message });
+      toast({ title: t('cardBuilder.couldNotGen'), description: e?.response?.data?.error || e?.message });
     }
     setLoadingMsg(false);
   };
@@ -174,7 +179,7 @@ export default function CardBuilder() {
     message: message || t('cardBuilder.messagePlaceholder'),
     templateKey,
     imageUrl,
-    senderName: user?.full_name || '',
+    senderName: user?.nickname || user?.full_name || '',
     senderLabel: senderName.trim(),
     deliveredAt: new Date().toISOString(),
   };
@@ -237,7 +242,7 @@ export default function CardBuilder() {
               <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('cardBuilder.designLabel')}</label>
               <div className="grid grid-cols-4 gap-2">
                 {CARD_TEMPLATES.map((t) => (
-                  <button key={t.key} onClick={() => { setTemplateKey(t.key); setOccasion(t.key); }} className={`rounded-xl p-2 bg-gradient-to-br ${t.gradient} ${t.ink} text-center transition-all ${templateKey === t.key ? 'ring-2 ring-primary scale-105' : 'opacity-80'}`}>
+                  <button key={t.key} onClick={() => { setTemplateKey(t.key); setOccasion(t.key); }} className={`rounded-xl p-2 bg-gradient-to-br ${t.gradient} ${t.ink} text-center  ${templateKey === t.key ? 'ring-2 ring-primary scale-105' : 'opacity-80'}`}>
                     <div className="text-lg">{t.emoji}</div>
                     <div className="text-[9px] font-semibold leading-tight mt-0.5">{t.label}</div>
                   </button>
@@ -258,7 +263,7 @@ export default function CardBuilder() {
                   </div>
                 ) : (
                   <Button onClick={handleGenerateArt} disabled={loadingArt} variant="outline" className="w-full h-11 rounded-2xl gap-2 border-dashed">
-                    {loadingArt ? <Loader2 className="animate-spin" size={16} /> : <Wand2 size={16} />}
+                    {loadingArt ? <Loader2 className="" size={16} /> : <Wand2 size={16} />}
                     {loadingArt ? t('cardBuilder.painting') : t('cardBuilder.generateBg')}
                   </Button>
                 )}
@@ -271,7 +276,9 @@ export default function CardBuilder() {
                   <p className="text-xs font-semibold">{t('cardBuilder.uniqueBg')}</p>
                   <p className="text-[11px] text-muted-foreground">{t('cardBuilder.premiumFeature')}</p>
                 </div>
-                <Link to="/settings" className="text-xs font-medium text-primary shrink-0">{t('cardBuilder.upgrade')}</Link>
+                {!paymentAsksPaused() && (
+                  <Link to="/settings" className="text-xs font-medium text-primary shrink-0">{t('cardBuilder.upgrade')}</Link>
+                )}
               </div>
             )}
 
@@ -285,7 +292,7 @@ export default function CardBuilder() {
             )}
 
             <Button onClick={handleGenerate} disabled={loadingMsg || !recipient} className="w-full h-12 rounded-2xl gap-2">
-              {loadingMsg ? <Loader2 className="animate-spin" size={16} /> : <Sparkles size={16} />}
+              {loadingMsg ? <Loader2 className="" size={16} /> : <Sparkles size={16} />}
               {loadingMsg ? t('cardBuilder.writing') : t('cardBuilder.generateMsg')}
             </Button>
 
@@ -307,7 +314,7 @@ export default function CardBuilder() {
                     <Eye size={16} /> {t('cardBuilder.previewBtn')}
                   </Button>
                   <Button onClick={handleSend} disabled={sending || !message.trim()} className="flex-1 h-12 rounded-2xl gap-2">
-                    {sending ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}
+                    {sending ? <Loader2 className="" size={16} /> : <Send size={16} />}
                     {sending ? t('cardBuilder.sending') : t('cardBuilder.sendCardBtn')}
                   </Button>
                 </div>
@@ -331,7 +338,7 @@ export default function CardBuilder() {
           <div className="p-4 pt-3">
             <p className="text-xs text-muted-foreground text-center mb-3">{t('cardBuilder.previewNote', { name: displayName === 'them' ? 'they' : displayName })}</p>
             <Button onClick={() => { setPreviewOpen(false); handleSend(); }} disabled={sending || !message.trim()} className="w-full h-12 rounded-2xl gap-2">
-              {sending ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}
+              {sending ? <Loader2 className="" size={16} /> : <Send size={16} />}
               {sending ? t('cardBuilder.sending') : t('cardBuilder.sendCardBtn')}
             </Button>
           </div>

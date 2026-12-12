@@ -32,7 +32,7 @@ export default function SendCardReminders({ reminders }) {
                 personName: r.name,
                 occasion: r.kind === 'birthday' ? 'birthday' : 'anniversary',
               }))}
-              className="w-full flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-left hover:bg-accent/20 transition-colors"
+              className="w-full flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-left hover:bg-accent/20 "
             >
               <div className="shrink-0 w-9 h-9 rounded-full bg-accent/20 flex items-center justify-center">
                 <Mail size={18} className="text-accent-foreground" />

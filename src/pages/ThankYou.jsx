@@ -76,7 +76,7 @@ export default function ThankYou() {
             </>
           ) : (
             <>
-              <Loader2 size={16} className="animate-spin" />
+              <Loader2 size={16} className="" />
               {t('thankYou.settingUp')}
             </>
           )}
@@ -90,7 +90,7 @@ export default function ThankYou() {
         >
           {skipping ? (
             <>
-              <Loader2 size={16} className="animate-spin" />
+              <Loader2 size={16} className="" />
               {t('thankYou.opening')}
             </>
           ) : (

@@ -71,7 +71,7 @@ export default function HomeCareReminders() {
             return (
               <div
                 key={key}
-                className={`rounded-2xl border bg-primary/5 p-3.5 flex flex-col gap-2.5 transition-colors ${
+                className={`rounded-2xl border bg-primary/5 p-3.5 flex flex-col gap-2.5  ${
                   isSelected ? 'border-primary' : 'border-primary/40'
                 }`}
               >
@@ -79,7 +79,7 @@ export default function HomeCareReminders() {
                   <button
                     onClick={() => toggleItem(key)}
                     aria-label={isSelected ? t('home.deselectName', { name: item.name }) : t('home.selectName', { name: item.name })}
-                    className={`relative ks-hit flex items-center justify-center w-7 h-7 rounded-full border shrink-0 transition-colors ${
+                    className={`relative ks-hit flex items-center justify-center w-7 h-7 rounded-full border shrink-0  ${
                       isSelected
                         ? 'bg-primary border-primary text-primary-foreground'
                         : 'border-primary/30 text-transparent'
@@ -111,7 +111,7 @@ export default function HomeCareReminders() {
                     }))}
                     title={t('home.sendCardToName', { name: item.contactName || item.name })}
                     aria-label={t('home.sendCardToName', { name: item.contactName || item.name })}
-                    className="flex items-center justify-center w-11 h-11 -m-1 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+                    className="flex items-center justify-center w-11 h-11 -m-1 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 "
                   >
                     <Mail size={16} />
                   </button>
@@ -119,7 +119,7 @@ export default function HomeCareReminders() {
                     onClick={() => setCardPicker(item)}
                     title={item.cardDay ? t('home.cardReady') : t('home.writeCard')}
                     aria-label={t('home.sendCardToName', { name: item.name })}
-                    className={`flex items-center justify-center w-11 h-11 -m-1 rounded-xl border transition-colors ${
+                    className={`flex items-center justify-center w-11 h-11 -m-1 rounded-xl border  ${
                       item.cardDay
                         ? 'border-accent bg-accent text-accent-foreground'
                         : 'border-primary/30 text-primary hover:bg-primary/10'
@@ -131,13 +131,13 @@ export default function HomeCareReminders() {
                     onClick={item.onSnooze}
                     title={t('home.snooze24Hours')}
                     aria-label={t('home.snoozeLabelAria', { label: item.label })}
-                    className="flex items-center justify-center w-11 h-11 -m-1 rounded-xl border border-primary/30 text-primary transition-colors hover:bg-primary/10"
+                    className="flex items-center justify-center w-11 h-11 -m-1 rounded-xl border border-primary/30 text-primary  hover:bg-primary/10"
                   >
                     <Clock size={16} />
                   </button>
                   <button
                     onClick={item.onComplete}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium transition-colors hover:bg-primary/90"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium  hover:bg-primary/90"
                   >
                     {item.icon === 'prayer' ? <HandHeart size={15} /> : <Heart size={15} />}
                     {item.icon === 'prayer' ? t('home.prayed') : t('home.checkedIn')}

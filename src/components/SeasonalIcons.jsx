@@ -105,7 +105,7 @@ function ChristmasTreeIcon() {
       <path d="M24 26 L10 44 L38 44 Z" fill="#166534" />
       <rect x="21" y="44" width="6" height="4" fill="#92400E" />
       {lights.map(([cx, cy, c, d], i) => (
-        <circle key={i} cx={cx} cy={cy} r="1.4" fill={c} className="ks-light" style={{ animationDelay: d }} />
+        <circle key={i} cx={cx} cy={cy} r="1.4" fill={c} className="ks-light" />
       ))}
     </g>
   );
@@ -125,9 +125,9 @@ function MenorahIcon() {
           <g key={x}>
             <rect x={x - 1} y={top} width="2" height={44 - top} fill="#E5E7EB" />
             <path d={`M${x} ${top} Q${x - 2.2} ${top - 4} ${x} ${top - 7} Q${x + 2.2} ${top - 4} ${x} ${top} Z`}
-              fill="#FB923C" className="ks-flame" style={{ animationDelay: `${i * 0.08}s` }} />
+              fill="#FB923C" className="ks-flame" />
             <path d={`M${x} ${top + 1} Q${x - 1.4} ${top - 2} ${x} ${top - 4} Q${x + 1.4} ${top - 2} ${x} ${top + 1} Z`}
-              fill="#FCD34D" className="ks-flame" style={{ animationDelay: `${i * 0.08 + 0.1}s` }} />
+              fill="#FCD34D" className="ks-flame" />
           </g>
         );
       })}
@@ -140,7 +140,7 @@ function DiyaIcon() {
   return wrap(
     <g>
       <path d="M24 10 Q19 17 24 22 Q29 17 24 10 Z" fill="#FB923C" className="ks-flame" />
-      <path d="M24 13 Q21.5 17 24 20 Q26.5 17 24 13 Z" fill="#FCD34D" className="ks-flame" style={{ animationDelay: '0.12s' }} />
+      <path d="M24 13 Q21.5 17 24 20 Q26.5 17 24 13 Z" fill="#FCD34D" className="ks-flame" />
       <path d="M8 30 Q24 40 40 30 L34 35 Q24 41 14 35 Z" fill="#B45309" />
       <path d="M10 28 Q24 36 38 28 L34 32 Q24 37 14 32 Z" fill="#D97706" />
       <path d="M14 35 Q24 39 34 35" stroke="#FCD34D" strokeWidth="1.2" fill="none" opacity="0.7" />
@@ -169,9 +169,9 @@ function CrescentMoonIcon() {
     <g>
       <path d="M30 8 A16 16 0 1 0 30 40 A12 12 0 1 1 30 8 Z" fill="#FCD34D" />
       <circle cx="12" cy="14" r="1.3" fill="#FCD34D" className="ks-twinkle" />
-      <circle cx="9" cy="27" r="1.1" fill="#FCD34D" className="ks-twinkle" style={{ animationDelay: '0.6s' }} />
-      <circle cx="15" cy="38" r="1.3" fill="#FCD34D" className="ks-twinkle" style={{ animationDelay: '1.1s' }} />
-      <circle cx="38" cy="10" r="1" fill="#FCD34D" className="ks-twinkle" style={{ animationDelay: '0.3s' }} />
+      <circle cx="9" cy="27" r="1.1" fill="#FCD34D" className="ks-twinkle" />
+      <circle cx="15" cy="38" r="1.3" fill="#FCD34D" className="ks-twinkle" />
+      <circle cx="38" cy="10" r="1" fill="#FCD34D" className="ks-twinkle" />
     </g>
   );
 }
@@ -195,9 +195,9 @@ function JackOLanternIcon() {
       <ellipse cx="16" cy="28" rx="6" ry="13" fill="#EA580C" opacity="0.5" />
       <ellipse cx="32" cy="28" rx="6" ry="13" fill="#C2410C" opacity="0.5" />
       <path d="M16 24 L20 24 L18 19 Z" fill="#FBBF24" className="ks-light" />
-      <path d="M32 24 L28 24 L30 19 Z" fill="#FBBF24" className="ks-light" style={{ animationDelay: '0.3s' }} />
+      <path d="M32 24 L28 24 L30 19 Z" fill="#FBBF24" className="ks-light" />
       <path d="M15 32 L19 34 L21 32 L23 34 L25 32 L27 34 L29 32 L31 34 L31 36 L17 36 Z"
-        fill="#FBBF24" className="ks-light" style={{ animationDelay: '0.6s' }} />
+        fill="#FBBF24" className="ks-light" />
     </g>
   );
 }
@@ -232,7 +232,7 @@ function FireworkBurst({ cx, cy, colors, delay }) {
       </g>
     );
   }
-  return <g className="ks-burst" style={{ animationDelay: `${delay}s` }}>{rays}</g>;
+  return <g className="ks-burst">{rays}</g>;
 }
 
 function FireworksIcon({ colors }) {

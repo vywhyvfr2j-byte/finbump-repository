@@ -4,6 +4,8 @@
 // repeat imports never create duplicates — and missing details are only ever
 // FILLED IN, never overwriting what the user already typed.
 
+import { filterAllByCursor } from './batchProcess.ts';
+
 export function normalizeEmail(e) {
   if (!e) return '';
   return String(e).trim().toLowerCase();
@@ -27,7 +29,10 @@ async function chunkedWrite(records, method) {
 export async function importContacts(base44, imports) {
   const clean = (imports || []).filter((c) => c && c.name && String(c.name).trim());
 
-  const existing = await base44.entities.Person.filter({});
+  // Matching runs against every person the user already has, so the walk must
+  // reach the end of the collection — a single read stops at 5,000 records and
+  // would re-create contacts it never saw.
+  const existing: any[] = await filterAllByCursor<any>(base44.entities.Person, {});
   const byEmail = {};
   const byName = {};
   for (const p of existing) {

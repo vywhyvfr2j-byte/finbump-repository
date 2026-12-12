@@ -57,7 +57,7 @@ export default function HomeNotesCard({ milestones, people }) {
                   key={m.id}
                   type="button"
                   onClick={() => navigate('/relationship-notes')}
-                  className="w-full flex items-start gap-2.5 px-3 py-2.5 text-left hover:bg-secondary/40 transition-colors"
+                  className="w-full flex items-start gap-2.5 px-3 py-2.5 text-left hover:bg-secondary/40 "
                 >
                   <Flag size={14} className="shrink-0 mt-0.5 text-primary" />
                   <span className="flex-1 min-w-0">

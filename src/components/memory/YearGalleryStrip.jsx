@@ -18,7 +18,7 @@ export default function YearGalleryStrip({ photos }) {
       <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">
         {t('memorySummary.galleryTitle')}
       </p>
-      <div className="flex gap-2.5 overflow-x-auto no-scrollbar -mx-1 px-1">
+      <div className="flex gap-2.5 overflow-x-auto -mx-1 px-1">
         {list.map((photo, index) => (
           <button
             key={`${photo.url}-${index}`}

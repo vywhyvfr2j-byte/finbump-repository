@@ -56,7 +56,7 @@ export default function PeoplePetsSection({ pets, onAddPet, onAddEvent, defaultO
           <span className="text-xs font-normal text-muted-foreground">{pets.length}</span>
           <ChevronDown
             size={18}
-            className={`ml-auto text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}
+            className={`ml-auto text-muted-foreground  ${open ? 'rotate-180' : ''}`}
           />
         </button>
         <button
@@ -116,7 +116,7 @@ export default function PeoplePetsSection({ pets, onAddPet, onAddEvent, defaultO
                 <Link
                   key={p.id}
                   to={`/pets?pet=${p.id}`}
-                  className="flex items-center gap-2 h-11 px-3.5 rounded-full border bg-background text-foreground border-border hover:bg-secondary/60 transition-colors"
+                  className="flex items-center gap-2 h-11 px-3.5 rounded-full border bg-background text-foreground border-border hover:bg-secondary/60 "
                 >
                   {p.photoUrl ? (
                     <img src={p.photoUrl} alt="" loading="lazy" className="w-6 h-6 rounded-full object-cover" />

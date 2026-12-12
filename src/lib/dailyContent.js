@@ -5,26 +5,11 @@
 
 import { STORIES } from '@/lib/content/stories';
 import { pickStoryForDay } from '@/lib/content/storyCategories';
+import { pickJokeForDay } from '@/lib/content/jokeCategories';
 import { isQuoteDay, pickQuoteForDay } from '@/lib/content/quotes';
 import { ENCOURAGEMENT } from '@/lib/content/encouragements';
-import { CHRISTIAN_SCRIPTURES } from '@/lib/content/scriptures/christian';
-import { JEWISH_SCRIPTURES } from '@/lib/content/scriptures/jewish';
-import { MUSLIM_SCRIPTURES } from '@/lib/content/scriptures/muslim';
-import { HINDU_SCRIPTURES } from '@/lib/content/scriptures/hindu';
-import { BUDDHIST_SCRIPTURES } from '@/lib/content/scriptures/buddhist';
-import { OTHER_SCRIPTURES } from '@/lib/content/scriptures/other';
-
-// Scripture libraries — 200+ verses per tradition, imported from dedicated
-// files for maintainability. Each tradition rotates deterministically by
-// day-of-year, so no verse repeats for ~200 days.
-const SCRIPTURES = {
-  christian: CHRISTIAN_SCRIPTURES,
-  jewish: JEWISH_SCRIPTURES,
-  muslim: MUSLIM_SCRIPTURES,
-  hindu: HINDU_SCRIPTURES,
-  buddhist: BUDDHIST_SCRIPTURES,
-  other: OTHER_SCRIPTURES,
-};
+import { SCRIPTURE_LIBRARIES } from '@/lib/content/scriptures/libraries';
+import { pickSeasonalScripture } from '@/lib/content/scriptures/seasonal';
 
 // Maps a user-requested scripture subject to synonym keywords found in the
 // verse/explanation text, so "healing", "strength", "patience" etc. match
@@ -69,11 +54,28 @@ function dayOfYear(date = new Date()) {
   return Math.floor(diff / 86400000);
 }
 
+// The encouragement day begins at 6:00 in the morning, not at midnight: the
+// scripture, story and message roll over together each morning at 6am, so the
+// day's content is already fresh when people wake up. Everything that keys
+// content to a day — the picker, its cache, the notification ids — uses this
+// same boundary, so they never disagree about which day it is.
+export const ENCOURAGEMENT_DAY_START_HOUR = 6;
+
+export function encouragementDay(date = new Date()) {
+  return new Date(date.getTime() - ENCOURAGEMENT_DAY_START_HOUR * 3600 * 1000);
+}
+
+export function encouragementDayKey(date = new Date()) {
+  const d = encouragementDay(date);
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
 // Picks daily content deterministically by day-of-year. Each content type
 // rotates independently through its array, so different types cycle at
 // different rates — giving more perceived variety than a single index.
-export function pickDailyContent({ faithTradition, scriptureSubject, wantStory, wantMessage, wantScripture, storyCategories }) {
-  const doy = dayOfYear();
+export function pickDailyContent({ faithTradition, faithTraditionOther, scriptureSubject, wantStory, wantMessage, wantScripture, wantJoke, storyCategories, jokeCategories }) {
+  const day = encouragementDay();
+  const doy = dayOfYear(day);
   const content = {};
 
   if (wantStory) {
@@ -83,6 +85,15 @@ export function pickDailyContent({ faithTradition, scriptureSubject, wantStory, 
       content.story = s.story;
       content.storySource = s.storySource;
       content.storyCategory = s.category;
+    }
+  }
+
+  if (wantJoke) {
+    // A joke for the day, drawn from the categories the member picked.
+    const j = pickJokeForDay(jokeCategories, doy);
+    if (j) {
+      content.joke = j.joke;
+      content.jokeCategory = j.category;
     }
   }
 
@@ -100,16 +111,22 @@ export function pickDailyContent({ faithTradition, scriptureSubject, wantStory, 
     }
   }
 
-  if (wantScripture && faithTradition) {
-    const tradition = SCRIPTURES[faithTradition] || SCRIPTURES.other;
+  if (wantScripture) {
+    // A member who turned scripture on gets a verse even before a tradition is
+    // chosen: the shared "other" library covers that case, so the card is never
+    // empty just because no tradition is stored yet.
+    const tradition = SCRIPTURE_LIBRARIES[faithTradition] || SCRIPTURE_LIBRARIES.other;
+    // A few weeks a year carry passages chosen for the day instead of the
+    // rotation — each tradition's own holidays (see seasonal.js).
+    const seasonal = pickSeasonalScripture(faithTradition, day, faithTraditionOther);
     // If a subject is specified, match it against synonym keywords (so
     // "healing", "strength", "patience" etc. find relevant verses even when
     // the exact word isn't in the text), then fall back to the full tradition.
     const subject = (scriptureSubject || '').trim().toLowerCase();
-    let pool = tradition;
+    let pool = seasonal ? [seasonal] : tradition;
     if (subject) {
       const keywords = SUBJECT_KEYWORDS[subject] || [subject];
-      const matches = tradition.filter(s => {
+      const matches = pool.filter(s => {
         const text = (s.scripture + ' ' + s.scriptureExplanation).toLowerCase();
         return keywords.some(kw => text.includes(kw));
       });

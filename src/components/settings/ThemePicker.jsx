@@ -6,13 +6,44 @@ import { useI18n } from '@/lib/i18n/I18nContext';
 
 // Per-user color theme picker — saves to settings.theme and applies app-wide
 // via useThemeApplier. Each swatch previews the theme's gradient and label.
+const COLOR_MODES = [
+  { id: 'system', label: 'Match system' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+];
+
 export default function ThemePicker() {
   const { settings, updateSettings } = useKeepsake();
   const { t } = useI18n();
   const current = settings.theme || 'default';
+  const colorMode = settings.colorMode || 'system';
 
   return (
     <div className="rounded-2xl bg-card border border-border p-4 space-y-4">
+      <div>
+        <p className="text-sm font-medium">Appearance</p>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          Light, dark, or follow your phone. A choice here wins over your phone's setting.
+        </p>
+        <div role="group" aria-label="Appearance" className="grid grid-cols-3 gap-2 mt-2">
+          {COLOR_MODES.map((mode) => {
+            const selected = colorMode === mode.id;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => updateSettings({ colorMode: mode.id })}
+                className={`min-h-[2.75rem] rounded-xl px-2 text-xs font-medium border ${
+                  selected ? 'border-2 border-primary bg-primary/10' : 'border-border'
+                }`}
+              >
+                {mode.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
       <div>
         <p className="text-sm font-medium">Color theme</p>
         <p className="text-xs text-muted-foreground mt-0.5">
@@ -32,7 +63,7 @@ export default function ThemePicker() {
                   <button
                     key={theme.id}
                     onClick={() => updateSettings({ theme: theme.id })}
-                    className={`relative rounded-xl p-2 text-left transition-all ${
+                    className={`relative rounded-xl p-2 text-left  ${
                       selected ? 'border-2 border-primary' : 'border border-border'
                     }`}
                   >

@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import ResponsiveMenu from '@/components/ui/responsive-menu';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Switch } from '@/components/ui/switch';
-import { Plus, X, CalendarClock, Repeat, ChevronDown } from 'lucide-react';
+import { Plus, X, CalendarClock, Repeat } from 'lucide-react';
 import { ACT_CATEGORIES, CATEGORY_BY_KEY } from '@/lib/actTags';
 
 const UNIT_FACTOR = { days: 1, weeks: 7, months: 30 };
@@ -65,52 +64,15 @@ export default function ScheduleAdder({ personName, personId }) {
     reset();
   };
 
-  const QUICK_OPTIONS = [
-    { key: 'act', label: 'Add act' },
-    { key: 'prayer', label: 'Add prayer' },
-    { key: 'health', label: 'Health reminder' },
-    { key: 'other', label: 'Other reminder' },
-  ];
-
-  const pickQuick = (key) => {
-    setCategory(key);
-    setEmoji(CATEGORY_BY_KEY[key]?.emoji || emoji);
-    setOpen(true);
-  };
-
   if (!open) {
     return (
-      <ResponsiveMenu
-        title="Add an act or reminder"
-        align="center"
-        contentClassName="w-56 p-1"
-        trigger={
-          <button
-            type="button"
-            className="w-full flex items-center justify-center gap-1.5 h-11 rounded-xl border border-dashed border-primary/40 text-primary text-sm font-medium hover:bg-primary/5 transition-colors"
-          >
-            <Plus size={16} /> Add an act or reminder
-            <ChevronDown size={14} className="opacity-60" />
-          </button>
-        }
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="w-full flex items-center justify-center gap-1.5 h-11 rounded-xl border border-dashed border-primary/40 text-primary text-sm font-medium hover:bg-primary/5"
       >
-        {(close) =>
-          QUICK_OPTIONS.map((opt) => (
-            <button
-              key={opt.key}
-              type="button"
-              onClick={() => {
-                close();
-                pickQuick(opt.key);
-              }}
-              className="flex w-full min-h-12 items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm hover:bg-accent/60"
-            >
-              <span className="text-base">{CATEGORY_BY_KEY[opt.key]?.emoji}</span>
-              {opt.label}
-            </button>
-          ))
-        }
-      </ResponsiveMenu>
+        <Plus size={16} /> Add an act or reminder
+      </button>
     );
   }
 
@@ -125,18 +87,13 @@ export default function ScheduleAdder({ personName, personId }) {
 
       <div>
         <label className="text-xs font-medium text-muted-foreground mb-1.5 block">What kind of item?</label>
-        <Select value={category} onValueChange={pickCategory}>
-          <SelectTrigger className="h-11" aria-label="Item category">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {ACT_CATEGORIES.map((c) => (
-              <SelectItem key={c.key} value={c.key}>
-                {c.emoji} {c.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <ResponsiveSelect
+          value={category}
+          onValueChange={pickCategory}
+          options={ACT_CATEGORIES.map((c) => ({ value: c.key, label: `${c.emoji} ${c.label}` }))}
+          ariaLabel="Item category"
+          className="h-11"
+        />
       </div>
 
       <div>
@@ -188,7 +145,7 @@ export default function ScheduleAdder({ personName, personId }) {
                   key={u}
                   type="button"
                   onClick={() => setUnit(u)}
-                  className={`px-3 h-9 rounded text-sm font-medium capitalize transition-colors ${
+                  className={`px-3 h-9 rounded text-sm font-medium capitalize  ${
                     unit === u ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'
                   }`}
                 >
@@ -208,7 +165,7 @@ export default function ScheduleAdder({ personName, personId }) {
               key={e}
               type="button"
               onClick={() => setEmoji(e)}
-              className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg transition-colors ${
+              className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg  ${
                 emoji === e ? 'bg-primary/15 ring-2 ring-primary' : 'bg-secondary'
               }`}
             >

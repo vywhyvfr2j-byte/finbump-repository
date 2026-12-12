@@ -1,17 +1,18 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { calculateProration, getPlanConfig } from "../../shared/cancellationProration.ts";
 
-// Creates a cancellation request for admin approval. Calculates a prorated
-// refund based on the user's subscription start date and the "one day of a
-// month includes the whole month" rule — the cancellation is effective at
-// the end of the current month, and the refund covers the remaining months.
+// Creates a cancellation request for admin approval. FinBump does not issue
+// prorated refunds on any plan, the Family Vault included: canceling stops the
+// next renewal and the member keeps access until the end of the period already
+// paid for. The "one day of a month includes the whole month" rule still dates
+// the request, but refundAmount is always 0.
 //
-// During the 7-day trial: no refund is needed (nothing has been charged yet);
-// the request is flagged isTrial=true so the admin can soft-cancel without
-// revoking trial access.
+// During the 7-day trial: nothing has been charged; the request is flagged
+// isTrial=true so the admin can soft-cancel without revoking trial access.
 //
 // The actual Wix cancellation happens in approve-cancellation after the
-// admin reviews and approves.
+// admin reviews and approves — it is a soft cancel, so the paid period runs
+// out and no money is returned.
 
 export default async function (req: Request) {
   try {
@@ -43,7 +44,8 @@ export default async function (req: Request) {
       );
     }
 
-    // Calculate proration (plan-aware: refund is based on the plan's billing cycle)
+    // Date the cancellation and confirm it is (or is not) inside the trial.
+    // No refund is calculated on any plan — see cancellationProration.ts.
     const now = new Date().toISOString();
     const planConfig = getPlanConfig(target.productId);
     const proration = calculateProration(target.paidAt, target.trialEndDate, now, planConfig);

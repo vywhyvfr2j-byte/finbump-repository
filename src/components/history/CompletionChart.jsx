@@ -11,13 +11,7 @@ import {
   CartesianGrid,
   Cell,
 } from 'recharts';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { TrendingUp } from 'lucide-react';
 
 function monthKey(dateStr) {
@@ -87,19 +81,17 @@ export default function CompletionChart() {
     <div>
       {/* Person filter */}
       <div className="mb-3">
-        <Select value={personFilter} onValueChange={setPersonFilter}>
-          <SelectTrigger className="h-10 rounded-xl bg-card">
-            <SelectValue placeholder="All people" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All people</SelectItem>
-            {peopleOptions.map((p) => (
-              <SelectItem key={p.id} value={p.id}>
-                {p.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <ResponsiveSelect
+          value={personFilter}
+          onValueChange={setPersonFilter}
+          options={[
+            { value: 'all', label: 'All people' },
+            ...peopleOptions.map((p) => ({ value: p.id, label: p.name })),
+          ]}
+          placeholder="All people"
+          ariaLabel="Filter by person"
+          className="h-10 rounded-xl bg-card"
+        />
       </div>
 
       {/* Summary stats */}

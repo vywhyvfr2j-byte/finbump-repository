@@ -76,7 +76,7 @@ export default function ShareTripButton({ trip }) {
   return (
     <button
       onClick={share}
-      className="flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 transition-colors text-primary"
+      className="flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60  text-primary"
       aria-label="Share with partner"
     >
       {copied ? <Check size={20} className="text-emerald-600" /> : <Share2 size={20} />}

@@ -24,7 +24,7 @@ export default function MemoryPhotoCarousel({ photos }) {
   const jumpTo = (index) => {
     const el = trackRef.current;
     setActive(index);
-    if (el) el.scrollTo({ left: index * el.clientWidth, behavior: 'smooth' });
+    if (el) el.scrollTo({ left: index * el.clientWidth, behavior: 'auto' });
   };
 
   return (
@@ -37,10 +37,10 @@ export default function MemoryPhotoCarousel({ photos }) {
           const index = Math.round(el.scrollLeft / el.clientWidth);
           if (index !== active) setActive(index);
         }}
-        className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory rounded-2xl border border-border"
+        className="flex overflow-x-auto rounded-2xl border border-border"
       >
         {list.map((uri, i) => (
-          <div key={`${uri}-${i}`} className="shrink-0 w-full snap-center aspect-[4/3] bg-secondary/40">
+          <div key={`${uri}-${i}`} className="shrink-0 w-full aspect-[4/3] bg-secondary/40">
             {urls[uri] ? (
               // A plain <img>: these are signed private URLs, and their signature
               // travels in the query string, which the shared image component's
@@ -53,7 +53,7 @@ export default function MemoryPhotoCarousel({ photos }) {
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <Loader2 size={16} className="animate-spin text-muted-foreground" />
+                <Loader2 size={16} className=" text-muted-foreground" />
               </div>
             )}
           </div>
@@ -72,7 +72,7 @@ export default function MemoryPhotoCarousel({ photos }) {
               className="p-2"
             >
               <span
-                className={`block w-1.5 h-1.5 rounded-full transition-colors ${i === active ? 'bg-primary' : 'bg-border'}`}
+                className={`block w-1.5 h-1.5 rounded-full  ${i === active ? 'bg-primary' : 'bg-border'}`}
               />
             </button>
           ))}

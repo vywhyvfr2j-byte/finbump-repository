@@ -6,6 +6,11 @@ import { useEffect } from 'react';
  * full label (especially helpful when text is truncated).
  * Skips buttons that already have an explicit title (e.g. the Button
  * component, which derives one at render time).
+ *
+ * The scan is batched and runs when the browser is idle. Reading textContent
+ * and querying a freshly inserted subtree forces layout, so doing it inside
+ * every mutation callback — on every render of a long list — was main-thread
+ * work that competed with the screen the member was waiting for.
  */
 export function useButtonTitles() {
   useEffect(() => {
@@ -23,17 +28,38 @@ export function useButtonTitles() {
 
     scan(document);
 
+    const pending = new Set();
+    let scheduled = false;
+
+    const flush = () => {
+      scheduled = false;
+      pending.forEach((node) => {
+        setTitle(node);
+        scan(node);
+      });
+      pending.clear();
+    };
+
+    const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 200));
+    const schedule = (node) => {
+      pending.add(node);
+      if (scheduled) return;
+      scheduled = true;
+      idle(flush, { timeout: 1000 });
+    };
+
     const observer = new MutationObserver((mutations) => {
       for (const m of mutations) {
         m.addedNodes.forEach((node) => {
-          if (node.nodeType !== 1) return;
-          setTitle(node);
-          scan(node);
+          if (node.nodeType === 1) schedule(node);
         });
       }
     });
 
     observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      pending.clear();
+    };
   }, []);
 }

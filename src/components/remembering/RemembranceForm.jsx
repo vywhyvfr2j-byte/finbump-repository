@@ -17,6 +17,9 @@ export default function RemembranceForm({ contacts = [], seed = null, onSave, on
   const people = contacts.filter((c) => c.kind === 'person');
   const pets = contacts.filter((c) => c.kind === 'pet');
   const [picked, setPicked] = useState(seed ? `${seed.kind}:${seed.id}` : '');
+  // A name typed here is saved on its own, so a date can be kept for someone
+  // who was never a contact in the app.
+  const [newName, setNewName] = useState('');
   const [date, setDate] = useState(seed?.date || '');
   const [note, setNote] = useState(seed?.note || '');
   const [lead, setLead] = useState(String(seed?.leadDays ?? 3));
@@ -25,6 +28,7 @@ export default function RemembranceForm({ contacts = [], seed = null, onSave, on
 
   const choose = (value) => {
     setPicked(value);
+    setNewName('');
     setHint('');
     const contact = contacts.find((c) => `${c.kind}:${c.id}` === value);
     if (!contact) return;
@@ -37,8 +41,13 @@ export default function RemembranceForm({ contacts = [], seed = null, onSave, on
   const submit = (e) => {
     e.preventDefault();
     const [kind, id] = picked.split(':');
-    if (!id) { setHint('Choose who this date is for.'); return; }
+    const name = newName.trim();
+    if (!name && !id) { setHint('Choose who this date is for, or type their name.'); return; }
     if (!date) { setHint('Add the date you keep for them.'); return; }
+    if (name) {
+      onSave({ kind: 'person', id: null, isNew: true, name, date, note: note.trim(), leadDays: Number(lead), photos });
+      return;
+    }
     const contact = contacts.find((c) => c.kind === kind && c.id === id);
     onSave({ kind, id, name: contact?.name || 'They', date, note: note.trim(), leadDays: Number(lead), photos });
   };
@@ -77,11 +86,24 @@ export default function RemembranceForm({ contacts = [], seed = null, onSave, on
             },
           ]}
         />
-        {contacts.length === 0 && (
-          <p className="text-[11px] text-muted-foreground">
-            Add a person or pet first, then come back to keep their date.
-          </p>
-        )}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="remembrance-name" className="text-xs">Or add a name that is not in your contacts</Label>
+        <Input
+          id="remembrance-name"
+          value={newName}
+          onChange={(e) => {
+            setNewName(e.target.value);
+            if (e.target.value) setPicked('');
+            setHint('');
+          }}
+          placeholder="Their name"
+          className="h-11 rounded-xl"
+        />
+        <p className="text-[11px] text-muted-foreground">
+          Kept as a name on its own — no contact details needed.
+        </p>
       </div>
 
       <div className="space-y-1.5">

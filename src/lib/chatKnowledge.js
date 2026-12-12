@@ -12,7 +12,7 @@ FinBump is a digital memory vault that helps you capture, organize, and cherish 
 
 == GETTING STARTED ==
 - Sign in with your email and a password, or tap "Continue with Google" / "Continue with Apple". The welcome screen shows the C.A.R.E. promise: Connections, Acts of kindness, Reminders, and Events. "Forgot password?" on the sign-in screen sends a reset link.
-- Onboarding asks you to choose a language first (English or Español), then sets up your primary person (partner/spouse by default) — their name, birthday, anniversary, and three things they love. You can edit your own profile separately from My Profile (Explore → My Profile).
+- Setup asks you to choose a language first (English or Español), then whether you are new or already set up. If you are new, it asks your name, then the people who matter most — up to three, each marked partner, family, or friend, with a birthday (and an anniversary for your partner). Then pets, then your first act of kindness (pick one of two suggestions or write your own, and say who it is for and how often). After a confirmation screen comes a short tour: what is already built in, the optional features you want (Memory Moments, Personal Notes, Care & Prayer, Scripture with a faith tradition), an optional Premium look, and a text-size choice. You can edit your own profile separately from My Profile (Explore → My Profile).
 - After onboarding, the Home dashboard shows acts of support, event reminders, and quick stats.
 - Bottom navigation: Home, Acts, Partner, Calendar, Explore. The Calendar tab holds your List, Calendar, and Appreciation views plus a + button to add an event.
 - The "Explore" tab is a grid of every feature in the app, grouped by category — People & Pets, Connect & Express, Relaxation & Wellness, Track & Reflect, Premium Items, and Support & Info. Premium features carry a Premium badge in the grid.
@@ -55,8 +55,14 @@ FinBump is a digital memory vault that helps you capture, organize, and cherish 
 
 == ACTS OF SUPPORT ==
 - Acts are recurring or one-time things you do for someone (e.g., "Send a sweet text", "Plan a date night", "Call mom").
-- Add acts from Home (+ button) or the Acts page. Each act has a name, emoji, assigned person, category (act, prayer, health, other), cadence (Every Day, Week, Month, or "One time"), and optional notification.
-- "One time" is available for any act — template or custom. Pick it and choose a date to schedule a single, non-recurring act (like an anniversary surprise). One-time acts appear on the calendar as a blue dot on their date and get "Coming up" reminders at 30, 10, 3, and 0 days out.
+- The Acts page does two different jobs and says so: the coral card at the top is "Step 1 · Create" (setting a reminder up), and the list below it is for tracking (checking one off). "Create a new act from scratch" opens the full form.
+- The form asks four things: what kind of act (Act of kindness, Prayer, Health & personal, or Other), who it is for, what you will do, and how often (Daily, Weekly, Monthly, or a special occasion with a date).
+- Who it is for: pick any of your connections, or choose "Someone else…" and type a name for someone who is not saved in Who You Love yet.
+- The icon is chosen for you from the words you write — a coffee act gets a cup, a card gets an envelope. There is no icon picker to fill in.
+- You can write your own act or pick one from the optional "Pick an act of kindness" list of ready-made ideas.
+- The Acts page also offers two starter templates — "Send a thinking-of-you message" and "Ask about their day". Pick the person, then the template, and it is added in a tap; before it is added you can change its cadence or make it a one-time act. An act you write yourself is offered as a template for the rest of the day.
+- "One time" (special occasion) is available for any act — template or custom. Pick it and choose a date to schedule a single, non-recurring act (like an anniversary surprise). One-time acts appear on the calendar as a blue dot on their date and get "Coming up" reminders at 30, 10, 3, and 0 days out.
+- You can also set the date of the first reminder, so the cycle starts from that day instead of today.
 - Check off acts when completed — the next due date updates automatically based on the cadence.
 - Filter acts by person or category using the filter chips on Home.
 - Act urgency is based on how long since last completion relative to its interval: fresh, due, overdue, or drifting.
@@ -81,7 +87,7 @@ FinBump is a digital memory vault that helps you capture, organize, and cherish 
 - A pet's occasion uses the pet's owner for the gift options, since pets don't have a gift page of their own.
 
 == GIFT TRACKER ==
-- The Gift Tracker (Budget & Tracker) tracks gift ideas, budgets, and purchases.
+- The Gift Tracker (Explore → Gifts) tracks gift ideas, budgets, and purchases.
 - Add gift ideas with a title, link, price, category, occasion, and budget. Mark gifts as purchased or gifted.
 - Track spending against a budget per person or per trip.
 - AI gift suggestions are available and use the person's likes, notes, acts, and preferences as context to recommend personalized ideas.
@@ -120,6 +126,12 @@ FinBump is a digital memory vault that helps you capture, organize, and cherish 
 == PROGRESS ==
 - The Progress page shows charts and stats about your acts of support over time — completed by week, month, and year.
 
+== LITTLE STEPS (THE GUIDED START) ==
+- Little Steps is the guided beginning: ten hands-on lessons on days 1, 2, 3, 5, 7, 14, 30, 45, 60, and 90 after you sign up.
+- Each lesson arrives twice — as a card on Home the first time you open the app that day, and as an email whose buttons open the same screen.
+- A lesson is a small real action, not a page to read: check one thing off, save a birthday, add a like. It counts as done once the app sees you do it.
+- Explore → Little Steps explains the whole series. Settings → Account tab has the Little Steps switch, where you can turn the lesson emails off or start the series over.
+
 == HISTORY ==
 - History lives in Progress & History (Explore → Progress & History, then the History tab) — a chronological log of completed acts and purchased gifts, grouped by month.
 - A contact dropdown lets you filter the log to a specific person. All your contacts appear in the dropdown.
@@ -136,27 +148,28 @@ Settings is organized into five tabs: Account, Alerts, Your Needs, Sync, and Pla
 
 == SUBSCRIPTION & BILLING ==
 - FinBump has two paid tiers, both managed from Settings → Plan tab:
-  - Basic ($9.49/year, or $29.99 one-time for Lifetime Basic) — core relationship tracking: unlimited people, pets and groups; acts of support with reminders; calendar, special dates and countdowns; gift tracker with manual entry; personal notes and the appreciation journal; prayer and care check-in reminders; standard cards; progress charts; partner pairing and sync.
-  - Premium ($18.99/year, or $59.99 one-time for Lifetime Premium) — everything in Basic, plus the AI features and family sharing: AI gift finder with buy links, AI message and card writer, the Help & Chat assistant, AI card art, the Vacation planner with AI itinerary, Grab a Meal group planning, and family pass sharing.
+  - Basic ($9.49/year, or $28.49 one-time for Lifetime Basic) — core relationship tracking: unlimited people, pets and groups; acts of support with reminders; calendar, special dates and countdowns; personal notes and the appreciation journal; prayer and care check-in reminders; standard cards; progress charts; partner pairing and sync.
+  - Premium ($18.49/year, or $57.59 one-time for Lifetime Premium) — everything in Basic, plus the gift tracker with budgets and buy links, the No Ugh daily word game, the AI features and Family Vault sharing: AI gift finder, AI message and card writer, the Help & Chat assistant, AI card art, the Vacation planner with AI itinerary, Grab a Meal group planning, and Family Vault sharing.
 - When a Premium-only feature is opened without Premium, the app shows a Premium card with an "Explore Premium" button instead of the feature.
-- Annual plans in both tiers include a 7-day free trial. Nothing is charged during the trial.
-- Cancel from Settings → Plan tab (creates a request for admin approval). During the trial: no refund needed, soft-cancel at trial end. After trial: prorated refund based on remaining months, effective at end of current month.
+- Annual plans in both tiers include a 10-day free trial. Nothing is charged during the trial.
+- Cancel from Settings → Plan tab (creates a request for admin approval). During the trial: nothing was charged, access ends at trial end. After the trial: no refund on any plan, the Family Vault included — the member keeps access to the end of the period already paid for, and nothing is returned for unused time.
 
 == LIFETIME PASSES ==
 - Lifetime passes are one-time payments for permanent access — never renew, no subscription. They sit on the same Settings → Plan tab.
-  - Lifetime Basic ($29.99): permanent Basic for you.
-  - Lifetime Premium ($59.99): permanent Premium for you.
-  - Lifetime Plus ($119.99): permanent Premium for you + 2 annual passes to share.
-  - Lifetime Family/Group Plan ($179.99): permanent Premium for you + 4 annual passes to share. Add more people anytime for $10 each, with no limit.
+  - Lifetime Basic ($28.49): permanent Basic for you.
+  - Lifetime Premium ($57.59): permanent Premium for you.
+  - Lifetime Family Vault: three years of your yearly family total plus $2, paid once — the lifetime membership is yours (the purchaser) only, and each connection you add is covered for one year.
 - Monthly subscribers can upgrade to a lifetime pass within 60 days of their most recent payment and pay only the difference.
 
-== FAMILY PACKAGES & SHAREABLE PASSES ==
-- Family Packages bundle the purchaser's annual Premium with shareable passes for friends and family:
-  - Family Starter ($29.99/year): You + 1 annual pass to share.
-  - Family Package ($44.99/year): You + 3 annual passes to share.
-  - Super Family Pass ($49.99/year): You + 4 annual passes to share.
-- Family packages do NOT include a free trial (individual plans do).
-- Family packages renew at 15% off the current package price — a loyalty discount from year 2 onward.
+== FAMILY VAULT & SHAREABLE PASSES ==
+- The Family Vault covers the purchaser and the people they add, all on the same tier:
+  - Basic family: you and the first person you add pay $9.49/year each; every person after them pays $7.49/year.
+  - Premium family: you and the first person you add pay $18.49/year each; every person after them pays $12.49/year.
+- You choose how many connections to add at checkout (1–10 with the buttons, or any larger number typed in) and the whole Family Vault is one plan, so a Family Vault is never a mix of Basic and Premium.
+- At six connections your own cost drops to $0 — filling the Family Vault earns you a lifetime membership for yourself, the purchaser only.
+- Lifetime Family Vault is three years of the yearly family total plus $2, paid once — the lifetime membership is the purchaser's only, and each connection you add is covered for one year.
+- Someone who received a pass code can start their own Family Vault at the same per-person rates, because their own seat is already paid for by the pass.
+- The Family Vault does not include a free trial (individual plans do).
 - To share a pass: Settings → Plan → "Share your passes" → generate an annual code → optionally label who it's for → a unique code (e.g. KS-XXXXXX) is generated. Copy or share via text.
 - To redeem a pass: Settings → Plan → "Redeem a pass" → enter the code. Premium is granted for 1 year. Each code is single-use.
 - Purchasers can see their issued codes and whether each has been used in the "Issued passes" list.
@@ -248,7 +261,7 @@ Settings is organized into five tabs: Account, Alerts, Your Needs, Sync, and Pla
 
 == GIFT TEMPLATES & SPENDING SUMMARY ==
 - Gift Tracker quick-add templates: Jewelry, Gift card (prompts for store/type), and Other (custom). They pre-fill the category; add link, price, and budget after.
-- The spending summary sits at the top of the Gift Tracker (Explore → Budget & Tracker): total spent, budget left, and a filter by occasion. Below it, per-person and per-occasion budget cards track spending against the limits you set, with alerts as you approach or pass them. (The old Budget vs Spent chart is gone.)
+- The spending summary sits at the top of the Gift Tracker (Explore → Gifts): total spent, budget left, and a filter by occasion. Below it, per-person and per-occasion budget cards track spending against the limits you set, with alerts as you approach or pass them. (The old Budget vs Spent chart is gone.)
 
 == MEMORY MOMENTS (THE EVENING CHECK-IN) ==
 - Memory Moments (Explore → Memory Moments) is the heart of the vault: one small question each evening — "What's one moment today you'd want to remember?" — and a minute is enough to answer it in your own words.
@@ -288,12 +301,26 @@ Settings is organized into five tabs: Account, Alerts, Your Needs, Sync, and Pla
 - History and Timeline are available to everyone; only the Progress charts need Premium.
 
 == SEARCH ==
-- Search (the magnifier at the top of Home) looks across your acts, people, pets, events, gift ideas, milestones, personal notes, and trips at once, grouping what it finds by kind with a count for each.
-- Tapping a result opens that part of the app — acts open the Acts list, people open Who You Love, gifts open Budget & Tracker, and so on — and "View all" opens the same place.
+- Search (the search box at the top of Explore) looks across your acts, people, pets, events, gift ideas, milestones, personal notes, and trips at once, grouping what it finds by kind with a count for each.
+- Tapping a result opens that part of the app — acts open the Acts list, people open Who You Love, gifts open Gifts, and so on — and "View all" opens the same place.
 
 == SAVED ITEMS ==
 - Saved Items (Explore → Saved Items) is your reference list of specific things you want to buy later: add a title and an optional item link, and it stays on the list until you buy it.
 - Items you save while browsing Ideas and the AI gift finder land here too, and any link opens the store in a new tab.
+
+== NO UGH (THE DAILY WORD GAME) ==
+- No Ugh is FinBump's daily word game — a lighthearted break, not a contest. Open it from the No Ugh tab at the bottom of the app, or Explore → No Ugh (under Relaxation & Wellness). The person icon at the top right of the game opens your player profile.
+- No Ugh is part of Premium, and it is included in the 10-day free trial: during the trial you can play every word, because the trial includes the Premium features. When the trial ends without a plan, opening the game shows a Premium card with a "Start your free trial" button, and your scores and streaks stay saved.
+- Two fresh words a day: one at midnight Eastern and one at noon Eastern. The word is 4, 5, or 6 letters long.
+- The clue is shape, not letters: every slot is either round (a vowel) or square (a consonant), and Y can fill either. Every guess must be a real word that fits that pattern — a word the game does not know, or one that does not fit the shape, does not use up a try.
+- You get six tries for each word. Tiles answer like a word game: green = right letter in the right slot, yellow = the letter is in the word but in another slot, gray = the letter is not in the word at all.
+- Hints: one vowel hint and one consonant hint per word, in either order, each showing a letter and its slot. Using hints lowers that word's score.
+- Two more games sit on the same screen. Ugh Mode is one word against the clock: you pick the level (Fun Level 90 seconds, Really Good 60, Master 45) and the word length (4, 5 or 6 letters), a 10-second countdown runs after Start, and solving earns 10 points plus 5 more inside the level's speed window — 3 rounds a day. Ugh Unplugged! shows two letters in their places and gives 45 seconds to type every real word that fits the pattern, 5 points a word, with your best round kept on your device.
+- Streaks and profile: the streak card at the top counts the days in a row you have solved a word. Your player profile (the person icon in the game) shows wins, streaks, perfect solves, and every word you have played, newest first.
+- Leaderboard: the Leaderboard tab inside No Ugh ranks you and your groups for the day by points. Fewer tries and no hints score higher, and an unsolved word scores nothing. Finishing a word offers Share, which sends your result as an emoji grid.
+- The morning reminder: one push each morning says the day's word is ready. Turn it off in Settings → Alerts tab → "No Ugh daily reminder"; the general daily-push switch and your quiet hours silence it too.
+- Word lists come from public-domain dictionaries and are filtered to keep play family-friendly.
+- No Ugh is played for fun: there are no prizes and no official rankings, and scores are just for you and your groups. No Ugh™ and FinBump™ are trademarks of FinBump, © 2026 FinBump.
 
 == HOME SCREEN: WHAT THE CARDS ARE ==
 - Today (top of Home): today's occasions, acts that are due, and care check-ins, with anything in the next three days behind "More".
@@ -321,29 +348,30 @@ Settings is organized into five tabs: Account, Alerts, Your Needs, Sync, and Pla
 - Multiple devices: sign in with the same account and everything you have saved is there — people, acts, moments, cards, gifts, trips. A few display choices (text size, high contrast, reduce motion) are set per device, so set them once on each device you use.
 
 == ACCESS & INVITES ==
-- Anyone can join. From the welcome page tap Get started, enter an email and password (or continue with Google or Apple), then enter the 6-digit code emailed to you. There is no invite and no approval step.
-- Access codes still exist as an admin tool (Settings → Plan tab) for handing out complimentary access, but nobody needs one to sign up.
+- Anyone can create an account. From the welcome page tap Get started, enter an email and password (or continue with Google or Apple), then enter the 6-digit code emailed to you. There is no invite and no approval step.
+- Creating an account and getting into the app are two steps. After signing up, FinBump asks you to start the 10-day free trial (card on file, first charge on day 11) or choose a plan, and only then does the app open.
+- Access codes are an admin tool (Settings → Plan tab) for handing out complimentary access. If you were given one, enter it on that access screen instead of starting the trial.
 
 == PLANS: TRIAL, REFUNDS, STATEMENT & CARD ==
-- When the trial ends: annual plans include a 7-day free trial and nothing is charged during it. Once the trial ends, FinBump shows your plan options once ("Your free trial has ended") — pick a plan to keep going, or dismiss and decide later.
-- Refunds: cancelling from Settings → Plan tab creates a request the team reviews. During the trial nothing was charged, so access simply ends when the trial does. After the trial, the refund is prorated for the unused months and takes effect at the end of the current billing period.
+- When the trial ends: annual plans include a 10-day free trial and nothing is charged during it. Once the trial ends, FinBump shows your plan options once ("Your free trial has ended") — pick a plan to keep going, or dismiss and decide later.
+- Refunds: FinBump does not issue prorated refunds on any plan, the Family Vault included. Cancelling from Settings → Plan tab creates a request the team reviews. During the trial nothing was charged, so access simply ends when the trial does. After the trial, the member keeps access to the end of the period already paid for, and no money is returned for unused time.
 - On your statement: charges are processed by our payment provider, Base44 Payments, and appear with their descriptor alongside your FinBump plan. If you don't recognize a charge, contact support from Settings → Account tab → Contact us and we'll help trace it.
 - Updating your payment card: there is no card screen inside the app yet — contact support from Settings → Account tab → Contact us and we'll help you switch the payment method.
-- Extra person add-on: on the Lifetime Family/Group plan you can add extra people for $10 each, one-time, with no limit. Each one grants another annual pass to share. It sits with the passes in Settings → Plan tab.
+- The Family Vault is priced at checkout from the number of people added, so everyone is covered by the one plan — there is no separate per-person add-on any more.
 - Annual to Lifetime: if you already have an annual plan, you can move to a lifetime pass within 60 days of your most recent payment and pay only the difference between the lifetime price and what you've already paid. Choose the lifetime option in Settings → Plan tab.
 
 == AI LIMITS ==
 - AI features have a daily allowance so costs stay sustainable. The AI message and card writer allows 2 generations a day on free/Basic and 4 a day on Premium.
 - The other AI features (gift ideas, trip and meal planning, card art, and the assistant) allow up to 20 uses a day on free/Basic and 50 a day on Premium, counted per feature.
 - When a limit is reached FinBump asks you to try again tomorrow rather than failing silently; allowances reset daily.
-- Which AI features need Premium: the AI gift finder, the Message Writer, the Help & Chat assistant, AI card art, the vacation planner's AI itinerary, and Grab a Meal's AI plan. Reminders, memory moments, the calendar, the gift tracker, and Progress & History all work on Basic.
+- Which AI features need Premium: the AI gift finder, the Message Writer, the Help & Chat assistant, AI card art, the vacation planner's AI itinerary, and Grab a Meal's AI plan. The gift tracker is also Premium. Reminders, memory moments, the calendar, personal notes, and Progress & History all work on Basic.
 
 == TROUBLESHOOTING ==
 - An invite email didn't arrive: check spam/junk, and confirm the address you entered (invitations go to exactly that email). Guest invitations come from FinBump's email sender and some providers delay or filter them, so ask the guest to look for it. You can also copy the person's private invite link from the gathering or trip page and send it to them directly — the link works without a FinBump account. Reminders repeat at most once a day, and anyone who switched reminders off is never emailed again.
 - A pairing code won't work: codes are 6 characters, single-use, and a fresh one is generated for your account each time you open Settings → Sync tab. You can't pair with your own code; if either account is already paired, unpair first; and after several wrong attempts pairing pauses for a while ("Too many attempts. Try again later").
 - Reminders seem to arrive at the wrong time: act and date reminders are day-based (they appear on the day, not at a clock time). The evening memory check-in goes out at 6pm and 9pm Central, and the daily push summary is sent in the morning. The exact minute is up to the phone — allow notifications for FinBump, keep it added to the home screen, and check battery-optimization settings, which can delay notifications on Android.
-- The app looks stale: pull down on Home to refresh. FinBump also checks for a new version and reloads itself when one is published; signing out and back in reloads everything.
-- Data not appearing on another device: everything you save belongs to your account, so signing in on another device shows the same people, acts, moments, gifts, and cards. Give it a moment and pull down to refresh. A few display choices stay on the device you set them on.
+- The app looks stale: close and reopen the app. FinBump also checks for a new version and reloads itself when one is published; signing out and back in reloads everything.
+- Data not appearing on another device: everything you save belongs to your account, so signing in on another device shows the same people, acts, moments, gifts, and cards. Give it a moment; it catches up when you reopen the app. A few display choices stay on the device you set them on.
 - A buy link doesn't open: buy links open the store in a new tab, and stores retire pages or mark items out of stock, which leaves a dead link. You can edit that gift's link or paste your own. FinBump's buy links are affiliate links, which support the app at no extra cost to you.
 - The daily gathering cap: creating gatherings is capped per account per day, because each one emails invitations to your guests. If you reach the cap, FinBump asks you to try again tomorrow.
 
@@ -371,7 +399,7 @@ export const SUGGESTED_QUESTIONS = [
   'How do I add bible verse specifics, like certain books or subjects?',
   'Walk me through the setup process to add myself, partner, and other people.',
   'How do I cancel my subscription?',
-  'What are Family Packages and how do I share passes?',
+  'What is the Family Vault and how do I share passes?',
   'What are Lifetime passes and how do they work?',
   'How do I redeem a pass code I received?',
   'How do I add a person using a free pass?',
@@ -400,6 +428,8 @@ export const SUGGESTED_QUESTIONS = [
   'How do I rate the app?',
   'What is the evening check-in and how do I use it?',
   'How do I write a memory moment?',
+  'How do I play No Ugh?',
+  'Is No Ugh free, or does it need Premium?',
   'What is Year in Moments?',
   'How do I send a card?',
   'Does the person need the app to receive a card?',
@@ -417,7 +447,7 @@ export const SUGGESTED_QUESTIONS = [
   'What is the access code screen?',
   'What is the difference between Basic and Premium?',
   'What happens when my free trial ends?',
-  'How does the $10 extra person add-on work?',
+  'How do I add an act for someone who is not in my connections?',
   'Why did the AI stop answering after a few questions today?',
   'Why do my reminders arrive at the wrong time?',
   'The invite email didn\'t arrive — what should I check?',
@@ -472,12 +502,12 @@ export const SUGGESTED_QUESTION_GROUPS = [
       'Who can see my data in FinBump?',
       'How do I cancel my subscription?',
       'What are Lifetime passes and how do they work?',
-      'What are Family Packages and how do I share passes?',
+      'What is the Family Vault and how do I share passes?',
       'How do I redeem a pass code I received?',
       'How do I add a person using a free pass?',
       'What is the difference between Basic and Premium?',
       'What happens when my free trial ends?',
-      'How does the $10 extra person add-on work?',
+      'How do I add an act for someone who is not in my connections?',
       'What shows on my statement, and how do I update my card?',
       'What is the access code screen?',
     ],
@@ -497,6 +527,13 @@ export const SUGGESTED_QUESTION_GROUPS = [
       'What are the three tabs in Progress & History?',
       'What does Search cover?',
       'What is Saved Items?',
+    ],
+  },
+  {
+    label: 'Games & fun',
+    questions: [
+      'How do I play No Ugh?',
+      'Is No Ugh free, or does it need Premium?',
     ],
   },
   {

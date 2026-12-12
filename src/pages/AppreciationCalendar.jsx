@@ -3,6 +3,7 @@ import { useKeepsake } from '@/lib/keepsakeStore';
 import { Heart, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import TopNav from '@/components/TopNav';
+import AppreciationJotForm from '@/components/appreciation/AppreciationJotForm';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -61,6 +62,9 @@ export default function AppreciationCalendar() {
       <TopNav title={t('appreciation.title')} subtitle={t('appreciation.subtitle')} back />
 
       <div className="px-5 mt-4">
+        <div className="mb-4">
+          <AppreciationJotForm />
+        </div>
         <div className="rounded-2xl border border-border bg-card shadow-card px-4 py-4">
           <div className="flex items-center justify-between mb-3">
             <button
@@ -98,7 +102,7 @@ export default function AppreciationCalendar() {
                 <button
                   key={i}
                   onClick={() => setSelectedDay(day)}
-                  className={`relative flex flex-col items-center justify-center h-12 rounded-xl mx-auto w-12 transition-colors ${
+                  className={`relative flex flex-col items-center justify-center h-12 rounded-xl mx-auto w-12  ${
                     isSelected
                       ? 'bg-primary text-primary-foreground'
                       : isToday

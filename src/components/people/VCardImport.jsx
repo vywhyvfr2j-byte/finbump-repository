@@ -46,7 +46,7 @@ export default function VCardImport() {
         className="hidden"
       />
       <Button onClick={() => inputRef.current?.click()} disabled={importing} className="w-full h-11 gap-2">
-        {importing ? <Loader2 className="animate-spin" size={16} /> : <Upload size={16} />}
+        {importing ? <Loader2 className="" size={16} /> : <Upload size={16} />}
         {importing ? 'Importing…' : 'Choose contacts file'}
       </Button>
       {result && (

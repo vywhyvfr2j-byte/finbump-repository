@@ -1,0 +1,96 @@
+{
+  "name": "HolidayBudget",
+  "type": "object",
+  "properties": {
+    "holiday": {
+      "type": "string",
+      "default": "Holiday",
+      "description": "Which holiday this budget is for, e.g. Holiday. One record per holiday per year."
+    },
+    "year": {
+      "type": "number",
+      "description": "The year the holiday falls in, so each year keeps its own budget."
+    },
+    "totalBudget": {
+      "type": "number",
+      "description": "The most the member wants to spend across everyone in this holiday budget. Empty means no cap has been set yet."
+    },
+    "people": {
+      "type": "array",
+      "description": "The connections included in this budget, each with the amount set aside for them. The gift lines themselves live as GiftIdea records with this holiday as their occasion, so a purchase made on the gift tracker counts here automatically.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "description": "Id of the Person included in the budget."
+          },
+          "name": {
+            "type": "string",
+            "description": "The connection's name at the time they were added, so the budget still reads correctly if the contact is renamed."
+          },
+          "budget": {
+            "type": "number",
+            "description": "How much the member plans to spend on this person for the holiday."
+          }
+        },
+        "required": [
+          "personId"
+        ]
+      }
+    }
+  },
+  "required": [
+    "holiday"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

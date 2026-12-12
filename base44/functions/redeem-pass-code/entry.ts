@@ -12,8 +12,15 @@ import { checkAndRecordAttempt } from "../../shared/codeAttemptLimit.ts";
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Sign in to continue.' }, { status: 401 });
+    // An expired or cleared session makes auth.me() throw. That is not a server
+    // fault: answer "sign in again" (401) so the app can tell the two apart.
+    let user;
+    try {
+      user = await base44.auth.me();
+    } catch {
+      return Response.json({ error: 'Please sign in again.' }, { status: 401 });
+    }
+    if (!user) return Response.json({ error: 'Please sign in again.' }, { status: 401 });
 
     // ---- Auto-expire monthly passes ----
     let expired = false;
@@ -52,20 +59,43 @@ export default async function (req) {
     const now = new Date();
     const claimRes = await base44.asServiceRole.entities.PassCode.updateMany(
       { id: passCode.id, usedBy: null },
-      { $set: { usedBy: user.id, usedAt: now.toISOString() } },
+      // The member's name and email are stamped here, server-side, so the family
+      // owner can see who is on their plan — they cannot read other users' records.
+      {
+        $set: {
+          usedBy: user.id,
+          usedAt: now.toISOString(),
+          usedByName: user.full_name || null,
+          usedByEmail: user.email || null,
+        },
+      },
     );
     if (Number(claimRes?.updated ?? 0) === 0) {
+      // Reopening the link, refreshing, or signing in on a second device must
+      // never tell someone their own seat failed. If this member already holds
+      // the code, the seat is theirs: answer success, not "already used".
+      const fresh = (await base44.asServiceRole.entities.PassCode.filter({ code }))?.[0];
+      if (fresh?.usedBy && fresh.usedBy === user.id) {
+        return Response.json({
+          ok: true,
+          alreadyYours: true,
+          passType: fresh.passType,
+          tier: fresh.tier === 'basic' ? 'basic' : 'premium',
+          expired,
+        });
+      }
       return Response.json({ error: 'That code has already been used.' }, { status: 409 });
     }
 
-    // Grant Premium. Monthly passes set an expiry timestamp.
-    const userUpdate = { plan: 'premium' };
+    // Grant the tier this code was issued for. Monthly passes set an expiry timestamp.
+    const grantedTier = passCode.tier === 'basic' ? 'basic' : 'premium';
+    const userUpdate = { plan: grantedTier };
     if (passCode.passType === 'monthly') {
       userUpdate.passExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
     }
     await base44.asServiceRole.entities.User.update(user.id, userUpdate);
 
-    return Response.json({ ok: true, passType: passCode.passType, expired });
+    return Response.json({ ok: true, passType: passCode.passType, tier: grantedTier, expired });
   } catch (error) {
     console.error('redeem-pass-code error', error?.message || error);
     return Response.json({ error: 'Could not redeem this code.' }, { status: 500 });

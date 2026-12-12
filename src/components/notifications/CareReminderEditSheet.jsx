@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from '@/components/ui/sheet';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Button } from '@/components/ui/button';
 
 const CADENCE_OPTIONS = [
@@ -47,23 +47,25 @@ export default function CareReminderEditSheet({ contact, types, onClose, onSave 
           {showHealth && (
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Health check-in</label>
-              <Select value={health} onValueChange={setHealth}>
-                <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {optionsFor(health).map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <ResponsiveSelect
+                value={health}
+                onValueChange={setHealth}
+                options={optionsFor(health).map((o) => ({ value: o.value, label: o.label }))}
+                ariaLabel="Health check-in cadence"
+                className="h-11"
+              />
             </div>
           )}
           {showOther && (
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Other check-in</label>
-              <Select value={other} onValueChange={setOther}>
-                <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {optionsFor(other).map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <ResponsiveSelect
+                value={other}
+                onValueChange={setOther}
+                options={optionsFor(other).map((o) => ({ value: o.value, label: o.label }))}
+                ariaLabel="Other check-in cadence"
+                className="h-11"
+              />
             </div>
           )}
         </div>

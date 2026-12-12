@@ -40,7 +40,7 @@ export default function Mfa() {
   if (resuming) {
     return (
       <div className="min-h-[100dvh] flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+        <Loader2 className="w-8 h-8  text-muted-foreground" />
       </div>
     );
   }
@@ -81,7 +81,7 @@ function ConfirmIdentity({ returnTo, onChallenge, initialError }) {
     <>
       <MfaHeader title={info && `Welcome to ${info.name || "the app"}`} description="Sign in to continue" />
       <MfaNotice error={error} />
-      {!options && !error && <Loader2 className="mx-auto w-6 h-6 animate-spin text-muted-foreground" />}
+      {!options && !error && <Loader2 className="mx-auto w-6 h-6  text-muted-foreground" />}
       {options && (
         <div className="space-y-4">
           {providers.map((provider) => (
@@ -114,7 +114,7 @@ function ConfirmIdentity({ returnTo, onChallenge, initialError }) {
                 </div>
               </div>
               <Button type="submit" className="w-full h-12 font-medium" disabled={busy}>
-                {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                {busy && <Loader2 className="w-4 h-4 mr-2 " />}
                 Continue
               </Button>
             </form>

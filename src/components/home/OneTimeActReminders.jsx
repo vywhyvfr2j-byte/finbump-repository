@@ -1,8 +1,7 @@
 import React from 'react';
-import { Sparkles, ChevronRight } from 'lucide-react';
+import { Sparkles, Pencil } from 'lucide-react';
 import { formatDate } from '@/lib/keepsakeUtils';
 import { ONE_TIME_ACT_REMINDER_DAYS } from '@/hooks/useOneTimeActReminders';
-import { useNavigate } from 'react-router-dom';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
 function whenLabel(days, t) {
@@ -14,9 +13,8 @@ function whenLabel(days, t) {
 // In-app "Coming up" banner for one-time scheduled acts (repeat === false with
 // a nextDue). Shown on Home for any one-time act within the 30-day reminder
 // window; entries landing exactly on a 30/10/3/0-day milestone are highlighted
-// as the active reminder. Tapping a row navigates to the Acts page.
-export default function OneTimeActReminders({ reminders }) {
-  const navigate = useNavigate();
+// as the active reminder. Tapping a row opens that act's edit sheet in place.
+export default function OneTimeActReminders({ reminders, onEdit }) {
   const { t } = useI18n();
   if (!reminders || reminders.length === 0) return null;
   return (
@@ -28,8 +26,8 @@ export default function OneTimeActReminders({ reminders }) {
           return (
             <button
               key={r.key}
-              onClick={() => navigate('/acts')}
-              className={`w-full flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
+              onClick={() => onEdit?.(r.id)}
+              className={`w-full flex items-center gap-3 rounded-2xl border px-4 py-3 text-left  ${
                 isMilestone ? 'bg-accent/15 border-accent/40' : 'bg-card border-border'
               } hover:bg-secondary/50`}
             >
@@ -49,7 +47,7 @@ export default function OneTimeActReminders({ reminders }) {
                 </span>
               )}
               <span className="shrink-0 flex items-center gap-0.5 text-xs text-muted-foreground">
-                <Sparkles size={14} /> <ChevronRight size={14} />
+                <Sparkles size={14} /> <Pencil size={14} />
               </span>
             </button>
           );

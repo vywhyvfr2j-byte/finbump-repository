@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { fetchAllPages } from '@/lib/fetchAll';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Star, Loader2, CheckCircle2 } from 'lucide-react';
@@ -54,7 +55,7 @@ export default function AppRatingSection() {
     try {
       const [sumRes, mineRes] = await Promise.all([
         base44.functions.invoke('get-review-summary', {}),
-        base44.entities.AppReview.filter({}),
+        fetchAllPages(base44.entities.AppReview),
       ]);
       setSummary(sumRes.data || sumRes);
       setMine(mineRes || []);
@@ -96,7 +97,7 @@ export default function AppRatingSection() {
         <p className="text-xs font-medium text-muted-foreground">{t('app.rateApp')}</p>
         {loading ? (
           <div className="flex justify-center py-2">
-            <Loader2 size={18} className="animate-spin text-muted-foreground" />
+            <Loader2 size={18} className=" text-muted-foreground" />
           </div>
         ) : summary && summary.total > 0 ? (
           <div className="mt-1">
@@ -136,7 +137,7 @@ export default function AppRatingSection() {
           />
         </div>
         <Button onClick={submit} disabled={rating < 1 || submitting} className="w-full h-11 rounded-xl">
-          {submitting ? <Loader2 size={16} className="animate-spin" /> : 'Submit review'}
+          {submitting ? <Loader2 size={16} className="" /> : 'Submit review'}
         </Button>
       </div>
 

@@ -3,8 +3,9 @@ import { base44 } from '@/api/base44Client';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import ResponsiveDateField from '@/components/ui/responsive-date-field';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { MEAL_BUDGETS, MEAL_CUISINES } from '@/lib/mealConstants';
 import { useToast } from '@/components/ui/use-toast';
 import MenuItemsInput from '@/components/meals/MenuItemsInput';
@@ -199,12 +200,12 @@ export default function MealCreateForm({ people = [], templates = [], onTemplate
           <label className="text-xs font-medium text-muted-foreground block mb-1.5" htmlFor="meal-date">
             {t('meal.dateLabel')}
           </label>
-          <Input
+          <ResponsiveDateField
             id="meal-date"
-            type="date"
             value={proposedDate}
-            onChange={(e) => setProposedDate(e.target.value)}
+            onChange={setProposedDate}
             className="h-11"
+            ariaLabel={t('meal.dateLabel')}
           />
         </div>
         <div className="w-28">
@@ -249,7 +250,7 @@ export default function MealCreateForm({ people = [], templates = [], onTemplate
                 aria-pressed={selected}
                 onClick={() => toggleCuisine(c)}
                 disabled={full}
-                className={`px-3 h-8 rounded-full border text-xs transition-colors ${
+                className={`px-3 h-8 rounded-full border text-xs  ${
                   selected
                     ? 'border-primary bg-primary/10 font-medium'
                     : `border-border text-muted-foreground ${full ? 'opacity-40' : ''}`
@@ -284,16 +285,15 @@ export default function MealCreateForm({ people = [], templates = [], onTemplate
         <label className="text-xs font-medium text-muted-foreground block mb-1.5" htmlFor="meal-budget">
           {t('meal.budgetLabel')}
         </label>
-        <Select value={budget} onValueChange={setBudget}>
-          <SelectTrigger id="meal-budget" className="h-11" aria-label={t('meal.budgetLabel')}>
-            <SelectValue placeholder={t('meal.pickOne')} />
-          </SelectTrigger>
-          <SelectContent>
-            {MEAL_BUDGETS.map((b) => (
-              <SelectItem key={b} value={b}>{b}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <ResponsiveSelect
+          value={budget}
+          onValueChange={setBudget}
+          options={MEAL_BUDGETS.map((b) => ({ value: b, label: b }))}
+          placeholder={t('meal.pickOne')}
+          ariaLabel={t('meal.budgetLabel')}
+          id="meal-budget"
+          className="h-11"
+        />
       </div>
 
       <MenuItemsInput items={menuItems} onChange={setMenuItems} />

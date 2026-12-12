@@ -77,6 +77,12 @@ function nextRemembranceDay(dateStr) {
 // reminders stay in sync.
 const PUSH_LEAD_DAYS = 10;
 
+// Gift-opportunity lead times for the partner/spouse: a nudge three weeks out
+// to start thinking, and one a week out to actually buy. Each fires once, on
+// the day the next occurrence is exactly that far away.
+const PARTNER_GIFT_LONG_LEAD = 21;
+const PARTNER_GIFT_SHORT_LEAD = 7;
+
 // Counts upcoming events (within PUSH_LEAD_DAYS) and birthday/anniversary card
 // reminders (next occurrence within PUSH_LEAD_DAYS). Respects per-event and
 // per-person `notify` flags. The partner profile (UserPreference) birthday &
@@ -239,6 +245,45 @@ function buildReminders(acts, people, events, partnerPref) {
     });
   }
 
+  // Gift opportunities for the partner/spouse: a nudge three weeks ahead to
+  // start thinking, and one a week ahead to buy. Both open the unified Gifts
+  // page (finder + tracker) already scoped to them. A saved partner contact is
+  // the source of truth; the partner profile's own dates are used until one
+  // exists. Remembered contacts keep only their remembrance nudge.
+  const partnerRecord = (people || []).find((p) => {
+    const r = String(p.relation || '').toLowerCase();
+    return !p.remembering && (r.includes('partner') || r.includes('spouse'));
+  });
+  const partnerSource = partnerRecord && partnerRecord.notify !== false ? partnerRecord : null;
+  // The saved contact wins; the partner profile's dates fill any gap it has.
+  const partnerBirthday = partnerSource?.birthday || partnerPref?.birthday || '';
+  const partnerAnniversary = partnerSource?.anniversary || partnerPref?.anniversary || '';
+  const partnerDates = [];
+  if (partnerBirthday) partnerDates.push({ dateStr: partnerBirthday, kind: 'birthday' });
+  if (partnerAnniversary) partnerDates.push({ dateStr: partnerAnniversary, kind: 'anniversary' });
+  const partnerLabel = partnerSource ? personLabel(partnerSource) : (partnerPref?.name || 'Your partner');
+  // The Gifts page resolves the person by name (?person=), so pass the stored name.
+  const partnerGiftLinkName = partnerSource?.name || partnerPref?.name || '';
+  for (const item of partnerDates) {
+    const next = nextOccurrence(item.dateStr);
+    if (!next) continue;
+    const d = daysUntil(next);
+    if (d !== PARTNER_GIFT_LONG_LEAD && d !== PARTNER_GIFT_SHORT_LEAD) continue;
+    const isLong = d === PARTNER_GIFT_LONG_LEAD;
+    const occasion = item.kind === 'birthday' ? 'birthday' : 'anniversary';
+    reminders.push({
+      priority: isLong ? 3 : 2,
+      title: `🎁 ${partnerLabel}'s ${occasion} is in ${isLong ? '21 days' : 'a week'}`,
+      body: isLong
+        ? 'A good time to start thinking about a gift.'
+        : 'One week to go — find something thoughtful.',
+      action_url: partnerGiftLinkName
+        ? `/gift-tracker?person=${encodeURIComponent(partnerGiftLinkName)}`
+        : '/gift-tracker',
+      action_label: 'Find a gift',
+    });
+  }
+
   // Surface occasions (events, birthdays, anniversaries) within the push lead
   // window. Day-of occasions get a warm, celebratory push (priority 0) that
   // deep-links to the card builder; upcoming (non-today) occasions get a single
@@ -253,12 +298,15 @@ function buildReminders(acts, people, events, partnerPref) {
     if (d === 0) dayOfOccasions.push(occ);
     else upcomingOccasions.push(occ);
   }
-  const checkOcc = (dateStr, label, personId, kind) => {
+  // `skipDays` drops a day already covered by a dedicated reminder (the
+  // partner's 7-day gift nudge) so the same occasion is never pushed twice.
+  const checkOcc = (dateStr, label, personId, kind, skipDays = null) => {
     if (!dateStr) return;
     const next = nextOccurrence(dateStr);
     if (!next) return;
     const d = daysUntil(next);
     if (d < 0 || d > PUSH_LEAD_DAYS) return;
+    if (skipDays && skipDays.includes(d)) return;
     const occ = { title: label, date: new Date(next), kind, personId };
     if (d === 0) dayOfOccasions.push(occ);
     else upcomingOccasions.push(occ);
@@ -267,12 +315,14 @@ function buildReminders(acts, people, events, partnerPref) {
     if (p.notify === false) continue;
     // A remembered contact's only annual date is their remembrance day.
     if (p.remembering) continue;
-    if (p.birthday) checkOcc(p.birthday, `${personLabel(p)}'s birthday`, p.id, 'birthday');
-    if (p.anniversary) checkOcc(p.anniversary, `${personLabel(p)}'s anniversary`, p.id, 'anniversary');
+    const skipDays = partnerRecord && p.id === partnerRecord.id ? [PARTNER_GIFT_SHORT_LEAD] : null;
+    if (p.birthday) checkOcc(p.birthday, `${personLabel(p)}'s birthday`, p.id, 'birthday', skipDays);
+    if (p.anniversary) checkOcc(p.anniversary, `${personLabel(p)}'s anniversary`, p.id, 'anniversary', skipDays);
   }
   if (partnerPref) {
-    if (partnerPref.birthday) checkOcc(partnerPref.birthday, `${partnerPref.name || 'Partner'}'s birthday`, null, 'birthday');
-    if (partnerPref.anniversary) checkOcc(partnerPref.anniversary, `${partnerPref.name || 'Partner'}'s anniversary`, null, 'anniversary');
+    const skipDays = partnerRecord ? [PARTNER_GIFT_SHORT_LEAD] : null;
+    if (partnerPref.birthday) checkOcc(partnerPref.birthday, `${partnerPref.name || 'Partner'}'s birthday`, null, 'birthday', skipDays);
+    if (partnerPref.anniversary) checkOcc(partnerPref.anniversary, `${partnerPref.name || 'Partner'}'s anniversary`, null, 'anniversary', skipDays);
   }
   // Day-of: one celebratory push per occasion happening today. Birthdays and
   // anniversaries deep-link to the card builder pre-filled for that person;

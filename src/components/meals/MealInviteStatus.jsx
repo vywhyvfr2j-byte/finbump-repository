@@ -134,7 +134,7 @@ export default function MealInviteStatus({ meal, onChanged }) {
                         aria-label={t('meal.markComing')}
                         title={t('meal.markComing')}
                       >
-                        {saving && pending.coming === 'yes' ? <Loader2 className="animate-spin" /> : <Check />}
+                        {saving && pending.coming === 'yes' ? <Loader2 className="" /> : <Check />}
                       </Button>
                       <Button
                         type="button"
@@ -149,7 +149,7 @@ export default function MealInviteStatus({ meal, onChanged }) {
                         aria-label={t('meal.markNotComing')}
                         title={t('meal.markNotComing')}
                       >
-                        {saving && pending.coming === 'no' ? <Loader2 className="animate-spin" /> : <X />}
+                        {saving && pending.coming === 'no' ? <Loader2 className="" /> : <X />}
                       </Button>
                     </span>
                   </li>

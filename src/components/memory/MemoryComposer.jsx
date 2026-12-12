@@ -94,7 +94,7 @@ export default function MemoryComposer() {
         <button
           onClick={handleSave}
           disabled={!text.trim() || pending}
-          className="shrink-0 inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-2.5 text-sm font-medium disabled:opacity-40 transition-opacity"
+          className="shrink-0 inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-2.5 text-sm font-medium disabled:opacity-40 "
         >
           {t('memory.save')}
         </button>

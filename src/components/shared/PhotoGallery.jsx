@@ -43,7 +43,7 @@ export default function PhotoGallery({ photos, onChange, title = 'Photos' }) {
             <button
               type="button"
               onClick={() => removePhoto(idx)}
-              className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus:opacity-100 transition-opacity after:content-[''] after:absolute after:-inset-2"
+              className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus:opacity-100  after:content-[''] after:absolute after:-inset-2"
               aria-label="Remove photo"
             >
               <X size={13} />
@@ -54,19 +54,19 @@ export default function PhotoGallery({ photos, onChange, title = 'Photos' }) {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="col-span-3 aspect-[3/1] rounded-xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-1 text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+            className="col-span-3 aspect-[3/1] rounded-xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-1 text-muted-foreground hover:border-primary/50 hover:text-primary "
           >
-            {uploading ? <Loader2 size={18} className="animate-spin" /> : <Camera size={20} />}
+            {uploading ? <Loader2 size={18} className="" /> : <Camera size={20} />}
             <span className="text-xs font-medium">{uploading ? 'Uploading…' : 'Add a photo'}</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="aspect-square rounded-xl border-2 border-dashed border-border flex items-center justify-center text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+            className="aspect-square rounded-xl border-2 border-dashed border-border flex items-center justify-center text-muted-foreground hover:border-primary/50 hover:text-primary "
             aria-label="Add photo"
           >
-            {uploading ? <Loader2 size={18} className="animate-spin" /> : <Plus size={20} />}
+            {uploading ? <Loader2 size={18} className="" /> : <Plus size={20} />}
           </button>
         )}
       </div>

@@ -3,29 +3,20 @@ import { useKeepsake } from '@/lib/keepsakeStore';
 import { Lock } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-
-const PIN_KEY = 'ks_applock_pin_hash';
-const ON_KEY = 'ks_applock_on';
-
-async function sha256(s) {
-  const buf = new TextEncoder().encode(s);
-  const h = await crypto.subtle.digest('SHA-256', buf);
-  return Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
+import { isAppLockSet, verifyAppLockPin } from '@/lib/appLockPin';
 
 export default function PrivacyShieldGate() {
   const { settings } = useKeepsake();
-  const [locked, setLocked] = useState(
-    () => localStorage.getItem(ON_KEY) === '1' && !!localStorage.getItem(PIN_KEY)
-  );
+  const [locked, setLocked] = useState(() => isAppLockSet());
   const [showBlur, setShowBlur] = useState(false);
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
-  const pinHashRef = useRef(null);
+  const [checking, setChecking] = useState(false);
+  const lockSetRef = useRef(isAppLockSet());
 
   // Keep the gate in sync with the settings toggle.
   useEffect(() => {
-    pinHashRef.current = localStorage.getItem(PIN_KEY) || null;
+    lockSetRef.current = isAppLockSet();
   }, [locked]);
 
   // Frost the app whenever it is backgrounded, so the recents snapshot is blurred.
@@ -52,7 +43,7 @@ export default function PrivacyShieldGate() {
     let bg = false;
     const onVis = () => {
       if (document.visibilityState === 'hidden') bg = true;
-      else if (document.visibilityState === 'visible' && bg && pinHashRef.current) {
+      else if (document.visibilityState === 'visible' && bg && lockSetRef.current) {
         setLocked(true);
         bg = false;
       }
@@ -62,8 +53,11 @@ export default function PrivacyShieldGate() {
   }, [settings.appLockEnabled]);
 
   const submit = async () => {
-    const hash = await sha256(pin);
-    if (hash === pinHashRef.current) {
+    if (checking) return;
+    setChecking(true);
+    const ok = await verifyAppLockPin(pin).catch(() => false);
+    setChecking(false);
+    if (ok) {
       setLocked(false);
       setPin('');
       setError(false);
@@ -81,7 +75,7 @@ export default function PrivacyShieldGate() {
             <Lock size={26} className="text-primary" />
           </div>
           <p className="font-heading text-lg font-semibold mb-1">FinBump is locked</p>
-          <p className="text-xs text-muted-foreground mb-4">Enter your 4-digit PIN to open your vault.</p>
+          <p className="text-xs text-muted-foreground mb-4">Enter your 4-digit PIN to unlock the app.</p>
           <Input
             type="password"
             inputMode="numeric"
@@ -94,14 +88,16 @@ export default function PrivacyShieldGate() {
             className="text-center text-2xl tracking-[0.5em] h-14 mb-2"
           />
           {error && <p className="text-xs text-destructive mb-2">Incorrect PIN. Try again.</p>}
-          <Button onClick={submit} disabled={pin.length !== 4} className="w-full h-11 rounded-xl">Unlock</Button>
+          <Button onClick={submit} disabled={pin.length !== 4 || checking} className="w-full h-11 rounded-xl">
+            {checking ? 'Checking…' : 'Unlock'}
+          </Button>
         </div>
       </div>
     );
   }
 
   if (showBlur) {
-    return <div className="fixed inset-0 z-[90] backdrop-blur-xl bg-background/40" aria-hidden="true" />;
+    return <div className="fixed inset-0 z-[90] bg-background/40" aria-hidden="true" />;
   }
 
   return null;

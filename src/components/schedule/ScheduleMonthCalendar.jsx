@@ -89,7 +89,7 @@ export default function ScheduleMonthCalendar({ acts, people }) {
             <button
               key={i}
               onClick={() => setSelectedDay(day)}
-              className={`flex flex-col items-center justify-center gap-0.5 h-12 rounded-xl mx-auto w-11 transition-colors ${isSelected ? 'bg-primary text-primary-foreground' : isToday ? 'bg-secondary' : ''}`}
+              className={`flex flex-col items-center justify-center gap-0.5 h-12 rounded-xl mx-auto w-11  ${isSelected ? 'bg-primary text-primary-foreground' : isToday ? 'bg-secondary' : ''}`}
             >
               <span className="text-xs font-medium">{day.getDate()}</span>
               <div className="flex gap-0.5 h-1.5">

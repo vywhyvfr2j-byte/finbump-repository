@@ -1,0 +1,73 @@
+{
+  "name": "UghBonus",
+  "type": "object",
+  "properties": {
+    "dateKey": {
+      "type": "string",
+      "description": "Eastern-time puzzle day the round was played on (YYYY-MM-DD). The leaderboard adds a day's bonus rounds from this."
+    },
+    "points": {
+      "type": "number",
+      "default": 0,
+      "description": "Points earned in this Ugh Mode round (10 for the word, plus 5 inside the level's speed window). Three rounds are played a day."
+    },
+    "wordsSolved": {
+      "type": "number",
+      "default": 0,
+      "description": "Whether the round's single word was solved before its clock ran out (1) or not (0)."
+    }
+  },
+  "required": [
+    "dateKey"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

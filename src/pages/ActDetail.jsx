@@ -3,40 +3,23 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { actStatus, urgencyScore } from '@/lib/keepsakeUtils';
 import TopNav from '@/components/TopNav';
-import PullToRefresh from '@/components/PullToRefresh';
 import ActRow from '@/components/ActRow';
 import ActBulkBar from '@/components/acts/ActBulkBar';
 import BulkEditSheet from '@/components/acts/BulkEditSheet';
 import ActEditSheet from '@/components/acts/ActEditSheet';
 import ActTemplates from '@/components/acts/ActTemplates';
-import { ACT_TAGS, TAG_BY_KEY, CATEGORY_BY_KEY } from '@/lib/actTags';
-import { Plus, Home, ChevronDown } from 'lucide-react';
+import CreateVsTrackGuide from '@/components/acts/CreateVsTrackGuide';
+import { ACT_TAGS } from '@/lib/actTags';
+import { Plus, Home, ChevronDown, ListChecks } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import { useConfirm } from '@/components/ui/confirm-dialog';
-
-const FILTERS = [
-  { key: 'overdue', labelKey: 'acts.overdue' },
-  { key: 'all', labelKey: 'acts.all' },
-];
-
-const SORTS = [
-  { key: 'urgency', labelKey: 'acts.sortName' },
-  { key: 'priority', labelKey: 'acts.sortPriority' },
-  { key: 'category', labelKey: 'acts.sortSchedule' },
-];
-
-// Care-first priority order: prayer & health (care) rank above generic acts.
-const PRIORITY_ORDER = ['prayer', 'health', 'act', 'other'];
-const TAG_ORDER = ACT_TAGS.map((t) => t.key);
 
 export default function ActDetail() {
   const { t } = useI18n();
   const { acts, checkOffAct, uncheckAct, deleteAct, updateAct, people } = useKeepsake();
-  const [filter, setFilter] = useState('all');
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [tagFilter, setTagFilter] = useState('all');
-  const [sortBy, setSortBy] = useState('urgency');
   const [editSheetOpen, setEditSheetOpen] = useState(false);
   const [editAct, setEditAct] = useState(null);
   const [generalExpanded, setGeneralExpanded] = useState(false);
@@ -113,26 +96,11 @@ export default function ActDetail() {
 
   const filtered = useMemo(() => {
     const byUrgency = (a, b) => urgencyScore(b) - urgencyScore(a);
-    const sorted = [...acts].sort((a, b) => {
-      if (sortBy === 'priority') {
-        const pa = PRIORITY_ORDER.indexOf(a.category);
-        const pb = PRIORITY_ORDER.indexOf(b.category);
-        if (pa !== pb) return pa - pb;
-        return byUrgency(a, b);
-      }
-      if (sortBy === 'category') {
-        const ta = TAG_ORDER.indexOf(a.tag);
-        const tb = TAG_ORDER.indexOf(b.tag);
-        if (ta !== tb) return ta - tb;
-        return byUrgency(a, b);
-      }
-      return byUrgency(a, b);
-    });
+    const sorted = [...acts].sort(byUrgency);
     let result = sorted;
-    if (filter === 'overdue') result = result.filter((a) => ['overdue', 'idle', 'soon'].includes(actStatus(a)));
     if (tagFilter !== 'all') result = result.filter((a) => a.tag === tagFilter);
     return result;
-  }, [acts, filter, tagFilter, sortBy]);
+  }, [acts, tagFilter]);
 
   // Rows the user has just ticked off leave the list — and come back if the
   // completion is undone from the toast, since an act carrying a stored
@@ -145,96 +113,73 @@ export default function ActDetail() {
   );
 
   const groups = useMemo(() => {
-    if (sortBy === 'priority') {
-      const buckets = new Map();
-      PRIORITY_ORDER.forEach((k) => buckets.set(k, []));
-      listActs.forEach((act) => {
-        const k = PRIORITY_ORDER.includes(act.category) ? act.category : 'other';
-        buckets.get(k).push(act);
-      });
-      return PRIORITY_ORDER.filter((k) => buckets.get(k).length).map((k) => [t(CATEGORY_BY_KEY[k]?.labelKey) || k, buckets.get(k)]);
-    }
-    if (sortBy === 'category') {
-      const buckets = new Map();
-      TAG_ORDER.forEach((k) => buckets.set(k, []));
-      listActs.forEach((act) => {
-        const k = TAG_ORDER.includes(act.tag) ? act.tag : 'weekly';
-        buckets.get(k).push(act);
-      });
-      return TAG_ORDER.filter((k) => buckets.get(k).length).map((k) => [t(TAG_BY_KEY[k]?.labelKey) || k, buckets.get(k)]);
-    }
     const map = new Map();
     listActs.forEach((act) => {
       const person = people.find((p) => p.id === act.personId);
-      const key = person ? (person.preferredName || person.name) : (act.person || 'General');
+      const key = person ? (person.preferredName || person.name) : (act.person || '');
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(act);
     });
-    return [...map.entries()].sort(([a], [b]) => (a === 'General' ? -1 : b === 'General' ? 1 : a.localeCompare(b)));
-  }, [listActs, people, sortBy, t]);
+    return [...map.entries()].sort(([a], [b]) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)));
+  }, [listActs, people]);
 
   return (
-    <div className={`min-h-[100dvh] bg-background max-w-[440px] mx-auto ${selectMode && selectedIds.size > 0 ? 'pb-44' : 'pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]'}`}>
+    <div className={`min-h-[100dvh] bg-background max-w-[440px] sm:max-w-[600px] lg:max-w-[680px] mx-auto ${selectMode && selectedIds.size > 0 ? 'pb-44' : 'pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]'}`}>
       <TopNav
         title={t('acts.title')}
         subtitle={t('acts.subtitle')}
         back={false}
         right={
           <>
-            <button onClick={() => navigate('/')} className="flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 transition-colors" aria-label={t('nav.home')}>
+            <button onClick={() => navigate('/')} className="flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 " aria-label={t('nav.home')}>
               <Home size={20} />
             </button>
-            <button onClick={() => navigate('/add-act')} className="flex items-center justify-center w-11 h-11 rounded-full text-primary hover:bg-secondary/60 transition-colors" aria-label={t('acts.addActAria')}>
+            <button onClick={() => navigate('/add-act')} className="flex items-center justify-center w-11 h-11 rounded-full text-primary hover:bg-secondary/60 " aria-label={t('acts.addActAria')}>
               <Plus size={20} />
             </button>
           </>
         }
       />
 
-      <PullToRefresh>
+      <div className="relative">
       <div className="px-5 mt-2">
         <p className="font-display text-sm font-bold text-rose-900 text-center w-full tracking-wide italic mb-2 whitespace-pre-line">{t('acts.tagline')}</p>
         <p className="text-sm text-muted-foreground leading-relaxed mb-4">
           {t('acts.intro')}
         </p>
 
-        <ActTemplates />
+        {/* The template picker creates acts, so it lives inside the Create card
+            rather than sitting loose between the two halves of the page. */}
+        <CreateVsTrackGuide>
+          <ActTemplates />
+        </CreateVsTrackGuide>
 
-        {/* Filter pills */}
-        <div className="flex gap-2 mb-2.5">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
-              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                filter === f.key ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'
-              }`}
-            >
-              {t(f.labelKey)}
-            </button>
-          ))}
+        {/* The tracking workspace — the controls and the list live in one
+            encased block, so the page reads as three areas: coral is Create,
+            green is the tick legend, this indigo is the list you work in. */}
+        <div className="rounded-2xl border border-indigo-400/40 bg-indigo-500/10 p-3.5">
+        <div className="flex items-start gap-3 mb-3">
+          <span className="shrink-0 w-10 h-10 rounded-full bg-indigo-500 text-primary-foreground flex items-center justify-center shadow-card">
+            <ListChecks size={20} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-300">
+              Step 2 · Track
+            </p>
+            <h3 className="font-display text-sm font-semibold leading-tight">
+              Acts you are tracking
+            </h3>
+            <p className="text-xs text-muted-foreground mt-1 leading-snug">
+              These are reminders you already created. Filter them by category, then tick the green ✓
+              when you have done one.
+            </p>
+          </div>
         </div>
 
-        {/* Sort pills */}
-        <div className="flex items-center gap-2 mb-4">
-          <span className="text-xs font-medium text-muted-foreground shrink-0">Sort</span>
-          {SORTS.map((s) => (
-            <button
-              key={s.key}
-              onClick={() => setSortBy(s.key)}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                sortBy === s.key ? 'bg-foreground text-background' : 'bg-secondary text-secondary-foreground'
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap gap-2 mb-4">
+        <div className="flex flex-wrap gap-2 mb-3">
           <button
             onClick={() => setTagFilter('all')}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+            className={`px-3 py-1 rounded-full text-xs font-medium  ${
               tagFilter === 'all' ? 'bg-foreground text-background' : 'bg-secondary text-secondary-foreground'
             }`}
           >
@@ -244,7 +189,7 @@ export default function ActDetail() {
             <button
               key={t.key}
               onClick={() => setTagFilter(t.key)}
-              className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors ${
+              className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5  ${
                 tagFilter === t.key ? 'bg-foreground text-background' : 'bg-secondary text-secondary-foreground'
               }`}
             >
@@ -254,10 +199,10 @@ export default function ActDetail() {
           ))}
         </div>
 
-        <div className="rounded-2xl border px-4 py-4 shadow-card ks-card-tint">
+        <div className="rounded-xl bg-card/80 border border-border/70 px-3 py-3">
         <div className="space-y-6">
           {groups.map(([person, group]) => {
-            const isGeneral = person === 'General';
+            const isGeneral = person === '';
             const neverDone = isGeneral ? group.filter((a) => !a.lastCompleted) : [];
             const showLimit = isGeneral && !generalExpanded && neverDone.length > 3;
             let ndCount = 0;
@@ -270,7 +215,9 @@ export default function ActDetail() {
               : group;
             return (
             <div key={person}>
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5">{person}</h2>
+              {person && (
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2.5">{person}</h2>
+              )}
               <div className="space-y-2.5">
                 {displayGroup.map((act) => (
                  <ActRow
@@ -291,7 +238,7 @@ export default function ActDetail() {
               {showLimit && (
                 <button
                   onClick={() => setGeneralExpanded(true)}
-                  className="w-full flex items-center justify-center gap-1.5 py-2 mt-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                  className="w-full flex items-center justify-center gap-1.5 py-2 mt-1.5 text-sm font-medium text-primary hover:text-primary/80 "
                 >
                   {t('acts.viewAllCount', { count: neverDone.length })}
                   <ChevronDown size={16} />
@@ -307,24 +254,16 @@ export default function ActDetail() {
             </div>
           )}
 
-          {!selectMode && (
-            <button
-              onClick={() => navigate('/add-act')}
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl border-2 border-dashed border-border text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors"
-            >
-              <Plus size={18} />
-              <span className="text-sm font-medium">{t('acts.addAnAct')}</span>
-            </button>
-          )}
+        </div>
         </div>
         </div>
       </div>
-      </PullToRefresh>
+      </div>
 
       <div className="fixed inset-x-0 bottom-20 z-30 flex justify-end pr-4 pointer-events-none" style={{ maxWidth: '440px', margin: '0 auto' }}>
         <button
           onClick={() => navigate('/add-act')}
-          className="pointer-events-auto w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:bg-primary/90 active:scale-95 transition-all"
+          className="pointer-events-auto w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:bg-primary/90  "
           aria-label={t('acts.addActAria')}
           title={t('acts.addActTitle')}
         >

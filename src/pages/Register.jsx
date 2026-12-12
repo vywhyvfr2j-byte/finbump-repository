@@ -230,7 +230,7 @@ export default function Register() {
             >
               {resending ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <Loader2 className="w-4 h-4 mr-2 " />
                   {t('auth.sendingCode')}
                 </>
               ) : cooldown > 0 ? (
@@ -279,7 +279,7 @@ export default function Register() {
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <Loader2 className="w-4 h-4 mr-2 " />
               {t('auth.verifying')}
               </>
               ) : (
@@ -430,7 +430,7 @@ export default function Register() {
         <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <Loader2 className="w-4 h-4 mr-2 " />
               {t('auth.creatingAccount')}
               </>
               ) : (

@@ -1,0 +1,45 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "circle_nudge",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_nudges": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "send-circle-nudges",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Nudge open-hour members",
+            "description": "Day 60-90 start-your-own-circle email"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 7-21/2 * * *",
+      "one_time_date": null,
+      "timezone": "America/Chicago",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Circle Nudge",
+  "description": "Asks members who have been on someone else's Family Vault for 60-90 days to start a circle of their own. Runs through the day so each member is reached inside their own open hours, never during their quiet window."
+}

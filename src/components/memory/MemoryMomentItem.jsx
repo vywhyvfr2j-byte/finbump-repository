@@ -102,14 +102,14 @@ export default function MemoryMomentItem({ entry, onSave, onDelete }) {
                 setDraftPhotos(entry.photos || []);
                 setEditing(true);
               }}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-primary transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-primary "
             >
               <Pencil size={12} /> {t('memory.edit')}
             </button>
             <button
               type="button"
               onClick={() => setConfirming(true)}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-destructive transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-destructive "
             >
               <Trash2 size={12} /> {t('memory.delete')}
             </button>

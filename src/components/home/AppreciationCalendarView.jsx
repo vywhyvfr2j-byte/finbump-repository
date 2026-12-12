@@ -190,7 +190,7 @@ export default function AppreciationCalendarView() {
                 <button
                   key={i}
                   onClick={() => setSelectedDay(day)}
-                  className={`relative flex flex-col items-center justify-center h-12 rounded-xl mx-auto w-12 transition-colors ${
+                  className={`relative flex flex-col items-center justify-center h-12 rounded-xl mx-auto w-12  ${
                     isSelected
                       ? 'bg-primary text-primary-foreground'
                       : isToday

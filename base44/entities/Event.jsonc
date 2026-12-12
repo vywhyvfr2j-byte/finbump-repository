@@ -15,6 +15,17 @@
     "note": {
       "type": "string"
     },
+    "relation": {
+      "type": "string",
+      "description": "Who the date is about \u2014 the connection's relationship (e.g. partner, friend, family). Shown on the date and used to filter the calendar by relationship."
+    },
+    "reminderDays": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Days before the date to send a reminder (e.g. [30, 7, 3]). An empty list means reminders are off for this date."
+    },
     "lastCompletedAt": {
       "type": "string",
       "format": "date-time"

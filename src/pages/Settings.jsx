@@ -5,10 +5,11 @@ import TopNav from '@/components/TopNav';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { buildDigest } from '@/lib/buildDigest';
 import { useToast } from '@/components/ui/use-toast';
 import PartnerSyncOptions from '@/components/settings/PartnerSyncOptions';
+import ScriptureToggle from '@/components/settings/ScriptureToggle';
 import FriendConnections from '@/components/settings/FriendConnections';
 import AccountDeletion from '@/components/settings/AccountDeletion';
 import SubscribePremium from '@/components/settings/SubscribePremium';
@@ -23,18 +24,29 @@ import CancelRequestManager from '@/components/settings/CancelRequestManager';
 import AffiliateLinkManager from '@/components/settings/AffiliateLinkManager';
 import SuggestionManager from '@/components/settings/SuggestionManager';
 import OpsControlPanel from '@/components/settings/OpsControlPanel';
+import CuratedRestaurantManager from '@/components/settings/CuratedRestaurantManager';
 import CalendarImport from '@/components/settings/CalendarImport';
 import PrivacyShieldSettings from '@/components/settings/PrivacyShieldSettings';
 import StoryCategoryPicker from '@/components/settings/StoryCategoryPicker';
-import { BarChart3, Plus, ShieldCheck } from 'lucide-react';
+import JokeCategoryPicker from '@/components/settings/JokeCategoryPicker';
+import { BarChart3, BookOpen, Plus, ShieldCheck, UserRound } from 'lucide-react';
 import NotificationSettings from '@/components/notifications/NotificationSettings';
 import EveningReminderSetting from '@/components/settings/EveningReminderSetting';
+import RelationshipCheckInSetting from '@/components/settings/RelationshipCheckInSetting';
 import QuietHoursSetting from '@/components/settings/QuietHoursSetting';
 import LittleStepsSettings from '@/components/settings/LittleStepsSettings';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Link } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
+
+// A link from elsewhere in the app can open a specific tab, e.g.
+// /settings?tab=plan from the family dashboard.
+const SETTINGS_TABS = ['account', 'alerts', 'daily', 'sync', 'plan'];
+const initialTab = () => {
+  const tab = new URLSearchParams(window.location.search).get('tab');
+  return SETTINGS_TABS.includes(tab) ? tab : 'account';
+};
 
 export default function Settings() {
   const { t } = useI18n();
@@ -78,7 +90,7 @@ export default function Settings() {
       <TopNav title={t('settings.title')} subtitle={t('settings.subtitle')} />
 
       <div className="px-5 mt-2">
-        <Tabs defaultValue="account">
+        <Tabs defaultValue={initialTab()}>
           <TabsList className="w-full grid grid-cols-5 mb-4">
             <TabsTrigger value="account" className="text-xs px-1">{t('settings.tab.account')}</TabsTrigger>
             <TabsTrigger value="alerts" className="text-xs px-1">{t('settings.tab.alerts')}</TabsTrigger>
@@ -89,16 +101,23 @@ export default function Settings() {
 
           {/* Account — identity, personalization, legal, support */}
           <TabsContent value="account" className="space-y-5 mt-0">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('settings.name')}</label>
-              <Input value={draft.preferredName} disabled aria-label={t('settings.name')} className="h-11" />
-              <p className="text-[11px] text-muted-foreground mt-1">{t('settings.nameHint')}</p>
-            </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('settings.email')}</label>
-              <Input type="email" value={draft.email} disabled aria-label={t('settings.email')} className="h-11" />
-              <p className="text-[11px] text-muted-foreground mt-1">{t('settings.emailHint')}</p>
-            </div>
+            {/* Name, nickname and email live on their own page now, so they are
+                edited (and confirmed) in one place instead of two. */}
+            <Link
+              to="/account"
+              className="flex items-center justify-between rounded-2xl bg-card border border-border p-4 hover:bg-secondary/60 "
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <UserRound className="w-5 h-5 text-accent shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">Account details</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                    {draft.nickname || draft.preferredName || t('settings.name')} · {draft.email}
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs text-muted-foreground shrink-0">{t('settings.viewArrow')}</span>
+            </Link>
 
             <LittleStepsSettings />
             <ThemePicker />
@@ -109,7 +128,7 @@ export default function Settings() {
                 a fresh sign-in before it shows or changes anything. */}
             <Link
               to="/mfa"
-              className="flex items-center justify-between rounded-2xl bg-card border border-border p-4 hover:bg-secondary/60 transition-colors"
+              className="flex items-center justify-between rounded-2xl bg-card border border-border p-4 hover:bg-secondary/60 "
             >
               <div className="flex items-center gap-3">
                 <ShieldCheck className="w-5 h-5 text-accent" />
@@ -189,9 +208,24 @@ export default function Settings() {
                   onCheckedChange={(v) => updateMyPreferences({ habitNudge: v })}
                 />
               </div>
+              <div className="flex items-center justify-between p-4">
+                <div>
+                  <p className="text-sm font-medium">Daily games reminder</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    A morning nudge that the day&apos;s word and games are ready, to keep your streak
+                    alive. Turn it off whenever you like.
+                  </p>
+                </div>
+                <Switch
+                  checked={myPreferences.noUghReminder !== false}
+                  onCheckedChange={(v) => updateMyPreferences({ noUghReminder: v })}
+                />
+              </div>
             </div>
 
             <EveningReminderSetting />
+
+            <RelationshipCheckInSetting />
 
             <QuietHoursSetting />
 
@@ -208,21 +242,16 @@ export default function Settings() {
                   {t('settings.digestEmailsHint')}
                 </p>
               </div>
-              <Select value={draft.digestCadence} onValueChange={(v) => {
-                setDraft((d) => ({ ...d, digestCadence: v }));
-                updateSettings({ digestCadence: v });
-              }}>
-                <SelectTrigger className="h-11">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {CADENCE_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>
-                      {o.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ResponsiveSelect
+                value={draft.digestCadence}
+                onValueChange={(v) => {
+                  setDraft((d) => ({ ...d, digestCadence: v }));
+                  updateSettings({ digestCadence: v });
+                }}
+                options={CADENCE_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+                ariaLabel="Digest frequency"
+                className="h-11"
+              />
               <Button variant="outline" onClick={handleSendDigest} disabled={sending} className="w-full h-11 rounded-xl">
                 {sending ? t('settings.sending') : t('settings.sendDigestNow')}
               </Button>
@@ -233,7 +262,7 @@ export default function Settings() {
           <TabsContent value="daily" className="space-y-5 mt-0">
             <Link
               to="/prayer"
-              className="flex items-center gap-3 rounded-2xl bg-card border border-border p-4 hover:bg-secondary/60 transition-colors"
+              className="flex items-center gap-3 rounded-2xl bg-card border border-border p-4 hover:bg-secondary/60 "
             >
               <div className="flex items-center justify-center w-10 h-10 rounded-full bg-accent/15 text-accent-foreground shrink-0">
                 <Heart size={18} />
@@ -287,6 +316,43 @@ export default function Settings() {
                               updateSettings({ storyCategories: cats });
                             }}
                           />
+                          <Link
+                            to="/stories"
+                            className="mt-2 inline-flex items-center gap-1.5 min-h-11 text-sm text-primary underline-offset-4 hover:underline"
+                          >
+                            <BookOpen size={15} aria-hidden="true" /> See all stories and download them
+                          </Link>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between py-1.5">
+                        <span className="text-sm">A joke</span>
+                        <Switch
+                          checked={draft.encouragementJoke !== false}
+                          onCheckedChange={(v) => {
+                            setDraft((d) => ({ ...d, encouragementJoke: v }));
+                            updateSettings({ encouragementJoke: v });
+                          }}
+                        />
+                      </div>
+                      {draft.encouragementJoke !== false && (
+                        <div className="pt-1 pb-1">
+                          <p className="text-sm font-medium">Joke categories</p>
+                          <p className="text-xs text-muted-foreground mt-0.5 mb-2">
+                            Choose which kinds of jokes appear. All categories are included until you pick one.
+                          </p>
+                          <JokeCategoryPicker
+                            value={draft.jokeCategories || []}
+                            onChange={(cats) => {
+                              setDraft((d) => ({ ...d, jokeCategories: cats }));
+                              updateSettings({ jokeCategories: cats });
+                            }}
+                          />
+                          <Link
+                            to="/jokes"
+                            className="mt-2 inline-flex items-center gap-1.5 min-h-11 text-sm text-primary underline-offset-4 hover:underline"
+                          >
+                            <BookOpen size={15} aria-hidden="true" /> See all jokes and download them
+                          </Link>
                         </div>
                       )}
                       <div className="flex items-center justify-between py-1.5">
@@ -301,11 +367,12 @@ export default function Settings() {
                       </div>
                       <div className="flex items-center justify-between py-1.5">
                         <span className="text-sm">{t('settings.dailyScripture')}</span>
-                        <Switch
+                        <ScriptureToggle
                           checked={draft.encouragementScripture !== false}
-                          onCheckedChange={(v) => {
-                            setDraft((d) => ({ ...d, encouragementScripture: v }));
-                            updateSettings({ encouragementScripture: v });
+                          label={t('settings.dailyScripture')}
+                          onChange={(patch) => {
+                            setDraft((d) => ({ ...d, ...patch }));
+                            updateSettings(patch);
                           }}
                         />
                       </div>
@@ -315,26 +382,24 @@ export default function Settings() {
                     <p className="text-sm font-medium">{t('settings.faithTradition')}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{t('settings.faithTraditionDesc')}</p>
                   </div>
-                  <Select
+                  <ResponsiveSelect
                     value={draft.faithTradition || 'none'}
                     onValueChange={(v) => {
                       const val = v === 'none' ? '' : v;
                       setDraft((d) => ({ ...d, faithTradition: val }));
                       updateSettings({ faithTradition: val });
                     }}
-                  >
-                    <SelectTrigger className="h-11">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="christian">Christian</SelectItem>
-                      <SelectItem value="jewish">Jewish</SelectItem>
-                      <SelectItem value="muslim">Muslim</SelectItem>
-                      <SelectItem value="hindu">Hindu</SelectItem>
-                      <SelectItem value="buddhist">Buddhist</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    options={[
+                      { value: 'christian', label: 'Christian' },
+                      { value: 'jewish', label: 'Jewish' },
+                      { value: 'muslim', label: 'Muslim' },
+                      { value: 'hindu', label: 'Hindu' },
+                      { value: 'buddhist', label: 'Buddhist' },
+                      { value: 'other', label: 'Other' },
+                    ]}
+                    ariaLabel="Faith tradition"
+                    className="h-11"
+                  />
                   {draft.faithTradition === 'other' && (
                     <Input
                       value={draft.faithTraditionOther || ''}
@@ -356,6 +421,12 @@ export default function Settings() {
                       className="h-11 mt-2"
                     />
                   </div>
+                  <Link
+                    to="/scriptures"
+                    className="inline-flex items-center gap-1.5 min-h-11 text-sm text-primary underline-offset-4 hover:underline"
+                  >
+                    <BookOpen size={15} aria-hidden="true" /> See all scriptures and download them
+                  </Link>
                 </div>
               )}
             </div>
@@ -368,24 +439,22 @@ export default function Settings() {
                 <p className="text-sm font-medium">{t('settings.partnerLabel')}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">{t('settings.partnerLabelHint')}</p>
               </div>
-              <Select
+              <ResponsiveSelect
                 value={draft.partnerLabel || 'partner'}
                 onValueChange={(v) => {
                   setDraft((d) => ({ ...d, partnerLabel: v }));
                   updateSettings({ partnerLabel: v });
                 }}
-              >
-                <SelectTrigger className="h-11">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="partner">Partner</SelectItem>
-                  <SelectItem value="husband">Husband</SelectItem>
-                  <SelectItem value="wife">Wife</SelectItem>
-                  <SelectItem value="friend">Friend</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
+                options={[
+                  { value: 'partner', label: 'Partner' },
+                  { value: 'husband', label: 'Husband' },
+                  { value: 'wife', label: 'Wife' },
+                  { value: 'friend', label: 'Friend' },
+                  { value: 'other', label: 'Other' },
+                ]}
+                ariaLabel={t('settings.partnerLabel')}
+                className="h-11"
+              />
             </div>
             <PartnerSyncOptions />
             <FriendConnections />
@@ -396,7 +465,7 @@ export default function Settings() {
           <TabsContent value="plan" className="space-y-5 mt-0">
             <SubscribePremium />
             {userRole === 'admin' && (
-              <Link to="/analytics" className="flex items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-accent/5 transition-colors">
+              <Link to="/analytics" className="flex items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-accent/5 ">
                 <div className="flex items-center gap-3">
                   <BarChart3 className="w-5 h-5 text-accent" />
                   <div>
@@ -412,7 +481,7 @@ export default function Settings() {
                 href="https://base44.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-accent/5 transition-colors"
+                className="flex items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-accent/5 "
               >
                 <div className="flex items-center gap-3">
                   <Plus className="w-5 h-5 text-accent" />
@@ -425,6 +494,7 @@ export default function Settings() {
               </a>
             )}
             {userRole === 'admin' && <OpsControlPanel />}
+            {userRole === 'admin' && <CuratedRestaurantManager />}
             {userRole === 'admin' && <AccessCodeManager />}
             {userRole === 'admin' && <CancelRequestManager />}
             {userRole === 'admin' && <AffiliateLinkManager />}

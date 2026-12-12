@@ -34,7 +34,7 @@ export default function YearPhotoViewer({ photos, urls, index, onClose, onNaviga
                 <img src={urls[photo.uri]} alt="" className="w-full h-full object-contain" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <Loader2 size={18} className="animate-spin text-muted-foreground" />
+                  <Loader2 size={18} className=" text-muted-foreground" />
                 </div>
               )}
             </div>

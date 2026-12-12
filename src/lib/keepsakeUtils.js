@@ -1,3 +1,5 @@
+import { parseMonthDay } from '@/lib/peopleConstants';
+
 export function daysSince(dateStr) {
   if (!dateStr) return null;
   const then = new Date(dateStr).getTime();
@@ -125,12 +127,11 @@ export function nextEventDate(dateStr, type) {
 export function buildPersonDateEntries(profile, people, events) {
   const entries = [];
   const push = (person, kind, dateStr) => {
-    if (!dateStr) return;
-    const [y, m, d] = dateStr.split('-').map(Number);
-    if (!m || !d) return;
+    const md = parseMonthDay(dateStr);
+    if (!md) return;
     const now = new Date();
-    let next = new Date(now.getFullYear(), m - 1, d);
-    if (next < now) next = new Date(now.getFullYear() + 1, m - 1, d);
+    let next = new Date(now.getFullYear(), md.month - 1, md.day);
+    if (next < now) next = new Date(now.getFullYear() + 1, md.month - 1, md.day);
     const displayName = person.preferredName || person.name;
     const occasionLabel = kind === 'birthday' ? 'Birthday' : 'Anniversary';
     const name = `${displayName}'s ${occasionLabel}`;
@@ -234,15 +235,11 @@ export function actOccurrences(act, rangeStart, rangeEnd, horizonDays = 365) {
 export function collectOccasions(profile, people, pets) {
   const out = [];
   const push = (entity, kind, dateStr) => {
-    if (!dateStr) return;
-    // Date-only strings (YYYY-MM-DD) are parsed as UTC by JavaScript, which
-    // shifts the local date back a day in timezones behind UTC. Parse manually
-    // to preserve the correct local month/day.
-    const parts = dateStr.split('-').map(Number);
-    const d = parts.length === 3 && parts[0] && parts[1] && parts[2]
-      ? new Date(parts[0], parts[1] - 1, parts[2])
-      : new Date(dateStr);
-    if (Number.isNaN(d.getTime())) return;
+    // Month/day are read directly rather than through Date, so a date-only
+    // string is not shifted a day back by UTC parsing, and a birthday stored
+    // without a year ("MM-DD") still resolves.
+    const md = parseMonthDay(dateStr);
+    if (!md) return;
     const name = entity.preferredName || entity.name;
     const occasion = kind === 'birthday' ? 'Birthday' : kind === 'adoption' ? 'Gotcha Day' : kind === 'remembrance' ? 'Remembrance Day' : 'Anniversary';
     out.push({
@@ -250,8 +247,8 @@ export function collectOccasions(profile, people, pets) {
       name,
       kind,
       label: `${name}'s ${occasion}`,
-      month: d.getMonth(),
-      day: d.getDate(),
+      month: md.month - 1,
+      day: md.day,
       dateStr,
       leadDays: entity.remembranceLeadDays,
       notify: entity.notify !== false,

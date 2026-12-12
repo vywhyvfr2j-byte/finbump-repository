@@ -45,9 +45,9 @@ export default function MemoryPhotoPicker({ photos, onChange }) {
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:text-primary hover:border-primary/50  disabled:opacity-50"
       >
-        {uploading ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
+        {uploading ? <Loader2 size={14} className="" /> : <Camera size={14} />}
         {uploading ? t('memory.photoUploading') : t('memory.addPhotos')}
       </button>
 

@@ -70,9 +70,9 @@ export default function VoiceInputButton({ onStart, onTranscript, startLabel, st
         onClick={listening ? stop : start}
         aria-label={listening ? stopText : startText}
         title={listening ? stopText : startText}
-        className={`shrink-0 flex items-center justify-center w-11 h-11 rounded-xl border transition-colors ${
+        className={`shrink-0 flex items-center justify-center w-11 h-11 rounded-xl border  ${
           listening
-            ? 'bg-primary text-primary-foreground border-primary motion-safe:animate-pulse'
+            ? 'bg-primary text-primary-foreground border-primary '
             : 'bg-card/60 border-input text-primary hover:bg-secondary/60'
         }`}
       >

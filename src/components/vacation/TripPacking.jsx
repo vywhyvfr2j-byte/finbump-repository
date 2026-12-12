@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Trash2, Luggage } from 'lucide-react';
 
 const OWNER_META = {
@@ -50,16 +50,17 @@ export default function TripPacking({ trip, onAddItem, onToggleItem, onDeleteIte
       <div className="space-y-2 mb-3">
         <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Add to packing list" className="h-10" />
         <div className="flex gap-2">
-          <Select value={owner} onValueChange={setOwner}>
-            <SelectTrigger className="h-10 flex-1">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="both">Both pack</SelectItem>
-              <SelectItem value="me">I'll pack</SelectItem>
-              <SelectItem value="partner">{(partnerName || 'Partner') + ' packs'}</SelectItem>
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={owner}
+            onValueChange={setOwner}
+            options={[
+              { value: 'both', label: 'Both pack' },
+              { value: 'me', label: "I'll pack" },
+              { value: 'partner', label: (partnerName || 'Partner') + ' packs' },
+            ]}
+            ariaLabel="Who packs this"
+            className="h-10 flex-1"
+          />
           <Button onClick={handleAdd} disabled={!label.trim()} className="h-10">
             Add
           </Button>
@@ -69,7 +70,7 @@ export default function TripPacking({ trip, onAddItem, onToggleItem, onDeleteIte
       {items.length > 0 && (
         <div className="mb-3">
           <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-            <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+            <div className="h-full bg-primary " style={{ width: `${progress}%` }} />
           </div>
           <p className="text-[11px] text-muted-foreground mt-1 text-center">{packed.length} of {items.length} packed</p>
         </div>

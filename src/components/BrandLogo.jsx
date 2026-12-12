@@ -4,7 +4,7 @@ import { Image } from '@/components/ui/image';
 
 // Dark-background app mark — the default everywhere, so it reads on the app's
 // cream surfaces and dark headers alike.
-const ICON_URL = 'https://media.base44.com/images/public/6a51288bdcecc77c014539fd/56b61e622_apple-touch-icon-180.png';
+const ICON_URL = 'https://base44.app/api/apps/6a51288bdcecc77c014539fd/files/mp/public/6a51288bdcecc77c014539fd/c65ea9274970c9ca1e4a92738bc0b506_finbump-app-icon.svg';
 // Light-background stacked artwork (dolphins + wordmark), used large on Home only.
 const STACKED_URL = 'https://media.base44.com/images/public/6a51288bdcecc77c014539fd/d205d2295_xxx.svg';
 const STACKED_RATIO = 920.3 / 989;

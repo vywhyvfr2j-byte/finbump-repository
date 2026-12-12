@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { actStatus, urgencyScore, isActDueOnHome } from '@/lib/keepsakeUtils';
 import ActRow from '@/components/ActRow';
-import PullToRefresh from '@/components/PullToRefresh';
 import DriftAlerts from '@/components/home/DriftAlerts';
 import ActEditSheet from '@/components/acts/ActEditSheet';
 import PersonDateReminders from '@/components/home/PersonDateReminders';
@@ -31,13 +30,22 @@ import { useFeatureTracking } from '@/hooks/useFeatureTracking';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import { useAuth } from '@/lib/AuthContext';
 import { isPremiumUser } from '@/lib/isPremium';
-import BrandLogo from '@/components/BrandLogo';
+import { Image } from '@/components/ui/image';
 import QuickCapture from '@/components/home/QuickCapture';
 import LittleStepsCard from '@/components/home/LittleStepsCard';
+import NoUghCard from '@/components/home/NoUghCard';
+import UghProgressCard from '@/components/home/UghProgressCard';
 import HomeNotesCard from '@/components/home/HomeNotesCard';
 import HomeUpcomingCard from '@/components/home/HomeUpcomingCard';
+import GardenCard from '@/components/garden/GardenCard';
 import { useCompletionStats } from '@/hooks/useCompletionStats';
 import TrialSection from '@/components/profile/TrialSection';
+import DailyVerseCard from '@/components/home/DailyVerseCard';
+
+// The rectangular two-dolphins mark from the brand kit, for the masthead.
+const MASTHEAD_MARK_URL = 'https://base44.app/api/apps/6a51288bdcecc77c014539fd/files/mp/public/6a51288bdcecc77c014539fd/509ba47e7ad8f4ca878502d97353f6c0_finbump-mark.svg';
+const MASTHEAD_HEIGHT = 52;
+const MASTHEAD_WIDTH = Math.round(MASTHEAD_HEIGHT * (989 / 672));
 
 
 export default function Home() {
@@ -124,11 +132,11 @@ export default function Home() {
     const map = new Map();
     for (const act of displayActs) {
       const person = people.find((p) => p.id === act.personId);
-      const key = person ? (person.preferredName || person.name) : (act.person || 'General');
+      const key = person ? (person.preferredName || person.name) : (act.person || '');
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(act);
     }
-    return [...map.entries()].sort(([a], [b]) => (a === 'General' ? -1 : b === 'General' ? 1 : a.localeCompare(b)));
+    return [...map.entries()].sort(([a], [b]) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)));
   })();
 
   const greetingName = profile.nickname || partner?.preferredName || profile.name || partner?.name || 'them';
@@ -143,11 +151,18 @@ export default function Home() {
   // their profile (My Profile → Nickname) comes first, then the first word of
   // their name, then no name at all.
   const nickname = (settings.nickname || '').trim();
-  const firstName = nickname || (myName || '').trim().split(/\s+/)[0];
+  // The account's full_name is the login handle for anyone who signed up with an
+  // email ("paulcdoughty"), so it is only greeted with when it reads as a real
+  // name. Otherwise the greeting carries no name until a nickname is set — the
+  // handle must never come back as if it were the person's name.
+  const accountName = (myName || '').trim();
+  const emailLocal = (settings.email || '').split('@')[0].toLowerCase();
+  const looksLikeHandle = !accountName.includes(' ') && accountName.toLowerCase() === emailLocal;
+  const firstName = nickname || (looksLikeHandle ? '' : accountName.split(/\s+/)[0]);
 
   return (
-    <div className="min-h-[100dvh] bg-background max-w-[440px] mx-auto pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]">
-      <PullToRefresh>
+    <div className="min-h-[100dvh] bg-background max-w-[440px] sm:max-w-[600px] lg:max-w-[680px] mx-auto pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]">
+      <div className="relative">
       {/* Compact masthead: brand mark and shortcuts on one line, so the first
           screen belongs to the greeting and today's list. */}
       <div className="flex items-center justify-between gap-2 px-4 pt-[calc(14px+env(safe-area-inset-top))] pb-1">
@@ -156,15 +171,27 @@ export default function Home() {
             <div
               className="flex items-center justify-center rounded-xl border border-border/60 shadow-card overflow-hidden"
               style={{
-                width: 34,
-                height: 34,
+                width: 52,
+                height: 52,
                 background: `linear-gradient(135deg, ${activeTheme.gradient[0]}66, ${activeTheme.gradient[1]}44)`,
               }}
             >
-              <SeasonalIcon size={26} />
+              <SeasonalIcon size={34} />
             </div>
           )}
-          <BrandLogo size={34} />
+          {/* The rectangular brand mark fills the masthead's height (the
+              labelled shortcut circles on the right already set it at ~58px),
+              so it sits at 52px tall without moving the greeting or them. */}
+          <Image
+            src={MASTHEAD_MARK_URL}
+            alt={t('app.name')}
+            width={MASTHEAD_WIDTH}
+            height={MASTHEAD_HEIGHT}
+            fittingType="fit"
+            loading="eager"
+            className="shrink-0 object-contain"
+            style={{ width: MASTHEAD_WIDTH, height: MASTHEAD_HEIGHT }}
+          />
         </div>
         {/* Each shortcut is labelled: an unlabelled glyph reads as a guess, and
             the assistant only appears for people who actually have it. */}
@@ -220,6 +247,9 @@ export default function Home() {
         )}
       </div>
 
+      {/* The verse of the day, in the open — not only inside the bell. */}
+      <DailyVerseCard />
+
       {/* Trial status on the dashboard: how many days are left before the card
           is charged, and the way to cancel before then. */}
       <div className="px-5 mt-3">
@@ -236,6 +266,10 @@ export default function Home() {
         <QuickCapture />
       </div>
 
+      {/* The care garden: a small living strip that grows with what the user
+          actually does, one tap from the full view. */}
+      <GardenCard />
+
       {/* Two clear groups instead of a long column: the relationship notes the
           user is keeping, and what is coming up on the calendar. Each is one
           card with its own small blocks, and each hides itself when empty. */}
@@ -246,6 +280,13 @@ export default function Home() {
       {/* Little Steps: the guided first month. One lesson at a time, always
           below the Today list so a lesson never hides something that is due. */}
       <LittleStepsCard />
+
+      {/* No Ugh: the day's word, and the leaderboard for the player's groups. */}
+      <NoUghCard />
+
+      {/* The player's own history in the bonus games: rounds finished, hunts
+          won, and the last two weeks day by day. */}
+      <UghProgressCard />
 
       {/* Act list */}
       <div id="home-acts" className="px-5 mt-5">
@@ -261,7 +302,7 @@ export default function Home() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => navigate('/add-act')}
-                className="flex items-center justify-center w-11 h-11 rounded-full text-primary hover:bg-secondary/60 transition-colors"
+                className="flex items-center justify-center w-11 h-11 rounded-full text-primary hover:bg-secondary/60 "
                 aria-label={t('home.addActAria')}
               >
                 <Plus size={18} />
@@ -278,7 +319,9 @@ export default function Home() {
           <div className="space-y-4">
             {actGroups.map(([person, groupActs]) => (
               <div key={person}>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2 px-1">{person}</h3>
+                {person && (
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2 px-1">{person}</h3>
+                )}
                 <div className="space-y-2">
                   {groupActs.map((act) => (
                     <ActRow
@@ -360,7 +403,10 @@ export default function Home() {
 
         <PersonDateReminders reminders={personDateReminders} />
 
-        <OneTimeActReminders reminders={oneTimeActReminders} />
+        <OneTimeActReminders
+          reminders={oneTimeActReminders}
+          onEdit={(id) => setEditAct(acts.find((a) => String(a.id) === String(id)) || null)}
+        />
 
         <NextUpCountdown />
 
@@ -381,7 +427,7 @@ export default function Home() {
         onDelete={deleteAct}
       />
 
-      </PullToRefresh>
+      </div>
     </div>
   );
 }

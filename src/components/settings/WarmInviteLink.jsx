@@ -12,8 +12,12 @@ export default function WarmInviteLink({ code, senderName }) {
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
 
-  const link = `${window.location.origin}/welcome`;
   const firstName = (senderName || '').trim().split(/\s+/)[0] || 'me';
+  // The seat code rides the link itself, so a lost or truncated message never
+  // strands the invitation on a page with no way to claim it.
+  const link = code
+    ? `${window.location.origin}/join?code=${encodeURIComponent(code)}&from=${encodeURIComponent(firstName)}`
+    : `${window.location.origin}/welcome`;
   const message = t('app.warmInviteMessage', {
     name: firstName,
     app: t('app.name'),

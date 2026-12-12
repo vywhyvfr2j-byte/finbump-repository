@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import BrandLogo from '@/components/BrandLogo';
 import HeroSection from '@/components/landing/HeroSection';
 import AudienceSection from '@/components/landing/AudienceSection';
@@ -13,6 +13,13 @@ import ClosingCta from '@/components/landing/ClosingCta';
 // Public front door for people who don't have an account yet. Reachable without
 // signing in (see src/App.jsx), and the destination for a logged-out visit to "/".
 export default function Welcome() {
+  // An invitation link that lands on the front door still carries its seat
+  // code: hand it to the join page rather than showing the marketing page, so
+  // the invited person never has to find or retype the code.
+  if (new URLSearchParams(window.location.search).get('code')) {
+    return <Navigate to={`/join${window.location.search}`} replace />;
+  }
+
   return (
     <div className="min-h-[100dvh] bg-background">
       <header className="mx-auto flex w-full max-w-[1100px] items-center justify-between gap-3 px-5 pt-[calc(14px+env(safe-area-inset-top))] pb-3">
@@ -24,25 +31,25 @@ export default function Welcome() {
         <nav className="flex items-center gap-1.5">
           <Link
             to="/features"
-            className="hidden rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+            className="hidden rounded-full px-3 py-2 text-sm text-muted-foreground  hover:text-foreground sm:inline-flex"
           >
             Features
           </Link>
           <a
             href="#pricing"
-            className="hidden rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+            className="hidden rounded-full px-3 py-2 text-sm text-muted-foreground  hover:text-foreground sm:inline-flex"
           >
             Pricing
           </a>
           <Link
             to="/login"
-            className="rounded-full px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            className="rounded-full px-3 py-2 text-sm font-medium text-foreground  hover:bg-muted"
           >
             Sign in
           </Link>
           <Link
             to="/register"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground  hover:bg-primary/90"
           >
             Get started
           </Link>

@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { toast } from '@/components/ui/use-toast';
 import { createResilientEntities } from '@/lib/writeQueue';
 import { clearAccountCache, getActiveAccountId, scopedKey, setActiveAccountId } from '@/lib/accountCache';
+import { ownPeople } from '@/lib/peopleConstants';
 import {
   STORAGE_KEY,
   DEFAULT_STATE,
@@ -19,12 +20,14 @@ import {
   safeBulkCreate,
   migrateLegacyData,
   listAllByCursor,
+  ownRecords,
 } from './store/helpers';
 import { useActsSlice } from './store/actsSlice';
 import { usePeopleSlice } from './store/peopleSlice';
 import { useGiftsSlice } from './store/giftsSlice';
 import { useTripsSlice } from './store/tripsSlice';
 import { useSettingsSlice } from './store/settingsSlice';
+import { pickAccountSettings } from './store/accountSettings';
 import { useContentSlice } from './store/contentSlice';
 import { useGroupsSlice } from './store/groupsSlice';
 import { useMemorySlice } from './store/memorySlice';
@@ -39,6 +42,12 @@ const entities = createResilientEntities(base44.entities);
 // localStorage. Everything else is cached for instant startup.
 const TRANSIENT_KEYS = new Set(['isLoaded', 'notifications', 'dailyEncouragementContent', 'adminInsights']);
 
+// How long the first data load may hold the app on its loading skeleton. A
+// request that never settles (a dropped connection inside the native WebView
+// does this) has no rejection to catch, so the app would wait on it forever;
+// past this ceiling it opens on what this device already has instead.
+const LOAD_WATCHDOG_MS = 10000;
+
 // Cache the context on globalThis so HMR re-evaluations of this module
 // (triggered by edits to slices, helpers, or this file) reuse the SAME
 // context object. Without this, HMR creates a new KeepsakeContext while
@@ -48,19 +57,24 @@ const TRANSIENT_KEYS = new Set(['isLoaded', 'notifications', 'dailyEncouragement
 // the context identity stable even when decline is bypassed.
 export const KeepsakeContext = globalThis.__KEEPSAKE_CONTEXT__ ??= createContext(null);
 
-// Preload the most-visited page chunks at module-eval time — before React
-// mounts, before auth is checked — so their first visit doesn't pay a
-// chunk-download penalty on top of its data fetch. The 4.9s People page
-// first-visit was the outlier: its chunk (56KB) and its large contact list
-// were both downloading at once. This overlaps the chunk download with the
-// auth check + data hydration that follow, so by the time the user
-// navigates there the chunk is already cached.
-Promise.all([
-  import('@/pages/Home'),
-  import('@/pages/People'),
-  import('@/pages/Settings'),
-  import('@/pages/ActDetail'),
-]).catch(() => {});
+// Preload the most-visited page chunks so their first visit doesn't pay a
+// chunk-download penalty on top of its data fetch. Deferred to the browser's
+// idle time: started at module eval, these four downloads competed with the
+// app's own bundle and the first data calls for a phone's bandwidth, which is
+// exactly what the member is waiting on at launch.
+const preloadVisitedPages = () => {
+  Promise.all([
+    import('@/pages/Home'),
+    import('@/pages/People'),
+    import('@/pages/Settings'),
+    import('@/pages/ActDetail'),
+  ]).catch(() => {});
+};
+
+if (typeof window !== 'undefined') {
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+  idle(preloadVisitedPages, { timeout: 3000 });
+}
 
 export function KeepsakeProvider({ children }) {
   const [state, setState] = useState(loadState);
@@ -107,6 +121,14 @@ export function KeepsakeProvider({ children }) {
       Object.keys(state).forEach((k) => {
         if (!TRANSIENT_KEYS.has(k)) persist[k] = state[k];
       });
+      // The nickname belongs to the account, never to this device. It used to be
+      // cached here, which meant a value left behind by an older build kept
+      // winning over the account on every load — a stale nickname could never be
+      // cleared. It is now read from the account only (see the load below).
+      if (persist.settings) {
+        const { nickname: _nickname, ...settingsWithoutNickname } = persist.settings;
+        persist.settings = settingsWithoutNickname;
+      }
       localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(persist));
     }, 300);
     return () => {
@@ -163,8 +185,8 @@ export function KeepsakeProvider({ children }) {
       let events = asList(3);
       let giftIdeas = asList(4);
       let milestones = asList(5);
-      const groups = asList(6);
-      const memoryRefreshes = asList(7);
+      let groups = asList(6);
+      let memoryRefreshes = asList(7);
       // Completions are no longer downloaded on app open. Home's four counters
       // ask get-completion-stats for server-side counts, and the screens that
       // actually list completions (History, Progress, contact timelines, the
@@ -173,6 +195,23 @@ export function KeepsakeProvider({ children }) {
       // data immediately.
       let actCompletions = [];
       const me = settled[8].status === 'fulfilled' ? settled[8].value : null;
+
+      // An admin's list read returns every account's contacts, which made the
+      // partner page (and the greeting, and the check-in) pick up a stranger's
+      // partner. Keep only the records this account owns.
+      people = ownPeople(people, me?.id);
+
+      // Same reason for every other shared collection: an admin's read returns
+      // all accounts' acts, events and gift ideas, which filled their Home with
+      // other members' lives. Narrow each one to the account that is signed in.
+      if (me?.id) {
+        acts = ownRecords(acts, me.id);
+        events = ownRecords(events, me.id);
+        giftIdeas = ownRecords(giftIdeas, me.id);
+        milestones = ownRecords(milestones, me.id);
+        groups = ownRecords(groups, me.id);
+        memoryRefreshes = ownRecords(memoryRefreshes, me.id);
+      }
 
       // The browser cache belongs to one account. If a different account is
       // signed in than the one this device last cached (an expired session, or
@@ -266,44 +305,27 @@ export function KeepsakeProvider({ children }) {
       // profile is empty (new device, returning-user onboarding, etc.) so the
       // Home greeting and Partner Profile page show the right data.
       const partnerPerson = people.find((p) => ['partner', 'spouse'].includes((p.relation || '').toLowerCase()));
-      // Backfill: if the user has a legacy partner profile but no partner Person
-      // entity (e.g. onboarding ran before the Person-creation step existed),
-      // create one so the partner appears in every connection/owner picker.
-      let backfilledPartner = null;
-      // Only backfill when the contact list actually loaded — otherwise a
-      // failed call would create a second partner record for the same person.
-      if (!partnerPerson && loaded(0) && legacy.profile?.name) {
-        try {
-          backfilledPartner = await entities.Person.create({
-            name: legacy.profile.name,
-            preferredName: legacy.profile.nickname || '',
-            relation: 'partner',
-            birthday: legacy.profile.birthday || '',
-            anniversary: legacy.profile.anniversary || '',
-            phone: legacy.profile.phone || '',
-            zipCode: legacy.profile.zipCode || '',
-            photoUrl: legacy.profile.photoUrl || '',
-            likes: (legacy.profile.likes || []).filter(Boolean),
-            notes: legacy.profile.notes || '',
-          });
-          people = [backfilledPartner, ...people];
-        } catch (e) { /* ignore — pickers just won't show partner */ }
-      }
-      const syncedProfile = (!legacy.profile?.name && (partnerPerson || backfilledPartner))
-        ? {
+      // The partner is only ever the real Person record. A stale local profile
+      // mirror (left over from an earlier setup on this device) used to be
+      // turned into a "partner" contact here, which put the wrong name on the
+      // Partner page; the mirror now only fills a profile that has no name yet.
+      const syncedProfile = partnerPerson
+        ? (legacy.profile?.name ? undefined : {
             ...DEFAULT_PROFILE,
-            name: (partnerPerson || backfilledPartner).name || '',
-            nickname: (partnerPerson || backfilledPartner).preferredName || '',
-            photoUrl: (partnerPerson || backfilledPartner).photoUrl || '',
-            phone: (partnerPerson || backfilledPartner).phone || '',
-            birthday: (partnerPerson || backfilledPartner).birthday || '',
-            anniversary: (partnerPerson || backfilledPartner).anniversary || '',
-            zipCode: (partnerPerson || backfilledPartner).zipCode || '',
-            likes: (partnerPerson || backfilledPartner).likes?.length ? (partnerPerson || backfilledPartner).likes : ['', '', '', '', ''],
-            details: (partnerPerson || backfilledPartner).details || [],
-            notes: (partnerPerson || backfilledPartner).notes || '',
-          }
-        : undefined;
+            name: partnerPerson.name || '',
+            nickname: partnerPerson.preferredName || '',
+            photoUrl: partnerPerson.photoUrl || '',
+            phone: partnerPerson.phone || '',
+            birthday: partnerPerson.birthday || '',
+            anniversary: partnerPerson.anniversary || '',
+            zipCode: partnerPerson.zipCode || '',
+            likes: partnerPerson.likes?.length ? partnerPerson.likes : ['', '', '', '', ''],
+            details: partnerPerson.details || [],
+            notes: partnerPerson.notes || '',
+          })
+        // With no partner contact saved, a name left in this device's mirror is
+        // not a partner — clear it so it never surfaces as one (greeting, page).
+        : (legacy.profile?.name ? { ...DEFAULT_PROFILE } : undefined);
       // Deduplicate acts: collapse records sharing the same name + person,
       // keeping the most recently updated one. Orphaned duplicates are deleted
       // from the database so they don't reappear on reload or fire duplicate
@@ -358,27 +380,37 @@ export function KeepsakeProvider({ children }) {
         dupeEvents.forEach((d) => entities.Event.delete(d.id).catch(() => {}));
       }
 
+      // A failed or empty read falls back to this browser's cache. That cache
+      // may have been written before the account filter above existed, so the
+      // fallback is narrowed the same way — otherwise an older copy of every
+      // member's records would come straight back onto the screen.
+      const mineOrCached = (fresh, cached) => ownRecords(fresh.length ? fresh : cached, me?.id);
+
       setState((s) => ({
         ...s,
         isLoaded: true,
         myName: me?.full_name || s.myName || '',
         onboarded: s.onboarded || userOnboarded || people.length > 0 || acts.length > 0 || events.length > 0 || milestones.length > 0,
         people, pets,
-        groups: groups.length ? groups : (s.groups || []),
-        acts: acts.length ? acts : s.acts,
-        events: events.length ? events : s.events,
-        giftIdeas: giftIdeas.length ? giftIdeas : s.giftIdeas,
-        milestones: milestones.length ? milestones : s.milestones,
-        history: actCompletions.length ? actCompletions : s.history,
+        groups: mineOrCached(groups, s.groups || []),
+        acts: mineOrCached(acts, s.acts),
+        events: mineOrCached(events, s.events),
+        giftIdeas: mineOrCached(giftIdeas, s.giftIdeas),
+        milestones: mineOrCached(milestones, s.milestones),
+        history: mineOrCached(actCompletions, s.history),
         memoryRefreshes: memoryRefreshes || [],
         adminInsights: adminInsights || [],
         myPreferences: myPrefs ? { ...DEFAULT_MY_PREFERENCES, ...myPrefs } : s.myPreferences,
         settings: {
           ...s.settings,
-          // The nickname is kept on the account as well as in the local cache,
-          // so a cleared browser or a new device still greets the person the
-          // way they asked to be called instead of by their login name.
-          nickname: (s.settings?.nickname || '').trim() || me?.nickname || '',
+          // The daily-encouragement choices are stored on the account, so the
+          // faith tradition (and the scripture it selects) survives a sign-out
+          // or a new device instead of falling back to an empty default.
+          ...pickAccountSettings(myPrefs),
+          // The nickname lives on the account only — this browser's cache is not
+          // consulted, so a value saved by an older build can never shadow what
+          // the account actually says.
+          nickname: (me?.nickname || '').trim(),
           email: me?.email || s.settings.email || '',
           migratedToBackend: true,
         },
@@ -405,8 +437,15 @@ export function KeepsakeProvider({ children }) {
       setState((s) => ({ ...s, isLoaded: true }));
     });
 
+    // The way out of a hung load: open the app on the cached state and let the
+    // load finish behind it, rather than leaving the member on a placeholder.
+    const watchdog = setTimeout(() => {
+      if (cancelled) return;
+      setState((s) => (s.isLoaded ? s : { ...s, isLoaded: true }));
+    }, LOAD_WATCHDOG_MS);
+
     run();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; clearTimeout(watchdog); };
   }, []);
 
   // Lazy-load entity collections on demand. Pages call this via the
@@ -463,7 +502,9 @@ export function KeepsakeProvider({ children }) {
           const optimistic = (historyRef.current || []).filter(
             (h) => h.id && String(h.id).startsWith('h') && !fetchedIds.has(h.id)
           );
-          updates.history = [...optimistic, ...fetched];
+          // Same rule as the shared collections: an admin's read spans every
+          // account, so History shows only this account's completions.
+          updates.history = [...optimistic, ...ownRecords(fetched, getActiveAccountId())];
           break;
         }
         case 'personalNotes':
@@ -501,7 +542,7 @@ export function KeepsakeProvider({ children }) {
     }
   }, []);
 
-  // Pull-to-refresh: re-read the collections every screen shares, so a pull
+  // Re-read the collections every screen shares, so a refresh
   // shows what changed elsewhere (another device, a partner's account, a shared
   // trip) instead of just spinning. Each collection settles on its own, so one
   // failed call leaves that list as it was rather than blanking the screen.
@@ -518,8 +559,12 @@ export function KeepsakeProvider({ children }) {
     ]);
     const keys = ['people', 'pets', 'acts', 'events', 'giftIdeas', 'milestones', 'groups', 'memoryRefreshes'];
     const updates = {};
+    const ownerId = getActiveAccountId();
     settled.forEach((result, i) => {
-      if (result.status === 'fulfilled' && Array.isArray(result.value)) updates[keys[i]] = result.value;
+      if (result.status !== 'fulfilled' || !Array.isArray(result.value)) return;
+      updates[keys[i]] = keys[i] === 'people'
+        ? ownPeople(result.value, ownerId)
+        : ownRecords(result.value, ownerId);
     });
     if (Object.keys(updates).length) setState((s) => ({ ...s, ...updates }));
   }, []);

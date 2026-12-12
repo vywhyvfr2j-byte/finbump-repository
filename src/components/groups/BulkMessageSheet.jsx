@@ -87,7 +87,7 @@ export default function BulkMessageSheet({ open, onOpenChange, groupName, member
             <button
               type="button"
               onClick={() => setChannel('text')}
-              className={`flex items-center justify-center gap-1.5 h-11 rounded-xl border text-sm font-medium transition-colors ${
+              className={`flex items-center justify-center gap-1.5 h-11 rounded-xl border text-sm font-medium  ${
                 channel === 'text' ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card'
               }`}
             >
@@ -96,7 +96,7 @@ export default function BulkMessageSheet({ open, onOpenChange, groupName, member
             <button
               type="button"
               onClick={() => setChannel('email')}
-              className={`flex items-center justify-center gap-1.5 h-11 rounded-xl border text-sm font-medium transition-colors ${
+              className={`flex items-center justify-center gap-1.5 h-11 rounded-xl border text-sm font-medium  ${
                 channel === 'email' ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card'
               }`}
             >
@@ -123,7 +123,7 @@ export default function BulkMessageSheet({ open, onOpenChange, groupName, member
                     key={m.id}
                     type="button"
                     onClick={() => toggle(m.id)}
-                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 border transition-colors ${
+                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 border  ${
                       isSelected ? 'bg-primary/10 border-primary/30' : 'bg-card border-border'
                     }`}
                   >

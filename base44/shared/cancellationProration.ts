@@ -1,19 +1,19 @@
-// Shared proration logic for subscription cancellation. Used by both
+// Shared cancellation logic for subscription cancellation. Used by both
 // cancel-subscription (to build a CancelRequest) and approve-cancellation
-// (to re-verify the refund/trial fields server-side from the authoritative
-// Base44Purchase record, not user-writable CancelRequest fields).
+// (to re-verify the trial/cancellation fields server-side from the
+// authoritative Base44Purchase record, not user-writable CancelRequest fields).
 //
-// Plan-aware: each tier (basic/premium) and billing cycle (annual/monthly)
-// has its own price and cycle length, so the prorated refund is calculated
-// against the correct cycle rather than a single hard-coded annual price.
-
-export const TRIAL_DAYS = 7;
+// POLICY: FinBump does not issue prorated refunds on any plan, the Family Vault
+// included. Canceling stops the next renewal and leaves the member their access
+// until the end of the period already paid for; no money is returned for unused
+// time. `refundAmount` therefore stays 0 — the field is kept so existing records
+// and the admin cancellation screen still line up.
 
 export const PLAN_CONFIGS: Record<string, { price: number; cycleMonths: number; label: string }> = {
   "keepsake-basic-monthly": { price: 2.99, cycleMonths: 3, label: "Basic Quarterly" },
   "keepsake-basic-yearly": { price: 9.49, cycleMonths: 12, label: "Basic Annual" },
   "keepsake-premium-monthly": { price: 5.99, cycleMonths: 3, label: "Premium Quarterly" },
-  "keepsake-premium-yearly": { price: 18.99, cycleMonths: 12, label: "Premium Annual" },
+  "keepsake-premium-yearly": { price: 18.49, cycleMonths: 12, label: "Premium Annual" },
   "keepsake-premium-quarterly": { price: 6.99, cycleMonths: 3, label: "Premium Quarterly" },
 };
 
@@ -61,15 +61,11 @@ export function calculateProration(
   // Effective date: last day of the current month
   const effectiveDate = new Date(cancelDate.getFullYear(), cancelDate.getMonth() + 1, 0, 23, 59, 59);
 
-  // Refund: remaining months in the billing cycle × monthly rate
-  const monthlyRate = planConfig.price / planConfig.cycleMonths;
-  const remainingMonths = planConfig.cycleMonths - monthsUsed;
-  const refundAmount = Math.max(0, Math.round(remainingMonths * monthlyRate * 100) / 100);
-
+  // No prorated refund on any plan, the Family Vault included.
   return {
     isTrial: false,
     monthsUsed,
-    refundAmount,
+    refundAmount: 0,
     effectiveDate: effectiveDate.toISOString(),
   };
 }

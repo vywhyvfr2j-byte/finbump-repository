@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import PageSkeleton from '@/components/PageSkeleton';
 import { Link } from 'react-router-dom';
 import { Check, CalendarDays, MapPin, AlertCircle, Home as HomeIcon, Sparkles } from 'lucide-react';
@@ -153,7 +153,7 @@ export default function TripInvite() {
   const trip = data?.trip;
 
   const chip = (active) =>
-    `px-3 h-9 rounded-full border text-sm transition-colors ${
+    `px-3 h-9 rounded-full border text-sm  ${
       active
         ? 'border-primary bg-primary/10 text-foreground font-medium'
         : 'border-border bg-background text-muted-foreground hover:border-primary/40'
@@ -168,7 +168,7 @@ export default function TripInvite() {
           <Link
             to="/"
             aria-label="Home"
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-border bg-card text-sm font-medium shrink-0 hover:bg-secondary/60 transition-colors"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-border bg-card text-sm font-medium shrink-0 hover:bg-secondary/60 "
           >
             <HomeIcon size={16} />
             Home
@@ -283,7 +283,7 @@ export default function TripInvite() {
                                 : [...dates, d],
                             )
                           }
-                          className={`w-14 h-14 rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                          className={`w-14 h-14 rounded-2xl border flex flex-col items-center justify-center gap-0.5  ${
                             active ? 'border-primary bg-primary/10' : 'border-border bg-background'
                           }`}
                         >
@@ -344,16 +344,14 @@ export default function TripInvite() {
 
                 <section>
                   <p className="text-sm font-medium mb-2.5">Budget comfort (per person)</p>
-                  <Select value={budget} onValueChange={setBudget}>
-                    <SelectTrigger className="h-11" aria-label="Budget comfort">
-                      <SelectValue placeholder="Pick one" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {BUDGET_BANDS.map((b) => (
-                        <SelectItem key={b} value={b}>{b}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <ResponsiveSelect
+                    value={budget}
+                    onValueChange={setBudget}
+                    options={BUDGET_BANDS.map((b) => ({ value: b, label: b }))}
+                    placeholder="Pick one"
+                    ariaLabel="Budget comfort"
+                    className="h-11"
+                  />
                 </section>
 
                 <section>

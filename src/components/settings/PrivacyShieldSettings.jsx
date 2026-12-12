@@ -4,15 +4,7 @@ import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Shield } from 'lucide-react';
-
-const PIN_KEY = 'ks_applock_pin_hash';
-const ON_KEY = 'ks_applock_on';
-
-async function sha256(s) {
-  const buf = new TextEncoder().encode(s);
-  const h = await crypto.subtle.digest('SHA-256', buf);
-  return Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
+import { setAppLockPin, clearAppLockPin } from '@/lib/appLockPin';
 
 export default function PrivacyShieldSettings() {
   const { settings, updateSettings } = useKeepsake();
@@ -24,9 +16,7 @@ export default function PrivacyShieldSettings() {
   const enableLock = async () => {
     if (pin1.length !== 4 || pin2.length !== 4) { setErr('Enter a 4-digit PIN.'); return; }
     if (pin1 !== pin2) { setErr('PINs do not match.'); return; }
-    const hash = await sha256(pin1);
-    localStorage.setItem(PIN_KEY, hash);
-    localStorage.setItem(ON_KEY, '1');
+    await setAppLockPin(pin1);
     updateSettings({ appLockEnabled: true });
     setEnabling(false);
     setPin1('');
@@ -35,8 +25,7 @@ export default function PrivacyShieldSettings() {
   };
 
   const disableLock = () => {
-    localStorage.removeItem(PIN_KEY);
-    localStorage.removeItem(ON_KEY);
+    clearAppLockPin();
     updateSettings({ appLockEnabled: false });
     setEnabling(false);
   };
@@ -63,7 +52,10 @@ export default function PrivacyShieldSettings() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-medium">App lock (PIN)</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Ask for a 4-digit PIN when you reopen the app.</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Ask for a 4-digit PIN when you reopen the app. A quick screen lock for your phone, not
+              encryption — signing in to your account is what keeps your vault private.
+            </p>
           </div>
           <Switch
             checked={settings.appLockEnabled}

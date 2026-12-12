@@ -102,11 +102,11 @@ export default function InviteCodeCard() {
             <button
               type="submit"
               disabled={checking || !code.trim()}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-foreground px-6 text-sm font-medium text-background transition-colors hover:bg-foreground/90 disabled:opacity-50 sm:w-auto"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-foreground px-6 text-sm font-medium text-background  hover:bg-foreground/90 disabled:opacity-50 sm:w-auto"
             >
               {checking ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Checking
+                  <Loader2 size={16} className="" aria-hidden="true" /> Checking
                 </>
               ) : (
                 'Unlock my account'

@@ -26,20 +26,20 @@ export function useActsSlice({ setState, entities, refs, toast }) {
     let completionId = null;
     if (act?.created_date) {
       entities.Act.update(actId, { lastCompleted: now });
-      entities.ActCompletion.create({ actId, actName: act.name, emoji: act.emoji, completedAt: now }).then((c) => {
+      // Stamp the contact on the completion itself, so a quick reminder finished
+      // for someone still lands in their personal feed even if the act is later
+      // renamed, re-scoped or deleted.
+      entities.ActCompletion.create({
+        actId,
+        actName: act.name,
+        emoji: act.emoji,
+        completedAt: now,
+        personId: act.personId || '',
+        person: act.person || '',
+      }).then((c) => {
         completionId = c.id;
       });
     }
-    // Loaded on demand so the confetti library stays out of the app's first
-    // paint — it only matters the moment an act is checked off.
-    import('canvas-confetti').then(({ default: confetti }) => confetti({
-      particleCount: 40,
-      spread: 50,
-      origin: { y: 0.6 },
-      colors: ['#E87878', '#FFD93D', '#18A999', '#FF6B6B'],
-      disableForReducedMotion: true,
-      scalar: 0.7,
-    }));
     // Undo safety net — revert the completion if tapped within the toast window.
     if (lastUndoToast) lastUndoToast.dismiss();
     lastUndoToast = toast({

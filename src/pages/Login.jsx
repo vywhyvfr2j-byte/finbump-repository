@@ -140,7 +140,7 @@ export default function Login() {
         >
           {resending ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <Loader2 className="w-4 h-4 mr-2 " />
               {t('auth.sendingCode')}
             </>
           ) : (
@@ -168,12 +168,7 @@ export default function Login() {
           </div>
         </div>
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password">{t('auth.password')}</Label>
-            <Link to="/forgot-password" className="text-xs text-primary hover:underline">
-              {t('auth.forgotPassword')}
-            </Link>
-          </div>
+          <Label htmlFor="password">{t('auth.password')}</Label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <Input
@@ -191,7 +186,7 @@ export default function Login() {
         <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <Loader2 className="w-4 h-4 mr-2 " />
               {t('auth.loggingIn')}
               </>
               ) : (
@@ -199,6 +194,9 @@ export default function Login() {
           )}
         </Button>
       </form>
+      <Button asChild variant="ghost" className="w-full h-11 mt-2 font-medium">
+        <Link to="/forgot-password">{t('auth.forgotPassword')}</Link>
+      </Button>
       <p className="text-center text-xs text-muted-foreground mt-6">
         {t('auth.byContinuing')}{" "}
         <Link to="/privacy" className="text-primary hover:underline">{t('auth.privacyPolicy')}</Link>

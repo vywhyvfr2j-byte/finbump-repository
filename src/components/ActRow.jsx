@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import FbIcon from '@/components/icons/FbIcon';
 import { actStatus, formatDate } from '@/lib/keepsakeUtils';
@@ -52,10 +51,10 @@ function ActRow({ act, onToggle, showCheck = true, onClick, onEdit, onDelete, se
   // acknowledgement — sit together in one row underneath it.
   if (stacked) {
     const scheduleHandler = onSchedule || onClick;
-    const btn = 'flex-1 h-11 rounded-lg flex items-center justify-center transition-colors';
+    const btn = 'ks-press flex-1 h-11 rounded-lg flex items-center justify-center ';
     return (
       <div
-        className={`px-3.5 py-3 bg-card rounded-xl ring-1 ${s.ring} shadow-card ${handleRowClick ? 'cursor-pointer active:scale-[0.99] transition-transform' : ''}`}
+        className={`px-3.5 py-3 bg-card rounded-xl ring-1 ${s.ring} shadow-card ${handleRowClick ? 'cursor-pointer ' : ''}`}
         onClick={handleRowClick}
         title={detailsTitle}
       >
@@ -66,17 +65,16 @@ function ActRow({ act, onToggle, showCheck = true, onClick, onEdit, onDelete, se
                 e.stopPropagation();
                 onSelect?.(act);
               }}
-              className="shrink-0 -mt-1.5 w-11 h-11 flex items-center justify-center"
+              className="ks-press shrink-0 -mt-1.5 w-11 h-11 flex items-center justify-center"
               aria-label={selected ? t('act.selected') : t('act.selectAct')}
             >
-              <motion.div
-                whileTap={{ scale: 0.8 }}
-                className={`w-5.5 h-5.5 rounded-full border-2 flex items-center justify-center transition-colors ${
+              <div
+                className={`w-5.5 h-5.5 rounded-full border-2 flex items-center justify-center  ${
                   selected ? 'bg-primary border-primary' : 'border-primary bg-secondary/60'
                 }`}
               >
                 {selected && <Check size={12} strokeWidth={3} className="text-primary-foreground" />}
-              </motion.div>
+              </div>
             </button>
           )}
           <p className="flex-1 min-w-0 font-medium text-sm leading-snug break-words">{act.name}</p>
@@ -104,7 +102,9 @@ function ActRow({ act, onToggle, showCheck = true, onClick, onEdit, onDelete, se
           <span className="text-xs text-muted-foreground">
             {act.lastCompleted ? t('act.doneStatus', { date: formatDate(act.lastCompleted), status: statusLabel }) : t('act.notYetStatus', { status: statusLabel })}
           </span>
-          <span className="text-xs text-muted-foreground/70">· {personName || act.person || t('act.general')}</span>
+          {(personName || act.person) && (
+            <span className="text-xs text-muted-foreground/70">· {personName || act.person}</span>
+          )}
         </div>
 
         {!selectable && (
@@ -174,7 +174,7 @@ function ActRow({ act, onToggle, showCheck = true, onClick, onEdit, onDelete, se
 
   return (
     <div
-      className={`flex items-center gap-2.5 px-3 py-2 bg-card rounded-xl ring-1 ${s.ring} shadow-card ${handleRowClick ? 'cursor-pointer active:scale-[0.99] transition-transform' : ''}`}
+      className={`flex items-center gap-2.5 px-3 py-2 bg-card rounded-xl ring-1 ${s.ring} shadow-card ${handleRowClick ? 'cursor-pointer ' : ''}`}
       onClick={handleRowClick}
       title={detailsTitle}
     >
@@ -187,14 +187,13 @@ function ActRow({ act, onToggle, showCheck = true, onClick, onEdit, onDelete, se
           className="shrink-0 w-11 h-11 -my-2 flex items-center justify-center"
           aria-label={selected ? t('act.selected') : t('act.selectAct')}
         >
-          <motion.div
-            whileTap={{ scale: 0.8 }}
-            className={`w-5.5 h-5.5 rounded-full border-2 flex items-center justify-center transition-colors ${
+          <div
+            className={`w-5.5 h-5.5 rounded-full border-2 flex items-center justify-center  ${
               selected ? 'bg-primary border-primary' : 'border-primary bg-secondary/60'
             }`}
           >
             {selected && <Check size={12} strokeWidth={3} className="text-primary-foreground" />}
-          </motion.div>
+          </div>
         </button>
       ) : showCheck ? (
         <button
@@ -205,14 +204,13 @@ function ActRow({ act, onToggle, showCheck = true, onClick, onEdit, onDelete, se
           className="shrink-0 w-11 h-11 -my-2 flex items-center justify-center"
           aria-label={done ? t('act.completed') : t('act.markComplete')}
         >
-          <motion.div
-            whileTap={{ scale: 0.8 }}
-            className={`w-5.5 h-5.5 rounded-full border-2 flex items-center justify-center transition-colors ${
+          <div
+            className={`w-5.5 h-5.5 rounded-full border-2 flex items-center justify-center  ${
               done ? 'bg-emerald-500 border-emerald-500' : 'border-primary bg-secondary/60'
             }`}
           >
             {done && <Check size={12} strokeWidth={3} className="text-primary-foreground" />}
-          </motion.div>
+          </div>
         </button>
       ) : (
         <span className="text-lg shrink-0">{act.emoji}</span>
@@ -245,7 +243,9 @@ function ActRow({ act, onToggle, showCheck = true, onClick, onEdit, onDelete, se
           <span className="text-xs text-muted-foreground">
             {act.lastCompleted ? t('act.doneStatus', { date: formatDate(act.lastCompleted), status: statusLabel }) : t('act.notYetStatus', { status: statusLabel })}
           </span>
-          <span className="text-xs text-muted-foreground/70">· {personName || act.person || t('act.general')}</span>
+          {(personName || act.person) && (
+            <span className="text-xs text-muted-foreground/70">· {personName || act.person}</span>
+          )}
         </div>
       </div>
 
@@ -254,7 +254,7 @@ function ActRow({ act, onToggle, showCheck = true, onClick, onEdit, onDelete, se
           {(status === 'overdue' || status === 'idle') && onClick && (
             <button
               onClick={(e) => { e.stopPropagation(); onClick(act); }}
-              className="w-11 h-11 flex items-center justify-center rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+              className="w-11 h-11 flex items-center justify-center rounded-full bg-primary/10 text-primary hover:bg-primary/20 "
               aria-label={t('act.reschedule')}
               title={t('act.reschedule')}
             >
@@ -267,7 +267,7 @@ function ActRow({ act, onToggle, showCheck = true, onClick, onEdit, onDelete, se
                 e.stopPropagation();
                 onEdit(act);
               }}
-              className="w-11 h-11 -m-1 flex items-center justify-center rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+              className="w-11 h-11 -m-1 flex items-center justify-center rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground "
               aria-label={t('act.editAct')}
             >
               <FbIcon name="edit" style="color" size={18} />
@@ -279,7 +279,7 @@ function ActRow({ act, onToggle, showCheck = true, onClick, onEdit, onDelete, se
                 e.stopPropagation();
                 onDelete(act);
               }}
-              className="w-11 h-11 -m-1 flex items-center justify-center rounded-full bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground transition-colors"
+              className="w-11 h-11 -m-1 flex items-center justify-center rounded-full bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground "
               aria-label={t('act.deleteAct')}
             >
               <FbIcon name="delete" style="color" size={18} />

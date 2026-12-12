@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { BellPlus, BookmarkPlus, ChevronDown, ChevronUp, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { useToast } from '@/components/ui/use-toast';
 import { sortPeopleForPicker } from '@/lib/peopleConstants';
@@ -141,7 +141,7 @@ export default function QuickReminderBox({ onCreated }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-left active:scale-[0.99] transition-transform"
+        className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-left "
       >
         <BellPlus size={17} className="text-primary shrink-0" />
         <span className="flex-1 min-w-0">
@@ -155,19 +155,16 @@ export default function QuickReminderBox({ onCreated }) {
 
       {open && (
         <div className="px-3.5 pb-3.5 space-y-3">
-          <Select value={kindKey} onValueChange={pickKind}>
-            <SelectTrigger aria-label={t('home.reminderKind.select')} className="h-11 w-full rounded-xl text-sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {KINDS.map((k) => (
-                <SelectItem key={k.key} value={k.key}>
-                  <span className="mr-1.5">{k.emoji}</span>
-                  {t(k.labelKey)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={kindKey}
+            onValueChange={pickKind}
+            options={KINDS.map((k) => ({
+              value: k.key,
+              label: `${k.emoji} ${t(k.labelKey)}`,
+            }))}
+            ariaLabel={t('home.reminderKind.select')}
+            className="h-11 w-full rounded-xl text-sm"
+          />
 
           <QuickReminderContactPicker people={people} value={who} onChange={setWho} />
 
@@ -233,7 +230,7 @@ export default function QuickReminderBox({ onCreated }) {
                   key={c.key}
                   type="button"
                   onClick={() => setCadenceKey(c.key)}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium  ${
                     cadenceKey === c.key ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'
                   }`}
                 >

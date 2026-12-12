@@ -1,0 +1,91 @@
+{
+  "name": "EchoScore",
+  "type": "object",
+  "properties": {
+    "slotKey": {
+      "type": "string",
+      "description": "The word this score belongs to: Eastern-time date plus the word's slot, e.g. 2026-12-05-0 for the midnight word or 2026-12-05-1 for the noon word. One record per player per word."
+    },
+    "dateKey": {
+      "type": "string",
+      "description": "Eastern-time puzzle day the word belongs to (YYYY-MM-DD). The leaderboard sums a day's two words from this."
+    },
+    "puzzleNo": {
+      "type": "number",
+      "description": "Puzzle number shown in the game and in the share text."
+    },
+    "solved": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the player found the word."
+    },
+    "tries": {
+      "type": "number",
+      "description": "How many guesses the word took (or all six used, when it was not solved)."
+    },
+    "hintLevel": {
+      "type": "number",
+      "default": 0,
+      "description": "How many hints the player had taken when the word ended."
+    },
+    "points": {
+      "type": "number",
+      "default": 0,
+      "description": "Points this word earned: fewer tries and no hints score higher, and an unsolved word scores nothing."
+    }
+  },
+  "required": [
+    "slotKey",
+    "dateKey"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

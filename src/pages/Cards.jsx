@@ -62,7 +62,7 @@ export default function Cards() {
 
         <div className="flex rounded-2xl bg-secondary/60 p-1">
           {['received', 'sent'].map((tabKey) => (
-            <button key={tabKey} onClick={() => setTab(tabKey)} className={`flex-1 flex items-center justify-center gap-1.5 h-10 rounded-xl text-sm font-medium capitalize transition-colors ${tab === tabKey ? 'bg-card shadow-card text-foreground' : 'text-muted-foreground'}`}>
+            <button key={tabKey} onClick={() => setTab(tabKey)} className={`flex-1 flex items-center justify-center gap-1.5 h-10 rounded-xl text-sm font-medium capitalize  ${tab === tabKey ? 'bg-card shadow-card text-foreground' : 'text-muted-foreground'}`}>
               {tabKey === 'received' ? <Mail size={15} /> : <Send size={15} />} {tabKey === 'received' ? t('cards.received') : t('cards.sent')}
               {tabKey === 'received' && unreadCount > 0 && <span className="ml-1 text-[10px] bg-primary text-primary-foreground rounded-full px-1.5 py-0.5">{unreadCount}</span>}
             </button>
@@ -70,7 +70,7 @@ export default function Cards() {
         </div>
 
         {cards === null ? (
-          <div className="flex justify-center py-12"><Loader2 className="animate-spin text-muted-foreground" /></div>
+          <div className="flex justify-center py-12"><Loader2 className=" text-muted-foreground" /></div>
         ) : list.length === 0 ? (
           <div className="text-center py-12 text-sm text-muted-foreground">
             {tab === 'received' ? t('cards.noReceived') : t('cards.noSent')}
@@ -91,7 +91,14 @@ export default function Cards() {
                         {incoming && !c.readAt && <span className="w-2 h-2 rounded-full bg-primary shrink-0" />}
                       </div>
                       <p className="text-xs text-muted-foreground truncate">{tpl.label} · {c.message?.slice(0, 60) || ''}</p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{c.deliveredAt ? relativeLast(c.deliveredAt) : ''}</p>
+                      {/* The sender's own answer: whether the card landed. */}
+                      <p className="text-[10px] mt-0.5">
+                        {!incoming && c.readAt ? (
+                          <span className="text-success font-medium">Opened · {relativeLast(c.readAt)}</span>
+                        ) : (
+                          <span className="text-muted-foreground">{c.deliveredAt ? relativeLast(c.deliveredAt) : ''}</span>
+                        )}
+                      </p>
                     </div>
                   </div>
                 </button>

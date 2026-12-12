@@ -76,7 +76,7 @@ export default function GiftTemplates({ disabled, onAdd }) {
                 type="button"
                 disabled={disabled}
                 onClick={() => handleTap(tpl)}
-                className={`flex flex-col items-center justify-center gap-1 py-2.5 w-full rounded-xl border transition-colors ${
+                className={`flex flex-col items-center justify-center gap-1 py-2.5 w-full rounded-xl border  ${
                   disabled
                     ? 'border-border bg-secondary/50 opacity-60'
                     : isAdded

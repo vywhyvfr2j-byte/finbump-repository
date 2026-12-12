@@ -3,7 +3,6 @@ import { useKeepsake } from '@/lib/keepsakeStore';
 import { base44 } from '@/api/base44Client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sparkles, Plus, X, User, Heart, Users } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import TripInvitePicker from '@/components/vacation/TripInvitePicker';
@@ -22,6 +21,9 @@ export default function AITripIdeas({ partner, myPreferences, existingTrips = []
   const [loading, setLoading] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const [added, setAdded] = useState({});
+  // Shown when the search can't run — including the daily AI limit message,
+  // which names the trial allowance next to the paid one.
+  const [error, setError] = useState('');
   const [manualIdea, setManualIdea] = useState('');
   // Travelers to invite when an idea is added — connects the trip to real
   // people and starts collaboration, mirroring the dinner planner.
@@ -53,6 +55,7 @@ export default function AITripIdeas({ partner, myPreferences, existingTrips = []
 
   const findIdeas = async () => {
     if (!prompt.trim()) return;
+    setError('');
     setLoading(true);
     try {
       const today = new Date().toISOString().slice(0, 10);
@@ -109,6 +112,7 @@ export default function AITripIdeas({ partner, myPreferences, existingTrips = []
       setAdded({});
     } catch (err) {
       console.error('AITripIdeas: premium LLM call failed', err?.message || err);
+      setError(err?.response?.data?.error || err?.message || 'Could not get trip ideas. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -234,6 +238,11 @@ export default function AITripIdeas({ partner, myPreferences, existingTrips = []
       <Button onClick={findIdeas} disabled={loading || !prompt.trim()} className="w-full h-11 rounded-xl mt-2.5">
         {loading ? 'Searching…' : 'Find trip ideas'}
       </Button>
+      {error && (
+        <p className="mt-2 text-xs text-foreground bg-accent/10 border border-accent/40 rounded-xl px-3 py-2 leading-relaxed">
+          {error}
+        </p>
+      )}
 
       <div className="mt-3 pt-3 border-t border-accent/30">
         <TripInvitePicker people={people} invitees={invitees} onChange={setInvitees} />
@@ -249,7 +258,7 @@ export default function AITripIdeas({ partner, myPreferences, existingTrips = []
             placeholder="e.g. Cozy cabin weekend in Wisconsin"
             className="h-10 flex-1"
           />
-          <Button onClick={addManualIdea} disabled={!manualIdea.trim()} size="icon" className="h-11 w-11 shrink-0">
+          <Button onClick={addManualIdea} disabled={!manualIdea.trim()} size="icon" className="h-11 w-11 shrink-0" aria-label="Add idea" title="Add idea">
             <Plus size={16} />
           </Button>
         </div>

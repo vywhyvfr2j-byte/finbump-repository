@@ -10,9 +10,13 @@
 
 export const AUTO_FEATURES = {
   title: 'Ready from day one',
-  subtitle: 'These are built in and already on. Nothing here needs setting up.',
+  subtitle: 'These are already part of FinBump. The ones marked Premium come with the upgrade.',
   hint: 'Acts and reminders keep working in the background, so nothing important slips by.',
   items: [
+    {
+      name: 'Little Steps',
+      desc: 'Ten small lessons by email over your first three months, each one a single kind action.',
+    },
     {
       name: 'Acts of Kindness',
       desc: 'Log the small thoughtful things you do, and check each one off when it is done.',
@@ -40,6 +44,7 @@ export const AUTO_FEATURES = {
     {
       name: 'Gift Budget & Tracker',
       desc: 'Gather gift ideas and keep an eye on what you have spent.',
+      premium: true,
     },
     {
       name: 'Relationship Notes',
@@ -48,6 +53,7 @@ export const AUTO_FEATURES = {
     {
       name: 'Progress',
       desc: 'See your support streaks and consistency over time.',
+      premium: true,
     },
   ],
 };
@@ -90,9 +96,9 @@ export const PREMIUM_GROUPS = [
     subtitle: 'Premium add-ons that do the thinking for you.',
     items: [
       {
-        name: 'AI Gift Finder',
-        desc: "Personalized gift ideas matched to each contact's likes and budget.",
-        to: '/ideas',
+        name: 'Gifts & Gift Finder',
+        desc: "Find, save and track gift ideas matched to each contact's likes and budget.",
+        to: '/gift-tracker',
         videoUrl: '',
       },
       {
@@ -138,6 +144,21 @@ export const PREMIUM_GROUPS = [
         name: 'Remembrance',
         desc: 'Keep someone close with one quiet date a year, their photos, and a note of what you would like to do.',
         to: '/remembering',
+        videoUrl: '',
+      },
+    ],
+  },
+  {
+    // A little fun: the daily word game. It is Premium, and the 10-day free
+    // trial includes it, so a new member can try it during the tour.
+    title: 'A little fun',
+    subtitle: 'A daily word game to look forward to.',
+    hint: 'No Ugh is part of Premium — and it comes with your 10-day free trial, so you can play every word of the trial.',
+    items: [
+      {
+        name: 'No Ugh',
+        desc: 'Two words a day, a shape clue, five tries, hints when you want them, and a friendly leaderboard with your groups.',
+        to: '/no-ugh',
         videoUrl: '',
       },
     ],

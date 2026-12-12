@@ -80,19 +80,26 @@ export default function ContactTimeline({ personId, personName }) {
     const out = [];
     const pid = String(personId);
 
-    // Act completions — join completion → act → personId
+    // Act completions. The completion carries its own contact stamp now, so a
+    // quick reminder finished for this person appears here directly. Older
+    // completions fall back to the act they point at — by personId first, then
+    // by the saved name for acts written before personId existed.
     const actMap = new Map(acts.map((a) => [a.id, a]));
+    const byName = new Map((people || []).map((p) => [p.name, p.id]));
     (history || []).forEach((c) => {
       const act = actMap.get(c.actId);
-      if (!act) return;
-      if (String(act.personId) !== pid) return;
-      const cat = act.category && KIND_META[act.category] ? act.category : 'act';
+      const ownerId =
+        c.personId ||
+        act?.personId ||
+        (act?.person ? byName.get(act.person) || '' : '');
+      if (String(ownerId) !== pid) return;
+      const cat = act?.category && KIND_META[act.category] ? act.category : 'act';
       out.push({
         id: `act-${c.id}`,
         kind: cat,
-        label: c.actName || act.name,
+        label: c.actName || act?.name || 'Act',
         at: c.completedAt,
-        emoji: c.emoji || act.emoji || KIND_META[cat].emoji,
+        emoji: c.emoji || act?.emoji || KIND_META[cat].emoji,
         sourceId: c.actId,
       });
     });
@@ -241,7 +248,7 @@ export default function ContactTimeline({ personId, personName }) {
           {open && entries.length > 0 && (
             <button
               onClick={() => setShowFilters((v) => !v)}
-              className={`flex items-center justify-center w-11 h-11 rounded-full transition-colors ${
+              className={`flex items-center justify-center w-11 h-11 rounded-full  ${
                 filtersActive ? 'bg-primary/15 text-primary' : 'hover:bg-secondary text-muted-foreground'
               }`}
               aria-label="Filter timeline"
@@ -255,7 +262,7 @@ export default function ContactTimeline({ personId, personName }) {
             className="flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary"
             aria-label={open ? 'Collapse history' : 'Expand history'}
           >
-            <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+            <ChevronDown size={18} className={` ${open ? 'rotate-180' : ''}`} />
           </button>
         </div>
       </div>
@@ -289,7 +296,7 @@ export default function ContactTimeline({ personId, personName }) {
                     <button
                       key={k}
                       onClick={() => toggleKind(k)}
-                      className={`flex items-center gap-1 px-3 min-h-11 rounded-full text-xs font-medium border transition-colors ${
+                      className={`flex items-center gap-1 px-3 min-h-11 rounded-full text-xs font-medium border  ${
                         on
                           ? 'bg-primary text-primary-foreground border-primary'
                           : 'bg-card text-muted-foreground border-border'
@@ -380,7 +387,7 @@ export default function ContactTimeline({ personId, personName }) {
                   )}
                   <button
                     onClick={() => openRefresh(en)}
-                    className="opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus:opacity-100 transition-opacity flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary text-muted-foreground hover:text-primary shrink-0"
+                    className="opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus:opacity-100  flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary text-muted-foreground hover:text-primary shrink-0"
                     aria-label="Set a memory refresh reminder"
                     title="Remind me of this later"
                   >
@@ -394,7 +401,7 @@ export default function ContactTimeline({ personId, personName }) {
           {filtered.length > INITIAL_LIMIT && !expanded && (
             <button
               onClick={() => setExpanded(true)}
-              className="w-full flex items-center justify-center gap-1.5 py-2 mt-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+              className="w-full flex items-center justify-center gap-1.5 py-2 mt-2 text-sm font-medium text-primary hover:text-primary/80 "
             >
               Show all {filtered.length}
               <ChevronDown size={16} />

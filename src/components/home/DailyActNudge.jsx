@@ -51,7 +51,7 @@ export default function DailyActNudge({ acts = [], onShowActs }) {
   // before taking the user down to the list.
   const showActs = () => {
     onShowActs?.();
-    document.getElementById('home-acts')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('home-acts')?.scrollIntoView({ behavior: 'auto', block: 'start' });
   };
 
   return (

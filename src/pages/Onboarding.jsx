@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { useAuth } from '@/lib/AuthContext';
 import { useToast } from '@/components/ui/use-toast';
@@ -11,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   ArrowRight, ArrowLeft, Plus, X, Check, Mail, Sparkles,
-  HelpCircle, UserCheck, BookOpen, Type,
+  HelpCircle, UserCheck, BookOpen, Type, Heart,
 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import { AUTO_FEATURES, OPTIONAL_FEATURES, PREMIUM_GROUPS, PREMIUM_POSTER } from '@/components/onboarding/featureData';
@@ -22,6 +21,7 @@ import PremiumVideoCard from '@/components/onboarding/PremiumVideoCard';
 import PetsSetup, { newPetRow } from '@/components/onboarding/PetsSetup';
 import FirstActSetup, { DEFAULT_ACT_SETUP, buildStarterAct } from '@/components/onboarding/FirstActSetup';
 import FirstActCongrats from '@/components/onboarding/FirstActCongrats';
+import ReferralSourceStep from '@/components/onboarding/ReferralSourceStep';
 
 // The people a first-time user can name. Kept to three so setup stays short.
 const RELATION_CHIPS = [
@@ -38,6 +38,17 @@ const WELCOME_LANGUAGES = [
 
 const newRow = (relation) => ({ name: '', relation, birthday: '', anniversary: '' });
 
+// The platform fills a new account's full_name with the email handle
+// ("paulcdoughty"). That is a login detail, not a name — so it is never treated
+// as one and never prefilled into the name field, where it would be accepted by
+// accident and read back as if it were the person's name.
+const accountRealName = (user) => {
+  const name = (user?.full_name || '').trim();
+  const local = (user?.email || '').split('@')[0].toLowerCase();
+  const looksLikeHandle = !name.includes(' ') && name.toLowerCase() === local;
+  return name && !looksLikeHandle ? name : '';
+};
+
 export default function Onboarding({ adminPreview = false }) {
   const { t, language, setLanguage } = useI18n();
   const { completeOnboarding, updateSettings, updateMyPreferences, settings } = useKeepsake();
@@ -50,8 +61,12 @@ export default function Onboarding({ adminPreview = false }) {
   // family by default.
   const [rows, setRows] = useState(() => [newRow('partner')]);
   const [petRows, setPetRows] = useState(() => [newPetRow()]);
-  const [userName, setUserName] = useState(user?.full_name || '');
+  const [userName, setUserName] = useState(() => accountRealName(user));
   const [showPremium, setShowPremium] = useState(false);
+  // How they found FinBump — asked once, right after they say they are new, and
+  // saved on the account so the admin report can count it.
+  const [referralSource, setReferralSource] = useState('');
+  const [referralSourceOther, setReferralSourceOther] = useState('');
   // The acts of kindness chosen during setup — each one's template, who it's
   // for and how often. They are created on finish, alongside the people they
   // belong to. `actDraft` is the act being built right now; `actJustAdded`
@@ -91,8 +106,10 @@ export default function Onboarding({ adminPreview = false }) {
     setStep(0);
     setRows([newRow('partner')]);
     setPetRows([newPetRow()]);
-    setUserName(user?.full_name || '');
+    setUserName(accountRealName(user));
     setShowPremium(false);
+    setReferralSource('');
+    setReferralSourceOther('');
     setActSetups([]);
     setActDraft(DEFAULT_ACT_SETUP);
     setActJustAdded(false);
@@ -126,7 +143,18 @@ export default function Onboarding({ adminPreview = false }) {
   const finishNew = () => {
     if (adminPreview) return resetPreview();
     const name = userName.trim();
-    if (name) base44.auth.updateMe({ full_name: name, onboarded: true }).catch(() => {});
+    // full_name belongs to the login account and cannot be rewritten from the
+    // app, so the name typed here is saved as the nickname — the name FinBump
+    // actually uses on Home, in cards and in invitations. (Saving it to
+    // full_name was silently dropped, which lost every name entered here.)
+    if (name) updateSettings({ nickname: name });
+    // The name and the "how did you find us" answer land on the account in one
+    // write, so the admin report counts every member who finished setup.
+    base44.auth.updateMe({
+      ...(name ? { nickname: name } : {}),
+      referralSource,
+      referralSourceOther: referralSource === 'other' ? referralSourceOther.trim() : '',
+    }).catch(() => {});
     const people = named.map((r) => ({
       name: r.name.trim(),
       relation: r.relation,
@@ -169,14 +197,9 @@ export default function Onboarding({ adminPreview = false }) {
 
   const renderWelcome = () => (
     <div className="text-center px-2">
-      <motion.div
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-        className="mx-auto mb-4"
-      >
+      <div className="mx-auto mb-4">
         <BrandLogo size={72} />
-      </motion.div>
+      </div>
       <h1 className="font-display text-3xl font-semibold mb-2 leading-tight">{t('onboarding.welcome')}</h1>
       <p className="italic text-muted-foreground text-[15px] leading-relaxed mb-3">{t('onboarding.welcomeDesc')}</p>
       <NoAdsNote className="mb-4" />
@@ -195,7 +218,7 @@ export default function Onboarding({ adminPreview = false }) {
                 type="button"
                 onClick={() => setLanguage(lang.code)}
                 aria-pressed={language === lang.code}
-                className={`rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                className={`rounded-xl px-3 py-2 text-sm font-medium  ${
                   language === lang.code
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-secondary/60 text-muted-foreground'
@@ -272,7 +295,7 @@ export default function Onboarding({ adminPreview = false }) {
               key={opt.value}
               type="button"
               onClick={() => pickTextSize(opt.value)}
-              className={`w-full flex items-center justify-between rounded-2xl border-2 p-4 transition-colors ${
+              className={`w-full flex items-center justify-between rounded-2xl border-2 p-4  ${
                 selected ? 'border-primary bg-primary/5' : 'border-border bg-card'
               }`}
             >
@@ -294,6 +317,15 @@ export default function Onboarding({ adminPreview = false }) {
         The text across FinBump will match this size. Tap an option to preview it live.
       </p>
     </div>
+  );
+
+  const renderReferralSource = () => (
+    <ReferralSourceStep
+      value={referralSource}
+      other={referralSourceOther}
+      onChange={setReferralSource}
+      onOtherChange={setReferralSourceOther}
+    />
   );
 
   const renderNameEmail = () => (
@@ -355,7 +387,7 @@ export default function Onboarding({ adminPreview = false }) {
                   key={chip.value}
                   type="button"
                   onClick={() => setRow(i, { relation: chip.value })}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium  ${
                     row.relation === chip.value
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary/60 text-muted-foreground'
@@ -443,14 +475,9 @@ export default function Onboarding({ adminPreview = false }) {
 
   const renderVerify = () => (
     <div className="px-2 text-center">
-      <motion.div
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-        className="mx-auto mb-5 w-16 h-16 rounded-full bg-primary/15 flex items-center justify-center"
-      >
+      <div className="mx-auto mb-5 w-16 h-16 rounded-full bg-primary/15 flex items-center justify-center">
         <UserCheck size={30} className="text-primary" />
-      </motion.div>
+      </div>
       <h2 className="font-display text-2xl font-semibold mb-2">
         Welcome, {userName.trim() || 'friend'}!
       </h2>
@@ -515,6 +542,16 @@ export default function Onboarding({ adminPreview = false }) {
         selections={selections}
         onToggle={(selKey) => setSelections((s) => ({ ...s, [selKey]: !s[selKey] }))}
       />
+      {/* Remembering someone who has died is often why people come to the app,
+          and it is easy to miss in a tour about reminders. Named here once,
+          quietly, and left where it belongs: a Premium feature, not a built-in. */}
+      <div className="mt-3 flex items-start gap-3 rounded-2xl border border-border bg-card p-3.5">
+        <Heart size={18} className="text-primary shrink-0 mt-0.5" />
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          <span className="font-semibold text-foreground">Remembering someone you've lost?</span>{' '}
+          Remembrance keeps their photos and notes, and sets aside one quiet date a year. It's a Premium feature — you turn it on from the person's profile whenever you need it.
+        </p>
+      </div>
       {selections.scripture && (
         <FaithTraditionPicker
           className="mt-3"
@@ -559,14 +596,9 @@ export default function Onboarding({ adminPreview = false }) {
 
   const renderPremiumOffer = () => (
     <div className="px-2 text-center">
-      <motion.div
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-        className="mx-auto mb-5 w-16 h-16 rounded-full bg-primary/15 flex items-center justify-center"
-      >
+      <div className="mx-auto mb-5 w-16 h-16 rounded-full bg-primary/15 flex items-center justify-center">
         <Sparkles size={30} className="text-primary" />
-      </motion.div>
+      </div>
       <h2 className="font-display text-2xl font-semibold mb-2">You've got the basics covered</h2>
       <p className="text-muted-foreground text-sm mb-3">
         Want a 45-second look at the premium features? You can skip and add them anytime.
@@ -579,14 +611,9 @@ export default function Onboarding({ adminPreview = false }) {
 
   const renderFinalize = () => (
     <div className="px-2 text-center">
-      <motion.div
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-        className="mx-auto mb-5 w-16 h-16 rounded-full bg-primary/15 flex items-center justify-center"
-      >
+      <div className="mx-auto mb-5 w-16 h-16 rounded-full bg-primary/15 flex items-center justify-center">
         <Check size={30} className="text-primary" />
-      </motion.div>
+      </div>
       <h2 className="font-display text-2xl font-semibold mb-2">
         You're all set, {userName.trim() || 'friend'}!
       </h2>
@@ -618,6 +645,9 @@ export default function Onboarding({ adminPreview = false }) {
   // anyone who skips them.
   const steps = [
     { type: 'welcome' },
+    // Asked the moment someone says they are new, so the answer reflects how
+    // they actually arrived rather than what they learned in the tour.
+    { type: 'referralSource' },
     { type: 'nameEmail' },
     { type: 'contacts' },
     { type: 'pets' },
@@ -643,7 +673,8 @@ export default function Onboarding({ adminPreview = false }) {
   const stepNumber = progressSteps.indexOf(current) + 1;
 
   const canProceed =
-    current.type === 'nameEmail' ? canFinishName
+    current.type === 'referralSource' ? !!referralSource
+    : current.type === 'nameEmail' ? canFinishName
     : current.type === 'contacts' ? canFinishContacts
     : true;
 
@@ -661,6 +692,7 @@ export default function Onboarding({ adminPreview = false }) {
   const renderContent = () => {
     switch (current.type) {
       case 'welcome': return renderWelcome();
+      case 'referralSource': return renderReferralSource();
       case 'textSize': return renderTextSize();
       case 'nameEmail': return renderNameEmail();
       case 'contacts': return renderContacts();
@@ -799,7 +831,7 @@ export default function Onboarding({ adminPreview = false }) {
         {step > 0 && (
           <button
             onClick={handleBack}
-            className="absolute top-[calc(1.5rem+env(safe-area-inset-top))] left-6 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="absolute top-[calc(1.5rem+env(safe-area-inset-top))] left-6 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground "
           >
             <ArrowLeft size={16} /> {t('common.back')}
           </button>
@@ -812,18 +844,12 @@ export default function Onboarding({ adminPreview = false }) {
           </p>
         )}
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={step}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.25 }}
-            className="my-auto pt-12 pb-6"
-          >
-            {renderContent()}
-          </motion.div>
-        </AnimatePresence>
+        {/* Each step replaces the last with no app-drawn transition: the
+            system owns how screens change, and a sliding step reads as the app
+            fighting that. */}
+        <div key={step} className="my-auto pt-12 pb-6">
+          {renderContent()}
+        </div>
       </div>
 
       <div className="px-6 pb-8">

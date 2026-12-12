@@ -24,7 +24,7 @@ export default function MoreToNotice({ children }) {
           </span>
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
             {open ? t('moreToNotice.hide') : t('moreToNotice.show')}
-            <ChevronDown size={15} className={open ? 'rotate-180 transition-transform' : 'transition-transform'} />
+            <ChevronDown size={15} className={open ? 'rotate-180 ' : ''} />
           </span>
         </button>
       </div>

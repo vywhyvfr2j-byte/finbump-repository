@@ -56,7 +56,7 @@ export default function OccasionRow({ occasion, onOpenCards, onSendCard, onSendG
           onClick={() => onSendCard(occasion)}
           title={t('occasions.sendCardTo', { name: occasion.name })}
           aria-label={t('occasions.sendCardTo', { name: occasion.name })}
-          className="flex items-center justify-center w-11 h-11 -m-1.5 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+          className="flex items-center justify-center w-11 h-11 -m-1.5 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 "
         >
           <Mail size={15} />
         </button>
@@ -65,7 +65,7 @@ export default function OccasionRow({ occasion, onOpenCards, onSendCard, onSendG
           onClick={() => onSendGift(occasion)}
           title={t('occasions.sendGiftTo', { name: occasion.name })}
           aria-label={t('occasions.sendGiftTo', { name: occasion.name })}
-          className="flex items-center justify-center w-11 h-11 -m-1.5 rounded-xl border border-accent/50 text-accent-foreground hover:bg-accent/20 transition-colors"
+          className="flex items-center justify-center w-11 h-11 -m-1.5 rounded-xl border border-accent/50 text-accent-foreground hover:bg-accent/20 "
         >
           <Gift size={15} />
         </button>

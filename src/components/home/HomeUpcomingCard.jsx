@@ -73,7 +73,7 @@ export default function HomeUpcomingCard({ events }) {
                     key={row.id}
                     type="button"
                     onClick={() => navigate('/calendar')}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-secondary/40 transition-colors"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-secondary/40 "
                   >
                     <span className="shrink-0 w-11 text-[11px] font-semibold text-primary">{formatDate(row.date)}</span>
                     <span className="flex-1 min-w-0">

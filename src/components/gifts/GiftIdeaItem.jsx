@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Check, Trash2, Sparkles, Pencil, Gift, MoreHorizontal } from 'lucide-react';
-import { purchaseUrlFor, hasDirectLink } from '@/lib/giftPurchase';
+import { purchaseUrlFor, hasDirectLink, isSafeUrl } from '@/lib/giftPurchase';
 import { openAffiliateLink } from '@/lib/deepLink';
 import { CATEGORY_ICONS, OCCASIONS } from '@/lib/giftConstants';
 import { sortPeopleForPicker } from '@/lib/peopleConstants';
@@ -30,7 +30,7 @@ export function giftStatus(g) {
   return 'Idea';
 }
 
-export default function GiftIdeaItem({ idea: g, onToggle, onCycleStatus, onDelete, onSaveActualCost, onSaveEdit, people = [], selected = false, onToggleSelect }) {
+export default function GiftIdeaItem({ idea: g, onToggle, onCycleStatus, onDelete, onSaveActualCost, onSaveEdit, people = [], selected = false, onToggleSelect, store }) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(g.title);
   const [link, setLink] = useState(g.link || '');
@@ -72,31 +72,27 @@ export default function GiftIdeaItem({ idea: g, onToggle, onCycleStatus, onDelet
       <div className="bg-card rounded-2xl border border-primary p-3.5 space-y-2">
         <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Gift idea" className="h-10" autoFocus />
         {people.length > 0 && (
-          <Select value={personId || '__none__'} onValueChange={(v) => setPersonId(v === '__none__' ? '' : v)}>
-            <SelectTrigger className="h-10">
-              <SelectValue placeholder="Who is this for?" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__none__">No one specific</SelectItem>
-              {sortPeopleForPicker(people).map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={personId || '__none__'}
+            onValueChange={(v) => setPersonId(v === '__none__' ? '' : v)}
+            options={[
+              { value: '__none__', label: 'No one specific' },
+              ...sortPeopleForPicker(people).map((p) => ({ value: p.id, label: p.name })),
+            ]}
+            placeholder="Who is this for?"
+            ariaLabel="Who is this for?"
+            className="h-10"
+          />
         )}
         <Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Buy link (optional)" className="h-10" />
-        <Select value={occasion} onValueChange={setOccasion}>
-          <SelectTrigger className="h-10">
-            <SelectValue placeholder="Occasion" />
-          </SelectTrigger>
-          <SelectContent>
-            {OCCASIONS.map((o) => (
-              <SelectItem key={o} value={o}>{o}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <ResponsiveSelect
+          value={occasion}
+          onValueChange={setOccasion}
+          options={OCCASIONS.map((o) => ({ value: o, label: o }))}
+          placeholder="Occasion"
+          ariaLabel="Occasion"
+          className="h-10"
+        />
         <Input
           type="number"
           value={budget}
@@ -123,14 +119,17 @@ export default function GiftIdeaItem({ idea: g, onToggle, onCycleStatus, onDelet
     );
   }
 
+  // The gift's link is free text the user typed, so it only ever becomes an href
+  // or an opened link when it is a real http(s) URL — never javascript: or data:
+  // (see isSafeUrl).
+  const purchaseUrl = purchaseUrlFor(g, store);
   const openPurchase = () => {
-    const url = purchaseUrlFor(g);
-    if (url) openAffiliateLink(url);
+    if (isSafeUrl(purchaseUrl)) openAffiliateLink(purchaseUrl);
   };
 
   return (
     <div
-      className={`bg-card rounded-2xl border p-3.5 cursor-pointer hover:border-primary/30 transition-colors ${selected ? 'border-primary/60 ring-1 ring-primary/30' : 'border-border'}`}
+      className={`bg-card rounded-2xl border p-3.5 cursor-pointer hover:border-primary/30  ${selected ? 'border-primary/60 ring-1 ring-primary/30' : 'border-border'}`}
       onClick={openPurchase}
     >
       <div className="flex items-center gap-3">
@@ -148,7 +147,7 @@ export default function GiftIdeaItem({ idea: g, onToggle, onCycleStatus, onDelet
             type="button"
             aria-label={`Status: ${STATUS_META[giftStatus(g)].label}. Tap to change.`}
             onClick={(e) => { e.stopPropagation(); onCycleStatus(g.id); }}
-            className={`shrink-0 text-[10px] font-semibold uppercase tracking-wide px-2.5 h-7 rounded-full border flex items-center gap-1 transition-colors ${STATUS_META[giftStatus(g)].badge}`}
+            className={`shrink-0 text-[10px] font-semibold uppercase tracking-wide px-2.5 h-7 rounded-full border flex items-center gap-1  ${STATUS_META[giftStatus(g)].badge}`}
           >
             {giftStatus(g) === 'Gifted' && <Gift size={11} />}
             {giftStatus(g) === 'Purchased' && <Check size={11} strokeWidth={3} />}
@@ -167,18 +166,20 @@ export default function GiftIdeaItem({ idea: g, onToggle, onCycleStatus, onDelet
         <div className="flex-1 min-w-0">
           <p className={`text-sm font-medium ${giftStatus(g) === 'Gifted' ? 'line-through text-muted-foreground' : giftStatus(g) === 'Purchased' ? 'text-muted-foreground' : ''}`}>{g.title}</p>
           <div className="flex items-center gap-2 flex-wrap mt-0.5">
-            <a
-              href={purchaseUrlFor(g)}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); openAffiliateLink(purchaseUrlFor(g)); }}
-              title={`${g.category || 'Other'} — ${hasDirectLink(g) ? 'Buy' : 'Find online'}`}
-              aria-label={`${hasDirectLink(g) ? 'Buy' : 'Find'} ${g.title} online`}
-              className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground hover:text-primary transition-colors"
-            >
-              <CatIcon size={12} />
-              {g.category || 'Other'}
-            </a>
+            {isSafeUrl(purchaseUrl) && (
+              <a
+                href={purchaseUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); openAffiliateLink(purchaseUrl); }}
+                title={`${g.category || 'Other'} — ${hasDirectLink(g) ? 'Buy' : 'Find online'}`}
+                aria-label={`${hasDirectLink(g) ? 'Buy' : 'Find'} ${g.title} online`}
+                className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground hover:text-primary "
+              >
+                <CatIcon size={12} />
+                {g.category || 'Other'}
+              </a>
+            )}
             {g.person && <span className="text-[10px] text-muted-foreground">· For {g.person}</span>}
             <label className={`inline-flex items-center gap-0.5 text-[10px] font-medium ${overBudget ? 'text-destructive' : 'text-accent'}`}>
               Budget $

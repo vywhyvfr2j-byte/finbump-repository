@@ -12,6 +12,8 @@
 
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.31";
 import { importSPKI, jwtVerify } from "npm:jose@5.9.6";
+import { clampPeople, LIFETIME_PEOPLE_THRESHOLD } from "../../shared/familyPricing.ts";
+import { trialEndFrom } from "../../shared/trial.ts";
 
 // Wix event types (verbatim from Wix docs).
 const ORDER_APPROVED = "wix.ecom.v1.order_approved";
@@ -160,14 +162,14 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
     .map((li: any) => li?.subscriptionInfo?.id)
     .find((id: any) => !!id);
 
-  if (!checkoutId) {
-    // Nothing to correlate on. Acknowledge to stop retries; log for investigation.
-    console.error("payments-webhook: ORDER_APPROVED missing order.checkoutId", { orderId });
-    return new Response("OK", { status: 200 });
-  }
-
   // Resolve the pending purchase created by `create-checkout` (join key: checkoutSessionId).
-  const matches = await db.entities.Base44Purchase.filter({ checkoutSessionId: checkoutId });
+  // A subscription renewal charge carries no checkoutId — it is billed against the
+  // subscription, not a checkout session — so the renewal branch below must still run
+  // for it. Bailing out on a missing checkoutId here silently dropped every trial
+  // conversion, leaving the member with a lapsed trial and no access on day 8.
+  const matches = checkoutId
+    ? await db.entities.Base44Purchase.filter({ checkoutSessionId: checkoutId })
+    : [];
   const purchase = matches?.[0];
 
   if (!purchase) {
@@ -212,14 +214,22 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
     // The pending Base44Purchase is written by create-checkout before the buyer pays, so a miss
     // here is a transient race (entity not yet visible) — return 500 so Wix retries, rather
     // than ACKing a paid order we can't fulfill. (Wix stops after its retry window.)
+    // Nothing to correlate on at all (no checkout id, and no subscription we know):
+    // acknowledge so Wix stops retrying, and log for investigation.
+    if (!checkoutId) {
+      console.error("payments-webhook: ORDER_APPROVED unmatched", { orderId, subscriptionId });
+      return new Response("OK", { status: 200 });
+    }
     console.warn("payments-webhook: no Base44Purchase for checkoutId yet, asking Wix to retry", { checkoutId, orderId });
     return new Response("Purchase not found yet", { status: 500 });
   }
 
   // IDEMPOTENCY + terminal states: Wix delivers ORDER_APPROVED more than once, and may deliver
-  // a stale approval after a cancellation. Skip if already "paid" (prevents double-grant) or
-  // "canceled" (a late approval must not resurrect a revoked subscription).
-  if (purchase.status === "paid" || purchase.status === "canceled") {
+  // a stale approval after a cancellation. Skip if already "paid" (prevents double-grant), or if
+  // a subscription this app fulfilled has since ended (a late approval must not resurrect it).
+  // A checkout closed as abandoned carries no subscription and is NOT terminal: if its own
+  // session link is paid after all, that is real money and the buyer must still get access.
+  if (purchase.status === "paid" || (purchase.status === "canceled" && !!purchase.subscriptionId)) {
     console.log("payments-webhook: purchase already terminal, skipping", { checkoutId, status: purchase.status });
     return new Response("OK", { status: 200 });
   }
@@ -307,22 +317,47 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
   // must not touch the buyer's own plan or lifetime tier (writing its
   // "lifetime-extra-person" tier over a real one used to hand the buyer premium).
   const isAddOnPurchase = productDef?.addOn === true;
+  // A seat pack is bought by someone who ALREADY has access of their own (a
+  // redeemed family pass, or their own subscription). They pay only for the
+  // people they add, so it must never rewrite their own plan or expiry — only
+  // the lifetime tier they earn by filling all six seats is granted below.
+  const isSeatsPurchase = productDef?.seats === true;
   const grantUpdate: Record<string, unknown> = {};
-  if (!isAddOnPurchase) {
+  if (!isAddOnPurchase && !isSeatsPurchase) {
     grantUpdate.plan = productDef?.tier || "premium";
     if (productDef && productDef.lifetime && productDef.lifetimeTier) {
       // Lifetime pass: set the tier so access is permanent and never reverts.
       grantUpdate.lifetimeTier = productDef.lifetimeTier;
     }
   }
-  // Trial subscriptions: set a pass-style expiry (7 days) so the auto-expiry
-  // check in redeem-pass-code reverts the plan to "free" if the trial ends
-  // without conversion. Cleared when the first renewal order arrives above.
+
+  // Family plans: one pass per additional person, and a purchaser who filled all
+  // six seats earns a lifetime membership for themselves. The family itself stays
+  // on a yearly plan that renews — only the purchaser's own access becomes lifetime.
+  // A family plan and a seat pack work the same way: one pass per person added,
+  // and a buyer who fills all six earns lifetime membership for themselves.
+  const groupTier = productDef?.family?.tier || productDef?.seats?.tier;
+  const familyPeople = groupTier ? clampPeople(purchase.quantity) : 0;
+  const earnsLifetime =
+    !!groupTier &&
+    productDef?.family?.lifetime !== true &&
+    familyPeople >= LIFETIME_PEOPLE_THRESHOLD;
+  if (earnsLifetime && !isAddOnPurchase && groupTier) {
+    grantUpdate.lifetimeTier =
+      groupTier === "premium" ? "lifetime-premium-individual" : "lifetime-basic";
+  }
+  // Trial subscriptions: set a pass-style expiry (the same 10-day window the
+  // checkout sold and trialEndDate records) so the auto-expiry check in
+  // redeem-pass-code reverts the plan to "free" if the trial ends without
+  // conversion. Cleared when the first renewal order arrives above.
   // A member who paid today instead of waiting out the trial is on a paid plan,
-  // not a trial, so they get no 7-day expiry (purchase.trialIncluded is false).
+  // not a trial, so they get no trial expiry (purchase.trialIncluded is false).
   const isTrialPurchase = productDef?.trial === true && purchase.trialIncluded !== false;
-  if (isTrialPurchase) {
-    grantUpdate.passExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  if (isSeatsPurchase) {
+    // Leave the buyer's own pass/plan expiry exactly as it is — their access is
+    // not what they paid for here.
+  } else if (isTrialPurchase) {
+    grantUpdate.passExpiresAt = trialEndFrom(new Date()).toISOString();
   } else {
     // Bought or lifetime: clear any trial expiry left on the account, so nothing
     // downgrades this member to "free" seven days after an older trial started.
@@ -345,15 +380,20 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
       // purchaser's credits for the pass type, matching the previous overwrite
       // semantics (a fresh batch per purchase/renewal).
       if (productDef) {
-        const annualCount = productDef.lifetime
-          ? (productDef.passCreditsLifetime || 0)
-          : (productDef.passCreditsAnnual || 0);
+        const annualCount = groupTier
+          ? familyPeople
+          : productDef.lifetime
+            ? (productDef.passCreditsLifetime || 0)
+            : (productDef.passCreditsAnnual || 0);
         const monthlyCount = productDef.passCreditsMonthly || 0;
+        // A family's (or seat pack's) passes carry that group's tier, so a Basic
+        // group hands out Basic seats and a Premium group hands out Premium ones.
+        const passTier = groupTier || "premium";
         if (annualCount > 0) {
           await db.entities.PassCredit.deleteMany({ ownerId: grantUserId, passType: "annual" });
           await db.entities.PassCredit.bulkCreate(
             Array.from({ length: annualCount }, () => ({
-              ownerId: grantUserId, passType: "annual", packageId: purchase.productId, status: "available",
+              ownerId: grantUserId, passType: "annual", tier: passTier, packageId: purchase.productId, status: "available",
             })),
           );
         }
@@ -374,26 +414,26 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
     console.warn("payments-webhook: no user to grant premium (anonymous, no email match)", { buyerEmail });
   }
 
-  // A member can choose to pay before the 7-day trial ends: that checkout creates a
-  // second, trial-free subscription while the trial subscription is still running.
-  // Now that this purchase is confirmed, stop the superseded trial so the card on
-  // file is never charged for both. Non-fatal by design — the member has paid.
-  // Runs for bought plans and for a trial plan paid up front before day 8 — in both
-  // cases the still-running trial subscription must be stopped or the card is
-  // charged for it too.
-  if (grantUserId && productDef && (!productDef.trial || !isTrialPurchase)) {
+  // ONE PLAN AT A TIME. A member can only pay for one plan of their own, so once
+  // this purchase is confirmed every other live subscription on the account is
+  // stopped: a trial the member chose to pay through early, an older plan being
+  // upgraded or changed, or a duplicate subscription created by a second checkout.
+  // Without this the card is charged for each of them — at checkout and at every
+  // renewal. Non-fatal by design: the member has already paid for this plan, and
+  // the cancel events themselves never revoke access (see handleSubscriptionEnded).
+  // Skipped for seat packs and add-ons, which buy seats for other people and must
+  // not touch the buyer's own plan.
+  if (grantUserId && productDef && !isAddOnPurchase && !isSeatsPurchase && (!productDef.trial || !isTrialPurchase)) {
     try {
       const allPurchases = await db.entities.Base44Purchase.filter({ appUserId: grantUserId });
-      const superseded = (allPurchases || []).filter(
-        (p: any) =>
-          p.id !== purchase.id &&
-          p.status === "paid" &&
-          p.subscriptionId &&
-          p.trialEndDate &&
-          new Date(p.trialEndDate).getTime() > Date.now() &&
-          p.autoRenew !== false &&
-          PRODUCTS[p.productId]?.trial === true,
-      );
+      const superseded = (allPurchases || []).filter((p: any) => {
+        if (p.id === purchase.id) return false;
+        if (p.status !== "paid") return false;
+        if (!p.subscriptionId) return false;
+        if (p.autoRenew === false) return false;
+        const otherStatus = String(p.subscriptionStatus ?? "").toUpperCase();
+        return otherStatus !== "CANCELED" && otherStatus !== "ENDED";
+      });
       const wixKey = Deno.env.get("WIX_PAYMENTS_API_KEY");
       const wixSite = Deno.env.get("WIX_PAYMENTS_SITE_ID");
       if (superseded.length > 0 && wixKey && wixSite) {
@@ -409,7 +449,7 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
               },
               body: JSON.stringify({
                 subscription_id: old.subscriptionId,
-                reason: "Replaced by a paid plan before the trial ended.",
+                reason: "Replaced by the plan this member now pays for.",
                 immediate: true,
               }),
               signal: AbortSignal.timeout(10000),
@@ -442,7 +482,7 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
   const isLifetime = productDef?.lifetime === true;
   const isTrial = isTrialPurchase;
   // Only trial subscriptions get a trial end date; lifetime and family packages don't.
-  const trialEndDate = (isLifetime || !isTrial) ? null : new Date(paidAt.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const trialEndDate = (isLifetime || !isTrial) ? null : trialEndFrom(paidAt);
   await db.entities.Base44Purchase.update(purchase.id, {
     status: "paid",
     orderId: orderId ?? purchase.orderId ?? null,
@@ -456,6 +496,10 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
     buyerEmail: buyerEmail ?? purchase.buyerEmail ?? null,
     paidAt: paidAt.toISOString(),
     ...(trialEndDate ? { trialEndDate: trialEndDate.toISOString() } : {}),
+    // A purchaser who filled all six family seats keeps lifetime access even after
+    // the family's yearly plan ends, so the grant is recorded on the ledger row the
+    // entitlement check reads.
+    ...(earnsLifetime ? { grantsLifetimeTier: String(grantUpdate.lifetimeTier) } : {}),
   });
 
   console.log("payments-webhook: fulfilled purchase", { purchaseId: purchase.id, checkoutId, orderId });
@@ -502,8 +546,28 @@ async function handleSubscriptionEnded(db: any, eventData: any): Promise<Respons
   if (revokeUserId) {
     try {
       const userRecord = (await db.entities.User.filter({ id: revokeUserId }))?.[0];
+      // Another plan still running on the account? Then this ended subscription was
+      // a superseded one — a trial replaced by a paid plan, an upgraded or changed
+      // plan, or a duplicate that was cancelled — and access must stay. Revoking here
+      // would drop a paying member to free because one of several subscriptions ended.
+      const otherPurchases = await db.entities.Base44Purchase.filter({
+        appUserId: revokeUserId,
+        status: "paid",
+      });
+      const stillLive = (otherPurchases ?? []).some((p: any) => {
+        if (p.id === purchase.id) return false;
+        if (!p.subscriptionId) return false;
+        if (p.autoRenew === false) return false;
+        const otherStatus = String(p.subscriptionStatus ?? "").toUpperCase();
+        return otherStatus !== "CANCELED" && otherStatus !== "ENDED";
+      });
       if (userRecord?.lifetimeTier) {
         console.log("payments-webhook: skipping revoke — user has lifetime tier", { revokeUserId, tier: userRecord.lifetimeTier });
+      } else if (stillLive) {
+        console.log("payments-webhook: skipping revoke — another subscription is still live", {
+          revokeUserId,
+          subscriptionId,
+        });
       } else {
         await db.entities.User.update(revokeUserId, { plan: "free" });
       }

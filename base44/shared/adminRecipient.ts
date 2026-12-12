@@ -8,12 +8,24 @@
 //
 // The User entity only takes the positional form (query, sort, limit, skip) and
 // answers with an array — an options object is refused.
+// The admin lookup is the same for every caller, so it is held briefly in this
+// module instead of being re-read on each call: one read per minute at most,
+// shared across the jobs running in the same instance.
+const CACHE_MS = 60 * 1000;
+let cachedAdmin: { email: string } | null = null;
+let cachedAt = 0;
+
 export async function findAdminWithEmail(base44: any): Promise<{ email: string } | null> {
+  const now = Date.now();
+  if (cachedAt && now - cachedAt < CACHE_MS) return cachedAdmin;
+
   const admins: any[] = await base44.asServiceRole.entities.User.filter(
     { role: 'admin' },
     '-created_date',
     10,
     0,
   );
-  return (admins || []).find((u: any) => u?.email) ?? null;
+  cachedAdmin = (admins || []).find((u: any) => u?.email) ?? null;
+  cachedAt = now;
+  return cachedAdmin;
 }

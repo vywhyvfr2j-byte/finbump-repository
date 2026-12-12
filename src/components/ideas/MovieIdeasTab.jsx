@@ -57,7 +57,7 @@ export default function MovieIdeasTab({ personId }) {
           onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
         />
         <Button onClick={handleAdd} disabled={!title.trim() || loading} className="h-11 px-4 shrink-0">
-          {loading ? <Loader2 size={16} className="animate-spin" /> : 'Add'}
+          {loading ? <Loader2 size={16} className="" /> : 'Add'}
         </Button>
       </div>
       <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/40 rounded-xl px-3 py-2.5">

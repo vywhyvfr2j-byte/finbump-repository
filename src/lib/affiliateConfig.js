@@ -3,14 +3,14 @@
 // These tags appear in every public affiliate URL — they are NOT secrets — so
 // they live here in source. Replace the empty strings with your own tags to
 // start earning commissions:
-//   - Amazon Associates tag, e.g. 'keepsake-20' (find it in Associates Central)
+//   - Amazon Associates tag (the store ID from Associates Central)
 //   - Etsy affiliate ref (Etsy runs its program through Awin; set this once
 //     you have an Awin/ShareASale account)
 //
 // When a tag is empty the links still work normally — they just don't earn a
 // commission until you fill it in.
 
-export const AMAZON_ASSOCIATES_TAG = '';
+export const AMAZON_ASSOCIATES_TAG = '1998059a-20';
 export const ETSY_AFFILIATE_TAG = '';
 
 /**

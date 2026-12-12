@@ -1,10 +1,15 @@
 // #9: People & pets domain slice — extracted from keepsakeStore.jsx.
 import { useCallback } from 'react';
+import { getActiveAccountId } from '@/lib/accountCache';
+import { ownPeople } from '@/lib/peopleConstants';
 
 export function usePeopleSlice({ setState, entities, refs, toast }) {
   const { updatePetRef, petsRef } = refs;
 
-  const addPerson = useCallback((person) => {
+  // `onCreated` (optional) receives the stored record once it has a real id,
+  // for callers that must write a reference to it — a temporary id would go
+  // stale the moment the record is saved.
+  const addPerson = useCallback((person, onCreated) => {
     const tempId = 'p' + Date.now();
     setState((s) => ({ ...s, people: [{ id: tempId, ...person }, ...s.people] }));
     entities.Person.create(person).then((created) => {
@@ -19,6 +24,7 @@ export function usePeopleSlice({ setState, entities, refs, toast }) {
         meals: s.meals.map((t) => (t.personId === tempId ? { ...t, personId: created.id } : t)),
         desserts: s.desserts.map((t) => (t.personId === tempId ? { ...t, personId: created.id } : t)),
       }));
+      onCreated?.(created);
     });
     return tempId;
   }, []);
@@ -85,7 +91,7 @@ export function usePeopleSlice({ setState, entities, refs, toast }) {
     entities.PrayerRequest.deleteMany({ recipientId: id }).catch(() => {});
   }, []);
 
-  const addPet = useCallback((pet) => {
+  const addPet = useCallback((pet, onCreated) => {
     const tempId = 'pt' + Date.now();
     setState((s) => ({ ...s, pets: [{ id: tempId, ...pet }, ...s.pets] }));
     entities.Pet.create(pet).then((created) => {
@@ -94,6 +100,7 @@ export function usePeopleSlice({ setState, entities, refs, toast }) {
         pets: s.pets.map((p) => (p.id === tempId ? created : p)),
         giftIdeas: s.giftIdeas.map((g) => (g.personId === tempId ? { ...g, personId: created.id } : g)),
       }));
+      onCreated?.(created);
     });
     return tempId;
   }, []);
@@ -154,7 +161,8 @@ export function usePeopleSlice({ setState, entities, refs, toast }) {
   }, []);
 
   const reloadPeople = useCallback(async () => {
-    const people = await entities.Person.list();
+    // Own contacts only — an admin's list read also returns other accounts'.
+    const people = ownPeople(await entities.Person.list(), getActiveAccountId());
     setState((s) => ({ ...s, people }));
   }, []);
 

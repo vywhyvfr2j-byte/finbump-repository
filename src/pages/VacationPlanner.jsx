@@ -94,7 +94,7 @@ export default function VacationPlanner() {
             onClick={() => {
               setAdding(false);
               const el = document.getElementById('ai-trip-prompt');
-              el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              el?.scrollIntoView({ behavior: 'auto', block: 'center' });
               setTimeout(() => el?.focus(), 250);
             }}
             className="text-primary"
@@ -113,7 +113,7 @@ export default function VacationPlanner() {
           onReview={(payload) => navigate('/trip-idea', { state: payload })}
           onAddManually={() => {
             setAdding(true);
-            setTimeout(() => document.querySelector('input[placeholder="Trip name"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+            setTimeout(() => document.querySelector('input[placeholder="Trip name"]')?.scrollIntoView({ behavior: 'auto', block: 'center' }), 50);
           }}
         />
         {adding && <TripAddForm people={people} onAdd={handleAddTrip} onCancel={() => setAdding(false)} />}

@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { daysSince, daysUntil, actStatus } from '@/lib/keepsakeUtils';
@@ -56,7 +55,6 @@ export default function StaleActAlert() {
 
   return (
     <div className="px-5 mt-3 space-y-2">
-      <AnimatePresence>
         {staleActs.map((act) => {
           const days = daysOverdue(act);
           const categoryLabel =
@@ -64,19 +62,10 @@ export default function StaleActAlert() {
             act.category === 'health' ? t('home.staleCategoryCheckIn') :
             act.category === 'other' ? t('home.staleCategoryReminder') : t('home.staleCategoryAct');
           return (
-            <motion.div
+            <div
               key={act.id}
-              initial={{ opacity: 0, y: -8, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 24 }}
               className="relative overflow-hidden rounded-2xl border border-destructive/30 bg-destructive/8 px-4 py-3.5 shadow-card"
             >
-              <motion.div
-                className="absolute inset-0 rounded-2xl border-2 border-destructive/20 pointer-events-none"
-                animate={{ opacity: [0.15, 0.5, 0.15] }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-              />
               <div className="relative flex items-start gap-3">
                 <div className="flex items-center justify-center w-10 h-10 rounded-full bg-destructive/15 shrink-0">
                   <AlertTriangle size={20} className="text-destructive" />
@@ -95,23 +84,22 @@ export default function StaleActAlert() {
                     <button
                       onClick={() => handleRemove(act)}
                       disabled={removingId === act.id}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-destructive text-destructive-foreground text-xs font-medium active:scale-95 transition-transform disabled:opacity-50"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-destructive text-destructive-foreground text-xs font-medium  disabled:opacity-50"
                     >
                       <Trash2 size={13} /> {t('common.remove')}
                     </button>
                     <button
                       onClick={() => handleDismiss(act.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-muted text-muted-foreground text-xs font-medium active:scale-95 transition-transform"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-muted text-muted-foreground text-xs font-medium "
                     >
                       <X size={13} /> {t('home.notNow')}
                     </button>
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           );
         })}
-      </AnimatePresence>
     </div>
   );
 }

@@ -70,7 +70,7 @@ export default function AudienceSection() {
 
             <Link
               to="/register"
-              className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-foreground px-4 text-sm font-medium text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+              className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-foreground px-4 text-sm font-medium text-foreground  hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             >
               {cta}
               <ArrowRight size={15} aria-hidden="true" />

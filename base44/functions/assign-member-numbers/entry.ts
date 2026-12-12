@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { buildRoster } from '../../shared/membership.ts';
-import { batchMap } from '../../shared/batchProcess.ts';
+import { batchMap, filterAllByCursor } from '../../shared/batchProcess.ts';
 
 // Assigns every member their founding-member number.
 //
@@ -18,9 +18,13 @@ export default async function (req: Request): Promise<Response> {
 
     const svc = base44.asServiceRole;
     const [users, existing, reservations] = await Promise.all([
+      // User only takes the positional form (no cursor, count or aggregate), so
+      // this read stays as it is; Member and FoundingMemberReservation are
+      // walked by cursor to the end, so a roster past 5,000 is reconciled
+      // completely rather than cut short.
       svc.entities.User.list(),
-      svc.entities.Member.list(),
-      svc.entities.FoundingMemberReservation.list(),
+      filterAllByCursor<any>(svc.entities.Member, {}),
+      filterAllByCursor<any>(svc.entities.FoundingMemberReservation, {}),
     ]);
 
     // Reserved founding numbers come from the admin-managed entity and are matched

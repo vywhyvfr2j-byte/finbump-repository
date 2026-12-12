@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { fetchAllPages } from '@/lib/fetchAll';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/use-toast';
 import { Trash2, Plus, ExternalLink } from 'lucide-react';
@@ -27,7 +28,7 @@ export default function AffiliateLinkManager() {
 
   const load = async () => {
     try {
-      const list = await base44.entities.AffiliateLink.list('-created_date');
+      const list = await fetchAllPages(base44.entities.AffiliateLink);
       setLinks(list);
     } catch (e) {
       console.error('AffiliateLink load failed', e);
@@ -95,19 +96,25 @@ export default function AffiliateLinkManager() {
 
       <div className="space-y-2 rounded-xl border border-border p-3">
         <div className="grid grid-cols-2 gap-2">
-          <Select value={occasion} onValueChange={setOccasion}>
-            <SelectTrigger className="h-9"><SelectValue placeholder="Occasion" /></SelectTrigger>
-            <SelectContent>
-              {OCCASIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={category || '__none__'} onValueChange={(v) => setCategory(v === '__none__' ? '' : v)}>
-            <SelectTrigger className="h-9"><SelectValue placeholder="Tone (optional)" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__none__">Default for occasion</SelectItem>
-              {CATEGORIES.filter(Boolean).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={occasion}
+            onValueChange={setOccasion}
+            options={OCCASIONS.map((o) => ({ value: o, label: o }))}
+            placeholder="Occasion"
+            ariaLabel="Occasion"
+            className="h-9"
+          />
+          <ResponsiveSelect
+            value={category || '__none__'}
+            onValueChange={(v) => setCategory(v === '__none__' ? '' : v)}
+            options={[
+              { value: '__none__', label: 'Default for occasion' },
+              ...CATEGORIES.filter(Boolean).map((c) => ({ value: c, label: c })),
+            ]}
+            placeholder="Tone (optional)"
+            ariaLabel="Tone"
+            className="h-9"
+          />
         </div>
         <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Affiliate URL from dashboard link builder" className="h-9" />
         <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Button label (optional)" className="h-9" />
@@ -137,7 +144,7 @@ export default function AffiliateLinkManager() {
                 <ExternalLink className="size-3 shrink-0" />
                 <span className="truncate">{l.url}</span>
               </a>
-              <Button variant="ghost" size="icon" onClick={() => remove(l.id)} className="h-11 w-11 text-destructive">
+              <Button variant="ghost" size="icon" onClick={() => remove(l.id)} className="h-11 w-11 text-destructive" aria-label="Remove affiliate link" title="Remove affiliate link">
                 <Trash2 className="size-3.5" />
               </Button>
             </div>

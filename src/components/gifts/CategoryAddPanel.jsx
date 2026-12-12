@@ -41,7 +41,7 @@ export default function CategoryAddPanel({ category, personName, onAdd, onAISugg
         disabled={aiLoading || !personName}
         className="w-full h-10 gap-2"
       >
-        {aiLoading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
+        {aiLoading ? <Loader2 size={15} className="" /> : <Sparkles size={15} />}
         {aiLoading ? 'Thinking of ideas…' : `AI suggest ${category} ideas`}
       </Button>
     </div>

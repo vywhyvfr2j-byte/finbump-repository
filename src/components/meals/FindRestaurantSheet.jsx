@@ -4,34 +4,49 @@ import { useI18n } from '@/lib/i18n/I18nContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { MEAL_BUDGETS, MEAL_CUISINES } from '@/lib/mealConstants';
-import { Sparkles, MapPin, Utensils, Loader2, Star } from 'lucide-react';
+import { MEAL_BUDGETS, MEAL_CUISINES, MEAL_DIETARY, MEAL_DISTANCES } from '@/lib/mealConstants';
+import RestaurantAreaPicker from '@/components/meals/RestaurantAreaPicker';
+import RestaurantMap from '@/components/meals/RestaurantMap';
+import CuratedRestaurantList from '@/components/meals/CuratedRestaurantList';
+import { Sparkles, MapPin, Utensils, Loader2, Star, List, Map as MapIcon } from 'lucide-react';
 
-// Asks the AI where to eat: the host gives a neighborhood or an address, what the
-// gathering is for, how many are coming, the food type, the budget and anything
-// else that matters. Web search runs server-side, so every place named is real.
+// Asks the AI where to eat: the host sets the search point (their own location,
+// or a ZIP, city or area), picks a radius, then narrows by food type, price and
+// dietary needs. Web search runs server-side, so every place named is real.
 // Choosing one hands it back to the meal form to fill in.
+const EMPTY_PLACE = { mode: 'area', area: '', lat: null, lng: null };
+
 export default function FindRestaurantSheet({ open, onClose, defaults = {}, onPick }) {
   const { t } = useI18n();
-  const [area, setArea] = useState('');
-  const [address, setAddress] = useState('');
+  const [place, setPlace] = useState(EMPTY_PLACE);
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState('');
   const [occasion, setOccasion] = useState('');
   const [partySize, setPartySize] = useState('4');
   const [cuisines, setCuisines] = useState([]);
   const [budget, setBudget] = useState('');
+  const [distance, setDistance] = useState('10');
+  const [dietary, setDietary] = useState([]);
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [view, setView] = useState('list');
+  const [curated, setCurated] = useState([]);
 
   // Each time it opens, start from whatever the meal form already knows — the
   // note included, so an ask like "outdoor dining" or "margaritas" written with
   // the meal shapes the search without being typed again here.
   useEffect(() => {
     if (!open) return;
-    setArea(defaults.area || '');
+    const preset = (defaults.area || '').trim();
+    if (/^near me$/i.test(preset)) {
+      setPlace({ ...EMPTY_PLACE, mode: 'current' });
+    } else {
+      setPlace({ ...EMPTY_PLACE, area: preset });
+    }
     // The meal form can hold up to three food types in that one value.
     setCuisines(
       defaults.cuisine
@@ -39,10 +54,33 @@ export default function FindRestaurantSheet({ open, onClose, defaults = {}, onPi
         : [],
     );
     setBudget(defaults.budget || '');
+    setDistance('10');
+    setDietary([]);
     setNotes(defaults.notes || '');
+    setLocating(false);
+    setLocError('');
     setError('');
     setResult(null);
+    setView('list');
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // The owner's own curated list, kept in the app and filtered by the dietary
+  // chips further down. An empty list simply leaves the section out, so nothing
+  // here can get in the way of the search itself.
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    base44.entities.CuratedRestaurant.list('-created_date', 200)
+      .then((data) => {
+        if (!cancelled) setCurated(Array.isArray(data) ? data : data?.items || []);
+      })
+      .catch(() => {
+        if (!cancelled) setCurated([]);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
 
   const toggleCuisine = (c) => {
@@ -52,8 +90,37 @@ export default function FindRestaurantSheet({ open, onClose, defaults = {}, onPi
     });
   };
 
+  const toggleDietary = (d) => {
+    setDietary((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]));
+  };
+
+  const requestLocation = () => {
+    if (!navigator.geolocation) {
+      setLocError(t('meal.findLocDenied'));
+      return;
+    }
+    setLocating(true);
+    setLocError('');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        setPlace((p) => ({ ...p, lat: pos.coords.latitude, lng: pos.coords.longitude }));
+      },
+      () => {
+        setLocating(false);
+        setLocError(t('meal.findLocDenied'));
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
+  };
+
+  const hasPoint =
+    place.mode === 'current'
+      ? place.lat != null && place.lng != null
+      : !!place.area.trim();
+
   const search = async () => {
-    if (!area.trim() && !address.trim()) {
+    if (!hasPoint) {
       setError(t('meal.findNeedWhere'));
       return;
     }
@@ -61,12 +128,15 @@ export default function FindRestaurantSheet({ open, onClose, defaults = {}, onPi
     setLoading(true);
     try {
       const res = await base44.functions.invoke('suggest-restaurants', {
-        area: area.trim(),
-        address: address.trim(),
+        area: place.mode === 'current' ? '' : place.area.trim(),
+        lat: place.mode === 'current' ? place.lat : null,
+        lng: place.mode === 'current' ? place.lng : null,
+        distanceMiles: distance ? Number(distance) : 0,
         occasion: occasion.trim(),
         partySize: Number(partySize) || 0,
         cuisines,
         budget,
+        dietary,
         notes: notes.trim(),
       });
       const data = res?.data || {};
@@ -80,6 +150,7 @@ export default function FindRestaurantSheet({ open, onClose, defaults = {}, onPi
   };
 
   const options = result?.options || [];
+  const hasMapData = options.some((o) => Number.isFinite(Number(o.lat)) && Number.isFinite(Number(o.lng)));
 
   return (
     <Sheet open={open} onOpenChange={(v) => { if (!v) onClose?.(); }}>
@@ -92,30 +163,31 @@ export default function FindRestaurantSheet({ open, onClose, defaults = {}, onPi
         </SheetHeader>
 
         <div className="mt-5 space-y-3">
-          <div>
-            <label className="text-xs font-medium text-muted-foreground block mb-1.5" htmlFor="find-area">
-              {t('meal.findArea')}
-            </label>
-            <Input
-              id="find-area"
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              placeholder={t('meal.findAreaPlaceholder')}
-              className="h-11"
-            />
-          </div>
+          <RestaurantAreaPicker
+            value={place}
+            onChange={setPlace}
+            locating={locating}
+            error={locError}
+            onLocate={requestLocation}
+          />
 
           <div>
-            <label className="text-xs font-medium text-muted-foreground block mb-1.5" htmlFor="find-address">
-              {t('meal.findAddress')}
-            </label>
-            <Input
-              id="find-address"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder={t('meal.findAddressPlaceholder')}
-              className="h-11"
-            />
+            <p className="text-xs font-medium text-muted-foreground mb-1.5">{t('meal.findRadius')}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {MEAL_DISTANCES.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={distance === String(m)}
+                  onClick={() => setDistance(String(m))}
+                  className={`px-3 h-8 rounded-full border text-xs  ${
+                    distance === String(m) ? 'border-primary bg-primary/10 font-medium' : 'border-border text-muted-foreground'
+                  }`}
+                >
+                  {t('meal.findMilesOption', { miles: m })}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div>
@@ -150,16 +222,15 @@ export default function FindRestaurantSheet({ open, onClose, defaults = {}, onPi
               <label className="text-xs font-medium text-muted-foreground block mb-1.5" htmlFor="find-budget">
                 {t('meal.budgetLabel')}
               </label>
-              <Select value={budget} onValueChange={setBudget}>
-                <SelectTrigger id="find-budget" className="h-11" aria-label={t('meal.budgetLabel')}>
-                  <SelectValue placeholder={t('meal.pickOne')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {MEAL_BUDGETS.map((b) => (
-                    <SelectItem key={b} value={b}>{b}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ResponsiveSelect
+                value={budget}
+                onValueChange={setBudget}
+                options={MEAL_BUDGETS.map((b) => ({ value: b, label: b }))}
+                placeholder={t('meal.pickOne')}
+                ariaLabel={t('meal.budgetLabel')}
+                id="find-budget"
+                className="h-11"
+              />
             </div>
           </div>
 
@@ -172,11 +243,30 @@ export default function FindRestaurantSheet({ open, onClose, defaults = {}, onPi
                   type="button"
                   aria-pressed={cuisines.includes(c)}
                   onClick={() => toggleCuisine(c)}
-                  className={`px-3 h-8 rounded-full border text-xs transition-colors ${
+                  className={`px-3 h-8 rounded-full border text-xs  ${
                     cuisines.includes(c) ? 'border-primary bg-primary/10 font-medium' : 'border-border text-muted-foreground'
                   }`}
                 >
                   {c}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-xs font-medium text-muted-foreground mb-1.5">{t('meal.findDietary')}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {MEAL_DIETARY.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={dietary.includes(d)}
+                  onClick={() => toggleDietary(d)}
+                  className={`px-3 h-8 rounded-full border text-xs  ${
+                    dietary.includes(d) ? 'border-primary bg-primary/10 font-medium' : 'border-border text-muted-foreground'
+                  }`}
+                >
+                  {d}
                 </button>
               ))}
             </div>
@@ -200,7 +290,7 @@ export default function FindRestaurantSheet({ open, onClose, defaults = {}, onPi
           <Button onClick={search} disabled={loading} className="h-11 w-full">
             {loading ? (
               <>
-                <Loader2 size={16} className="animate-spin" /> {t('meal.findSearching')}
+                <Loader2 size={16} className="" /> {t('meal.findSearching')}
               </>
             ) : (
               t('meal.findSearch')
@@ -208,18 +298,61 @@ export default function FindRestaurantSheet({ open, onClose, defaults = {}, onPi
           </Button>
         </div>
 
+        {curated.length > 0 && (
+          <div className="mt-5 space-y-3">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {t('meal.curatedTitle')}
+            </p>
+            <CuratedRestaurantList
+              items={curated}
+              dietary={dietary}
+              onPick={(place) => { onPick?.(place); onClose?.(); }}
+            />
+          </div>
+        )}
+
         {result && (
           <div className="mt-5 space-y-3 pb-6">
             {result.summary && <p className="text-xs text-muted-foreground">{result.summary}</p>}
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {t('meal.findOptions')}
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {t('meal.findOptions')}
+              </p>
+              {hasMapData && options.length > 0 && (
+                <div className="flex rounded-full border border-border p-0.5 shrink-0">
+                  <button
+                    type="button"
+                    aria-pressed={view === 'list'}
+                    onClick={() => setView('list')}
+                    className={`flex items-center gap-1 px-2.5 h-7 rounded-full text-xs  ${
+                      view === 'list' ? 'bg-primary text-primary-foreground font-medium' : 'text-muted-foreground'
+                    }`}
+                  >
+                    <List size={13} /> {t('meal.viewList')}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={view === 'map'}
+                    onClick={() => setView('map')}
+                    className={`flex items-center gap-1 px-2.5 h-7 rounded-full text-xs  ${
+                      view === 'map' ? 'bg-primary text-primary-foreground font-medium' : 'text-muted-foreground'
+                    }`}
+                  >
+                    <MapIcon size={13} /> {t('meal.viewMap')}
+                  </button>
+                </div>
+              )}
+            </div>
 
             {options.length === 0 && (
               <p className="text-sm text-muted-foreground">{t('meal.findFailed')}</p>
             )}
 
-            {options.map((o, i) => (
+            {view === 'map' && hasMapData && (
+              <RestaurantMap center={result.center} options={options} />
+            )}
+
+            {view === 'list' && options.map((o, i) => (
               <div key={`${o.name}-${i}`} className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-medium leading-tight">{o.name}</p>
@@ -232,9 +365,9 @@ export default function FindRestaurantSheet({ open, onClose, defaults = {}, onPi
                     <MapPin size={13} className="mt-0.5 shrink-0" /> {o.address}
                   </p>
                 )}
-                {(o.cuisine || o.area) && (
+                {(o.cuisine || o.area || o.distance) && (
                   <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                    <Utensils size={13} /> {[o.cuisine, o.area].filter(Boolean).join(' · ')}
+                    <Utensils size={13} /> {[o.cuisine, o.area, o.distance].filter(Boolean).join(' · ')}
                   </p>
                 )}
                 {/* The ratings the host checks a place against, so an option is

@@ -82,35 +82,4 @@
   color: hsl(30 50% 98%);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .ks-hero-ripple::before {
-    animation: ks-hero-breathe 7s ease-in-out infinite;
-  }
-
-  .ks-hero-rise {
-    animation: ks-hero-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-}
-
-@keyframes ks-hero-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.85;
-  }
-  50% {
-    transform: scale(1.05);
-    opacity: 1;
-  }
-}
-
-@keyframes ks-hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
+/* The hero paints in place: no entrance rise, no breathing glow. */

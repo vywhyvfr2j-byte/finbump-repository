@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Check, Plus, Zap } from 'lucide-react';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { actStatus } from '@/lib/keepsakeUtils';
@@ -74,16 +73,15 @@ export default function QuickLogActs({ personId, personName, initialActName = ''
               <button
                 key={act.id}
                 onClick={() => checkOffAct(act.id)}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-secondary/50 hover:bg-secondary active:scale-[0.99] transition-all text-left"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-secondary/50 hover:bg-secondary  text-left"
               >
-                <motion.div
-                  whileTap={{ scale: 0.8 }}
-                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                <div
+                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0  ${
                     done ? 'bg-emerald-500 border-emerald-500' : 'border-primary bg-background'
                   }`}
                 >
                   {done && <Check size={11} strokeWidth={3} className="text-white" />}
-                </motion.div>
+                </div>
                 <span className="text-lg shrink-0">{act.emoji || '✨'}</span>
                 <span className="flex-1 min-w-0 text-sm font-medium line-clamp-1">{act.name}</span>
                 <span className="text-[11px] text-muted-foreground shrink-0">
@@ -103,7 +101,7 @@ export default function QuickLogActs({ personId, personName, initialActName = ''
               <button
                 key={s}
                 onClick={() => quickSuggest(s)}
-                className="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/15 active:scale-95 transition-all"
+                className="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/15 "
               >
                 {s}
               </button>

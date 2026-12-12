@@ -16,6 +16,7 @@
 
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.31";
 import { resolveAppUrl } from "../../shared/appUrl.ts";
+import { TRIAL_DAYS } from "../../shared/trial.ts";
 
 const CONSTRUCT_URL = "https://www.wixapis.com/payments/platform/v1/checkout-sessions/construct";
 
@@ -79,6 +80,7 @@ Deno.serve(async (req: Request) => {
     // charge (at the discounted price) lands at the start of year 2. Individual plans
     // use a single subscription item at full price (with a 7-day free trial).
     const { PRODUCTS, UPGRADE_WINDOW_DAYS } = await import("../../shared/familyPackages.ts");
+    const { familyTotal, seatAnnual, clampPeople } = await import("../../shared/familyPricing.ts");
     const productId = String(body.productId ?? "");
     if (!PRODUCTS[productId]) {
       return new Response(JSON.stringify({ error: "Unknown product" }), { status: 400 });
@@ -102,6 +104,104 @@ Deno.serve(async (req: Request) => {
     // is charged at checkout. Price and product still come from the map above.
     const payNow = body.payNow === true;
 
+    // ONE FREE TRIAL PER ACCOUNT. A 7-day free trial is offered once: a member
+    // whose trial already ran out, was cancelled, or converted and later lapsed
+    // can only subscribe — never start a second free week. The check reads the
+    // server-written ledger, so it cannot be bypassed from the browser, and it
+    // counts only a COMPLETED checkout (status "paid"), so an abandoned checkout
+    // that was never paid does not burn the trial. `trialIncluded` stays on the
+    // row after a trial converts to a paid subscription, so a member who used
+    // their trial and then cancelled is still recognized as having used it.
+    if (product.trial === true && !payNow) {
+      const priorPurchases = await base44.asServiceRole.entities.Base44Purchase.filter({
+        appUserId: appUser.id,
+        status: "paid",
+      });
+      const trialAlreadyUsed = (priorPurchases ?? []).some(
+        (p: any) => p.trialIncluded === true || !!p.trialEndDate,
+      );
+      if (trialAlreadyUsed) {
+        console.log("create-checkout: trial already used, pay-only", { userId: appUser.id });
+        return new Response(
+          JSON.stringify({
+            error: "trial_used",
+            message: "Your free trial has already been used. Choose a plan to continue.",
+          }),
+          { status: 409, headers: { "Content-Type": "application/json" } },
+        );
+      }
+    }
+
+    // ONE LIVE SUBSCRIPTION PER PLAN. Every checkout creates its OWN subscription at
+    // Base44 Payments, so a second checkout for a plan the member already holds is a
+    // second charge on the card — and another one at every renewal. This is exactly
+    // what put three live annual subscriptions on one account (three checkouts a few
+    // minutes apart on the same day), so the same plan is refused here. A DIFFERENT
+    // plan (upgrade, downgrade, family) is allowed: the webhook stops the superseded
+    // subscription as soon as the new one is confirmed.
+    const myPurchases = await base44.asServiceRole.entities.Base44Purchase.filter({
+      appUserId: appUser.id,
+      status: "paid",
+    });
+    const alreadyActive = (myPurchases ?? []).some((p: any) => {
+      if (p.productId !== productId) return false;
+      if (!p.subscriptionId) return false;
+      if (p.autoRenew === false) return false;
+      const subStatus = String(p.subscriptionStatus ?? "").toUpperCase();
+      if (subStatus === "CANCELED" || subStatus === "ENDED") return false;
+      // A running trial IS this same plan already sold. Paying for it early is the
+      // one exception: that replaces the trial instead of adding a second plan.
+      const trialRunning = !!p.trialEndDate && new Date(p.trialEndDate).getTime() > Date.now();
+      if (trialRunning && payNow) return false;
+      return true;
+    });
+    if (alreadyActive) {
+      console.log("create-checkout: plan already active, refusing a second subscription", {
+        userId: appUser.id,
+        productId,
+      });
+      return new Response(
+        JSON.stringify({
+          error: "already_subscribed",
+          message:
+            "This plan is already active on your account and renews automatically. There is nothing to buy.",
+        }),
+        { status: 409, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    // A checkout that was opened and never finished must not be opened again — a
+    // double click or a second tab used to create a second subscription. The member
+    // finishes the session already waiting for them instead.
+    const pendingSame = await base44.asServiceRole.entities.Base44Purchase.filter({
+      appUserId: appUser.id,
+      status: "pending",
+      productId,
+    });
+    const checkoutStillOpen = (pendingSame ?? []).some(
+      (p: any) => Date.now() - new Date(p.created_date).getTime() < 60 * 60 * 1000,
+    );
+    if (checkoutStillOpen) {
+      console.log("create-checkout: checkout already open for this plan", { userId: appUser.id, productId });
+      return new Response(
+        JSON.stringify({
+          error: "checkout_in_progress",
+          message:
+            "A checkout for this plan is already open. Finish it in the other tab, or try again in an hour.",
+        }),
+        { status: 409, headers: { "Content-Type": "application/json" } },
+      );
+    }
+
+    // Family Vault: the buyer picks how many people to add (bounded 1..100) and the
+    // price is computed here from that count — the browser never sends an amount.
+    // `quantity` on the purchase row carries the seat count, so the webhook can
+    // grant one pass per person and spot the six-person lifetime threshold.
+    const family = product.family;
+    // A seat pack is the same idea for someone who already has access of their
+    // own: they pay only for the people they add.
+    const seats = product.seats;
+    const familyPeople = family || seats ? clampPeople(body.seats) : 0;
+
     // Lifetime upgrades are charged at full price — no discount is applied to
     // prior recurring payments. The client may still send isUpgrade, but it no
     // longer affects pricing.
@@ -114,7 +214,45 @@ Deno.serve(async (req: Request) => {
     let cartItems;
     let checkoutAmount;
 
-    if (isLifetime) {
+    if (family) {
+      // One item priced for the whole family: your own cost (base plan, or $0 once the
+      // family reaches six connections) + the first connection at that same rate + the
+      // per-person price for each one after (annual), or three years of that total + $2
+      // (lifetime). The family is a single checkout, so every seat is on the same tier.
+      const who = familyPeople + 1;
+      const total = familyTotal(family.tier, familyPeople, family.lifetime === true);
+      const familyItem: Record<string, unknown> = {
+        name: `${productName} — ${who} people`,
+        quantity: 1,
+        price: total.toFixed(2),
+      };
+      if (!family.lifetime) {
+        familyItem.subscriptionInfo = {
+          subscriptionSettings: { frequency: product.frequency },
+          title: `${product.title} — ${who} people`,
+          description: `Annual Family Vault for ${who} people — renews each year at the same amount.`,
+        };
+      }
+      cartItems = [familyItem];
+      checkoutAmount = total;
+    } else if (seats) {
+      // Seat pack: people × per-person price, no base plan (the buyer's own seat
+      // is already covered by the pass or subscription they hold).
+      const total = seatAnnual(seats.tier, familyPeople);
+      cartItems = [
+        {
+          name: `${productName} — ${familyPeople} ${familyPeople === 1 ? "person" : "people"}`,
+          quantity: 1,
+          price: total.toFixed(2),
+          subscriptionInfo: {
+            subscriptionSettings: { frequency: product.frequency },
+            title: `${product.title} — ${familyPeople} ${familyPeople === 1 ? "person" : "people"}`,
+            description: `Annual seats for ${familyPeople} ${familyPeople === 1 ? "person" : "people"} — renews each year at the same amount.`,
+          },
+        },
+      ];
+      checkoutAmount = total;
+    } else if (isLifetime) {
       // One-time charge — no subscriptionInfo, no renewal, permanent access.
       cartItems = [{ name: productName, quantity, price }];
       checkoutAmount = parseFloat(price) * quantity;
@@ -145,7 +283,7 @@ Deno.serve(async (req: Request) => {
         subscriptionSettings: {
           frequency: product.frequency,
           ...(product.interval ? { interval: product.interval } : {}),
-          ...(product.trial && !payNow ? { freeTrialPeriod: { frequency: "DAY", interval: 7 } } : {}),
+          ...(product.trial && !payNow ? { freeTrialPeriod: { frequency: "DAY", interval: TRIAL_DAYS } } : {}),
         },
         title: product.title,
         description: product.description,
@@ -211,16 +349,17 @@ Deno.serve(async (req: Request) => {
       productName,
       // Persist the validated quantity so the webhook's grant can award the RIGHT count
       // (seats/credits/items) for a multi-unit purchase — the grant runs later from this row and has
-      // no other authoritative count. (Fixed-entitlement plans keep quantity 1.)
-      quantity,
+      // no other authoritative count. For a family plan this is the number of additional people.
+      // (Fixed-entitlement plans keep quantity 1.)
+      quantity: family || seats ? familyPeople : quantity,
       // Charged total (unit price × quantity), so the record matches what Wix charged.
       amount: checkoutAmount.toFixed(2),
-      // What the card is charged today: nothing on a 7-day trial, the full price
+      // What the card is charged today: nothing on a 10-day trial, the full price
       // otherwise. The webhook validates the approved order's total against this,
       // because a trial's order is zero while its recurring price is not.
       amountDueNow: product.trial === true && !payNow ? "0.00" : checkoutAmount.toFixed(2),
       currency,
-      // Did this checkout carry the 7-day free trial? Only a trial plan the buyer
+      // Did this checkout carry the 10-day free trial? Only a trial plan the buyer
       // did NOT choose to pay today does. The webhook reads this to decide whether
       // the purchase is a running trial (expires on day 8) or a paid plan, so a
       // member who pays up front is never treated as being on a trial.

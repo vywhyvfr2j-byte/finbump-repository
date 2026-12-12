@@ -5,13 +5,14 @@ import TopNav from '@/components/TopNav';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Plus, X, Bell, BellOff, Search, Heart } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import PartnerPersonCard from '@/components/people/PartnerPersonCard';
 import PersonProfilePanel from '@/components/people/PersonProfilePanel';
 import PeopleBubbles from '@/components/people/PeopleBubbles';
 import PeoplePetsSection from '@/components/people/PeoplePetsSection';
+import BirthdayInput from '@/components/people/BirthdayInput';
 import GoogleContactsSync from '@/components/people/GoogleContactsSync';
 import OutlookContactsSync from '@/components/people/OutlookContactsSync';
 import VCardImport from '@/components/people/VCardImport';
@@ -42,6 +43,7 @@ export default function People() {
   const [query, setQuery] = useState('');
   const [rememberingOnly, setRememberingOnly] = useState(false);
   const [name, setName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [preferredName, setPreferredName] = useState('');
   const [relation, setRelation] = useState(relationFilter || 'other');
   const [birthday, setBirthday] = useState('');
@@ -61,7 +63,7 @@ export default function People() {
   );
   const relationInfo = (key) => RELATIONS.find((r) => r.key === key) || RELATIONS[4];
   const searchList = query.trim()
-    ? list.filter((p) => (p.name + ' ' + (p.preferredName || '')).toLowerCase().includes(query.trim().toLowerCase()))
+    ? list.filter((p) => (p.name + ' ' + (p.lastName || '') + ' ' + (p.preferredName || '')).toLowerCase().includes(query.trim().toLowerCase()))
     : list;
   const [selectedId, setSelectedId] = useState('');
 
@@ -80,7 +82,7 @@ export default function People() {
 
   const handleAdd = () => {
     if (!name.trim()) return;
-    const id = addPerson({ name: name.trim(), preferredName: preferredName.trim(), relation, birthday, anniversary, notes: notes.trim(), zipCode: zipCode.trim() });
+    const id = addPerson({ name: name.trim(), lastName: lastName.trim(), preferredName: preferredName.trim(), relation, birthday, anniversary, notes: notes.trim(), zipCode: zipCode.trim() });
     const reminderDays = reminderOn
       ? reminderDaysStr.split(',').map((d) => Number(d.trim())).filter((d) => !Number.isNaN(d))
       : [];
@@ -90,7 +92,7 @@ export default function People() {
     if (anniversary) {
       addEvent({ name: `${name.trim()}'s Anniversary`, date: nextOccurrence(anniversary), type: 'anniversary', note: '', relation, personId: id, reminderDays });
     }
-    setName(''); setPreferredName(''); setRelation(relationFilter || 'other');
+    setName(''); setLastName(''); setPreferredName(''); setRelation(relationFilter || 'other');
     setBirthday(''); setAnniversary(''); setNotes(''); setZipCode('');
     setReminderOn(true); setReminderDaysStr('30,7,3');
     setAdding(false);
@@ -106,7 +108,7 @@ export default function People() {
   const ideasLink = partner ? `/ideas?person=${partner.id}` : '/ideas';
 
   return (
-    <div className="min-h-[100dvh] bg-background max-w-[440px] mx-auto pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]">
+    <div className="min-h-[100dvh] bg-background max-w-[440px] sm:max-w-[600px] lg:max-w-[680px] mx-auto pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]">
       <TopNav
         title={t('people.title')}
         subtitle={tabFilter ? relationInfo(tabFilter).label : t('people.everyoneYouTrack')}
@@ -128,21 +130,21 @@ export default function People() {
           <button
             type="button"
             onClick={() => setViewMode('people')}
-            className={`flex-1 h-10 rounded-xl text-sm font-medium transition-colors ${viewMode === 'people' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
+            className={`flex-1 h-10 rounded-xl text-sm font-medium  ${viewMode === 'people' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
           >
             {t('people.peopleView')}
           </button>
           <button
             type="button"
             onClick={() => setViewMode('gifts')}
-            className={`flex-1 h-10 rounded-xl text-sm font-medium transition-colors ${viewMode === 'gifts' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
+            className={`flex-1 h-10 rounded-xl text-sm font-medium  ${viewMode === 'gifts' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
           >
             {t('people.giftsView')}
           </button>
           <button
             type="button"
             onClick={() => setViewMode('photos')}
-            className={`flex-1 h-10 rounded-xl text-sm font-medium transition-colors ${viewMode === 'photos' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
+            className={`flex-1 h-10 rounded-xl text-sm font-medium  ${viewMode === 'photos' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
           >
             {t('people.photosView')}
           </button>
@@ -160,35 +162,35 @@ export default function People() {
               <button
                 type="button"
                 onClick={() => setSetupMode('manual')}
-                className={`h-10 rounded-xl text-xs font-medium border transition-colors ${setupMode === 'manual' ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`}
+                className={`h-10 rounded-xl text-xs font-medium border  ${setupMode === 'manual' ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`}
               >
                 {t('people.setupManual')}
               </button>
               <button
                 type="button"
                 onClick={() => setSetupMode('pair')}
-                className={`h-10 rounded-xl text-xs font-medium border transition-colors ${setupMode === 'pair' ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`}
+                className={`h-10 rounded-xl text-xs font-medium border  ${setupMode === 'pair' ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`}
               >
                 {t('people.pairWithCode')}
               </button>
               <button
                 type="button"
                 onClick={() => setSetupMode('google')}
-                className={`h-10 rounded-xl text-xs font-medium border transition-colors ${setupMode === 'google' ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`}
+                className={`h-10 rounded-xl text-xs font-medium border  ${setupMode === 'google' ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`}
               >
                 {t('people.syncGoogle')}
               </button>
               <button
                 type="button"
                 onClick={() => setSetupMode('outlook')}
-                className={`h-10 rounded-xl text-xs font-medium border transition-colors ${setupMode === 'outlook' ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`}
+                className={`h-10 rounded-xl text-xs font-medium border  ${setupMode === 'outlook' ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`}
               >
                 {t('people.syncOutlook')}
               </button>
               <button
                 type="button"
                 onClick={() => setSetupMode('file')}
-                className={`h-10 rounded-xl text-xs font-medium border transition-colors ${setupMode === 'file' ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`}
+                className={`h-10 rounded-xl text-xs font-medium border  ${setupMode === 'file' ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent border-border text-muted-foreground'}`}
               >
                 {t('people.importFile')}
               </button>
@@ -203,23 +205,24 @@ export default function People() {
               <VCardImport />
             ) : (
             <div className="space-y-2.5">
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('people.name')} aria-label={t('people.name')} className="h-11" autoFocus />
+            <div className="grid grid-cols-2 gap-2.5">
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('people.name')} aria-label={t('people.name')} className="h-11" autoFocus />
+              <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Last name (optional)" aria-label="Last name" className="h-11" />
+            </div>
             <Input value={preferredName} onChange={(e) => setPreferredName(e.target.value)} placeholder={t('people.preferredNameOptional')} aria-label={t('people.preferredName')} className="h-11" />
-            <Select value={relation} onValueChange={setRelation}>
-              <SelectTrigger className="h-11">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {RELATIONS.filter((r) => r.key !== 'partner').map((r) => (
-                  <SelectItem key={r.key} value={r.key}>
-                    {r.emoji} {r.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <ResponsiveSelect
+              value={relation}
+              onValueChange={setRelation}
+              options={RELATIONS.filter((r) => r.key !== 'partner').map((r) => ({
+                value: r.key,
+                label: `${r.emoji} ${r.label}`,
+              }))}
+              ariaLabel="Relationship"
+              className="h-11"
+            />
             <label className="block space-y-1.5">
               <span className="text-xs font-medium text-muted-foreground pl-1 block">{t('people.birthdayLabel')}</span>
-              <Input type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} className="h-11" />
+              <BirthdayInput value={birthday} onChange={setBirthday} />
             </label>
             <label className="block space-y-1.5">
               <span className="text-xs font-medium text-muted-foreground pl-1 block">{t('people.anniversaryLabel')}</span>
@@ -258,14 +261,14 @@ export default function People() {
             <button
               type="button"
               onClick={() => setRememberingOnly(false)}
-              className={`h-9 px-3 rounded-full text-xs font-medium transition-colors ${!rememberingOnly ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}
+              className={`h-9 px-3 rounded-full text-xs font-medium  ${!rememberingOnly ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}
             >
               Everyone
             </button>
             <button
               type="button"
               onClick={() => setRememberingOnly(true)}
-              className={`flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-medium transition-colors ${rememberingOnly ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}
+              className={`flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-medium  ${rememberingOnly ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}
             >
               <Heart size={13} /> Remembrance ({rememberingCount})
             </button>
@@ -300,7 +303,7 @@ export default function People() {
             with its own add-a-pet form (name, type, birthday). */}
         <PeoplePetsSection pets={pets} onAddPet={addPet} onAddEvent={addEvent} />
 
-        <Link to={ideasLink} className="flex items-center justify-center gap-2 w-full h-11 rounded-2xl bg-primary/10 text-primary font-medium text-sm hover:bg-primary/15 transition-colors mb-4">
+        <Link to={ideasLink} className="flex items-center justify-center gap-2 w-full h-11 rounded-2xl bg-primary/10 text-primary font-medium text-sm hover:bg-primary/15  mb-4">
           <KsIdeas size={18} /> {t('people.ideas')}
         </Link>
 

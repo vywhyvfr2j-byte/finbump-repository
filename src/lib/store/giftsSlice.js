@@ -19,7 +19,14 @@ export function useGiftsSlice({ setState, entities, refs, toast }) {
     const g = giftIdeasRef.current.find((x) => x.id === id);
     if (!g) return;
     const purchased = !g.purchased;
-    const patch = { purchased, purchasedAt: purchased ? new Date().toISOString() : null };
+    // Buying a gift locks in what it cost, so the amount comes off that person's
+    // budget and the holiday total the moment it is ticked. The planned budget is
+    // the starting figure; the cost field on the gift corrects it.
+    const patch = {
+      purchased,
+      purchasedAt: purchased ? new Date().toISOString() : null,
+      ...(purchased && g.actualCost == null && g.budget != null ? { actualCost: g.budget } : {}),
+    };
     setState((s) => ({ ...s, giftIdeas: s.giftIdeas.map((x) => (x.id === id ? { ...x, ...patch } : x)) }));
     entities.GiftIdea.update(id, patch);
   }, []);
@@ -34,6 +41,8 @@ export function useGiftsSlice({ setState, entities, refs, toast }) {
       patch = { gifted: true, giftedAt: new Date().toISOString() };
     } else {
       patch = { purchased: true, purchasedAt: new Date().toISOString() };
+      // Same as the tick: the item's cost is recorded as it is bought.
+      if (g.actualCost == null && g.budget != null) patch.actualCost = g.budget;
     }
     setState((s) => ({ ...s, giftIdeas: s.giftIdeas.map((x) => (x.id === id ? { ...x, ...patch } : x)) }));
     entities.GiftIdea.update(id, patch);

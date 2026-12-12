@@ -9,7 +9,7 @@ import RememberedList from '@/components/remembering/RememberedList';
 // away or left their life. Each date rolls forward every year and nudges a few
 // days early through the notification feed.
 export default function Remembering() {
-  const { people = [], pets = [], updatePerson, updatePet } = useKeepsake();
+  const { people = [], pets = [], addPerson, updatePerson, updatePet } = useKeepsake();
   const [editing, setEditing] = useState(null);
   const [saved, setSaved] = useState('');
 
@@ -60,7 +60,8 @@ export default function Remembering() {
       remembranceLeadDays: entry.leadDays,
       remembrancePhotos: entry.photos || [],
     };
-    if (entry.kind === 'pet') updatePet(entry.id, patch);
+    if (entry.isNew) addPerson({ name: entry.name, ...patch });
+    else if (entry.kind === 'pet') updatePet(entry.id, patch);
     else updatePerson(entry.id, patch);
     setEditing(null);
     setSaved(`${entry.name} is in your remembrance dates.`);

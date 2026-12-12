@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { base44 } from '@/api/base44Client';
 import { clearAppCaches } from '@/lib/appCache';
@@ -73,6 +73,13 @@ export default function AccountDeletion() {
             <Trash2 size={16} /> Delete account
           </Button>
         </AlertDialogTrigger>
+        <p className="text-center text-xs text-muted-foreground">
+          Prefer email?{" "}
+          <Link to="/delete-account" className="text-primary hover:underline">
+            Request deletion of some or all data
+          </Link>
+          .
+        </p>
       </div>
 
       <AlertDialogContent>

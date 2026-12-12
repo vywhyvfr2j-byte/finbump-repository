@@ -21,7 +21,7 @@ export default function HistoryPanel() {
       <div className="flex bg-secondary/60 rounded-xl p-1 mb-4">
         <button
           onClick={() => setView('list')}
-          className={`flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg text-sm font-medium transition-colors ${
+          className={`flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg text-sm font-medium  ${
             view === 'list' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'
           }`}
         >
@@ -30,7 +30,7 @@ export default function HistoryPanel() {
         </button>
         <button
           onClick={() => setView('chart')}
-          className={`flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg text-sm font-medium transition-colors ${
+          className={`flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg text-sm font-medium  ${
             view === 'chart' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'
           }`}
         >

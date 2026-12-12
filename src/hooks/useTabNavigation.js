@@ -25,7 +25,7 @@ export default function useTabNavigation() {
       if (currentTab === to) {
         setActiveTab(to);
         if (currentPath === to) {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0 });
           return;
         }
         resetTabStack(to, to);
@@ -38,7 +38,7 @@ export default function useTabNavigation() {
       // is untouched, so every other tab keeps its place in parallel.
       const targetPath = recallTabPlace(to) || to;
       if (targetPath === currentPath) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0 });
         return;
       }
 

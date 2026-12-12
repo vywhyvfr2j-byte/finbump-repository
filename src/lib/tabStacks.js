@@ -23,6 +23,9 @@ export function tabForPath(pathname) {
   if (root) return root;
 
   if (path.startsWith('/acts/')) return '/acts';
+  // Creating an act belongs to the Acts tab. Without this it was filed under
+  // whichever tab was last active, so Explore could resume on the Add Act page.
+  if (path === '/add-act') return '/acts';
   if (path.startsWith('/profile/')) return '/profile';
   if (path.startsWith('/calendar/')) return '/calendar';
   if (path === '/find-it' || path.startsWith('/find-it/')) return '/find-it';

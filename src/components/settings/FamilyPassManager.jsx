@@ -3,14 +3,17 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
-import { Gift, Ticket, Copy, Share2, Sparkles, Calendar, Wand2 } from 'lucide-react';
+import { Gift, Ticket, Copy, Share2, Calendar, Wand2 } from 'lucide-react';
 import FamilyPassWizard from './FamilyPassWizard';
+import OwnFamilyGroup from '@/components/billing/OwnFamilyGroup';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
 // Shown to purchasers who bought a family package. Lets them generate
 // shareable annual pass codes and see their remaining credits.
-// Also includes a redemption field for recipients who received a code.
-export default function FamilyPassManager({ user, onPlanChanged }) {
+// Also includes a redemption field for recipients who received a code, and —
+// for anyone who already has access but hosts no group yet — the way to start
+// a family group of their own, paying only for the people they add.
+export default function FamilyPassManager({ user, canHost = false, seatsManaged = false, tier = 'premium', onCheckout, loading = false, onPlanChanged }) {
   const { t } = useI18n();
   const [credits, setCredits] = useState({ annual: user?.passCreditsAnnual || 0 });
   const [label, setLabel] = useState('');
@@ -135,8 +138,9 @@ export default function FamilyPassManager({ user, onPlanChanged }) {
         </div>
       </div>
 
-      {/* Share passes — only for purchasers with credits */}
-      {hasCredits && (
+      {/* Share passes — only for purchasers with credits. When the seat manager
+          is on screen it owns inviting members, so this block steps aside. */}
+      {hasCredits && !seatsManaged && (
         <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
           <div className="flex items-center gap-2">
             <Gift size={18} />
@@ -219,18 +223,10 @@ export default function FamilyPassManager({ user, onPlanChanged }) {
         </div>
       )}
 
-      {/* Info for non-purchasers */}
-      {!hasCredits && (
-        <div className="rounded-2xl bg-secondary/40 border border-border p-4 space-y-2">
-          <div className="flex items-center gap-2">
-            <Sparkles size={16} />
-            <p className="font-display text-sm font-semibold">Want to share Premium?</p>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Upgrade to a Family Package to get shareable passes for your friends and family —
-            up to 4 annual passes included.
-          </p>
-        </div>
+      {/* Someone who has access of their own but no passes to hand out can host
+          a group of their own — they pay only for the people they add. */}
+      {!hasCredits && canHost && (
+        <OwnFamilyGroup tier={tier} onCheckout={onCheckout} loading={loading} />
       )}
     </div>
   );

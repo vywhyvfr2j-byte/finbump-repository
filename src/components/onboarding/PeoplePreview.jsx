@@ -19,7 +19,7 @@ export default function PeoplePreview() {
   return (
     <div
       aria-hidden="true"
-      className="rounded-3xl border border-border bg-card overflow-hidden shadow-card select-none pointer-events-none"
+      className="rounded-3xl border border-border bg-card overflow-hidden shadow-card pointer-events-none"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-4 pb-2">

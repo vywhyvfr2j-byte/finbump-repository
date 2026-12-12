@@ -1,42 +1,24 @@
 import React, { useState } from 'react';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { useToast } from '@/components/ui/use-toast';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Sparkles } from 'lucide-react';
-import { sortPeopleForPicker } from '@/lib/peopleConstants';
+import { defaultPersonId } from '@/lib/peopleConstants';
+import ContactSelect from '@/components/people/ContactSelect';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
 // Maps template English names to i18n keys for display.
 const TEMPLATE_NAME_KEYS = {
-  'Check in by text': 'acts.template.checkInByText',
-  'Ask about their day': 'acts.template.askAboutDay',
-  'Give a sincere compliment': 'acts.template.giveCompliment',
-  'Cook their favorite meal': 'acts.template.cookMeal',
-  'Plan a date night': 'acts.template.planDateNight',
-  'Write a handwritten note': 'acts.template.writeNote',
   'Send a thinking-of-you message': 'acts.template.sendThinkingMessage',
-  'Bring them coffee or tea': 'acts.template.bringCoffee',
-  'Plan a small surprise': 'acts.template.planSurprise',
-  'Say thank you for something specific': 'acts.template.sayThankYou',
-  'Give them a hug (no reason)': 'acts.template.giveHug',
-  'Listen without fixing': 'acts.template.listenWithoutFixing',
+  'Ask about their day': 'acts.template.askAboutDay',
 };
 
-// Common support-act templates. Pick one, then pick a contact — the act is
-// only added once both are chosen.
+// Two defaults only — one general act and one daily one — so creating an act is
+// a couple of taps instead of a catalogue to read through. A longer list can be
+// written from scratch, and custom acts are still saved for the day.
 export const ACT_TEMPLATES = [
-  { name: 'Check in by text', emoji: '✉️', tag: 'weekly', intervalDays: 7 },
-  { name: 'Ask about their day', emoji: '💭', tag: 'daily', intervalDays: 1 },
-  { name: 'Give a sincere compliment', emoji: '💛', tag: 'daily', intervalDays: 1 },
-  { name: 'Cook their favorite meal', emoji: '🍷', tag: 'weekly', intervalDays: 7 },
-  { name: 'Plan a date night', emoji: '🌙', tag: 'special', intervalDays: 30 },
-  { name: 'Write a handwritten note', emoji: '✨', tag: 'weekly', intervalDays: 7 },
   { name: 'Send a thinking-of-you message', emoji: '🤍', tag: 'weekly', intervalDays: 7 },
-  { name: 'Bring them coffee or tea', emoji: '☕', tag: 'daily', intervalDays: 1 },
-  { name: 'Plan a small surprise', emoji: '🎁', tag: 'special', intervalDays: 30 },
-  { name: 'Say thank you for something specific', emoji: '🤲', tag: 'weekly', intervalDays: 7 },
-  { name: 'Give them a hug (no reason)', emoji: '🤗', tag: 'daily', intervalDays: 1 },
-  { name: 'Listen without fixing', emoji: '👂', tag: 'weekly', intervalDays: 7 },
+  { name: 'Ask about their day', emoji: '💭', tag: 'daily', intervalDays: 1 },
 ];
 
 // Custom act templates persist for the day in localStorage and clear out
@@ -71,7 +53,8 @@ export default function ActTemplates() {
   const { t } = useI18n();
   const tplName = (name) => TEMPLATE_NAME_KEYS[name] ? t(TEMPLATE_NAME_KEYS[name]) : name;
   const [pendingTemplate, setPendingTemplate] = useState('');
-  const [personId, setPersonId] = useState('');
+  // Partner/spouse is preselected — most acts are for them.
+  const [personId, setPersonId] = useState(() => defaultPersonId(people));
   const [isCustom, setIsCustom] = useState(false);
   const [customName, setCustomName] = useState('');
   const [customInterval, setCustomInterval] = useState(7);
@@ -84,8 +67,8 @@ export default function ActTemplates() {
 
   const existingNames = new Set(acts.map((a) => a.name.toLowerCase()));
 
-  const commit = (tplName, pId) => {
-    const tpl = ACT_TEMPLATES.find((t) => t.name === tplName) || customTemplates.find((t) => t.name === tplName);
+  const commit = (templateName, pId) => {
+    const tpl = ACT_TEMPLATES.find((t) => t.name === templateName) || customTemplates.find((t) => t.name === templateName);
     if (!tpl) return;
     const matchedPerson = people.find((p) => p.id === pId);
     // Prevent duplicates: skip if an act with the same name already exists
@@ -183,46 +166,58 @@ export default function ActTemplates() {
       <div className="flex items-center gap-1.5">
         <Sparkles size={14} className="text-primary" />
         <p className="text-xs font-medium text-muted-foreground">
-          {isCustom ? t('acts.templates.customPrompt') : pendingTemplate ? t('acts.templates.chooseContact') : t('acts.templates.prompt')}
+          {isCustom
+            ? t('acts.templates.customPrompt')
+            : pendingTemplate
+              ? t('acts.templates.chooseContact')
+              : personId
+                ? t('acts.templates.chooseAct')
+                : t('acts.templates.prompt')}
         </p>
       </div>
       <div className="flex flex-col gap-2">
-        <Select value={pendingTemplate} onValueChange={handleTemplateSelect}>
-          <SelectTrigger className="h-10 w-full">
-            <SelectValue placeholder={t('acts.templates.chooseTemplate')} />
-          </SelectTrigger>
-          <SelectContent>
-            {ACT_TEMPLATES.map((tpl) => {
+        <ContactSelect
+          people={people}
+          value={personId}
+          onChange={handlePersonSelect}
+          placeholder={t('acts.templates.chooseContactPlaceholder')}
+          className="h-10"
+        />
+        <ResponsiveSelect
+          value={pendingTemplate}
+          onValueChange={handleTemplateSelect}
+          options={[
+            ...ACT_TEMPLATES.map((tpl) => {
               const exists = existingNames.has(tpl.name.toLowerCase());
-              return (
-                <SelectItem key={tpl.name} value={tpl.name} disabled={exists}>
-                  <span className="mr-1.5">{tpl.emoji}</span>
-                  {tplName(tpl.name)}
-                  {exists && <span className="ml-1.5 text-[10px] text-muted-foreground/60">{t('acts.templates.added')}</span>}
-                </SelectItem>
-              );
-            })}
-            {customTemplates
+              return {
+                value: tpl.name,
+                disabled: exists,
+                label: (
+                  <>
+                    <span className="mr-1.5">{tpl.emoji}</span>
+                    {tplName(tpl.name)}
+                    {exists && <span className="ml-1.5 text-[10px] text-muted-foreground/60">{t('acts.templates.added')}</span>}
+                  </>
+                ),
+              };
+            }),
+            ...customTemplates
               .filter((t) => !ACT_TEMPLATES.some((p) => p.name === t.name))
-              .map((tpl) => (
-                <SelectItem key={`custom-${tpl.name}`} value={tpl.name}>
-                  <span className="mr-1.5">{tpl.emoji}</span>
-                  {tpl.name}
-                </SelectItem>
-              ))}
-            <SelectItem value="__custom__">{t('acts.templates.addOwn')}</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={personId} onValueChange={handlePersonSelect}>
-          <SelectTrigger className="h-10 w-full">
-            <SelectValue placeholder={t('acts.templates.chooseContactPlaceholder')} />
-          </SelectTrigger>
-          <SelectContent>
-            {sortPeopleForPicker(people).map((p) => (
-              <SelectItem key={p.id} value={p.id}>{displayPerson(p)}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+              .map((tpl) => ({
+                value: tpl.name,
+                label: (
+                  <>
+                    <span className="mr-1.5">{tpl.emoji}</span>
+                    {tpl.name}
+                  </>
+                ),
+              })),
+            { value: '__custom__', label: t('acts.templates.addOwn') },
+          ]}
+          placeholder={t('acts.templates.chooseTemplate')}
+          ariaLabel={t('acts.templates.chooseTemplate')}
+          className="h-10 w-full"
+        />
       </div>
       {pendingTemplate && !isCustom && (
         <div className="rounded-xl border border-border bg-card p-3 space-y-2.5">
@@ -237,7 +232,7 @@ export default function ActTemplates() {
               <button
                 key={opt.days}
                 onClick={() => setTplInterval(opt.days)}
-                className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                className={`px-2.5 py-1 rounded-full text-xs font-medium  ${
                   tplInterval === opt.days ? 'bg-foreground text-background' : 'bg-secondary text-secondary-foreground'
                 }`}
               >
@@ -309,7 +304,7 @@ export default function ActTemplates() {
               <button
                 key={opt.days}
                 onClick={() => setCustomInterval(opt.days)}
-                className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                className={`px-2.5 py-1 rounded-full text-xs font-medium  ${
                   customInterval === opt.days ? 'bg-foreground text-background' : 'bg-secondary text-secondary-foreground'
                 }`}
               >
@@ -320,7 +315,7 @@ export default function ActTemplates() {
           <button
             onClick={saveCustomAct}
             disabled={!customName.trim()}
-            className="w-full h-9 rounded-md bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50 hover:bg-primary/90 transition-colors"
+            className="w-full h-9 rounded-md bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50 hover:bg-primary/90 "
           >
             {t('acts.templates.save')}
           </button>

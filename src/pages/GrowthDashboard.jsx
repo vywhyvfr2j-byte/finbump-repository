@@ -5,6 +5,7 @@ import PageSkeleton from '@/components/PageSkeleton';
 import GrowthStats from '@/components/growth/GrowthStats';
 import RetentionPanel from '@/components/growth/RetentionPanel';
 import SubscriptionsPanel from '@/components/growth/SubscriptionsPanel';
+import CircleNudgePanel from '@/components/growth/CircleNudgePanel';
 import PurchaseFailuresPanel from '@/components/growth/PurchaseFailuresPanel';
 import UnavailableSourcesPanel from '@/components/growth/UnavailableSourcesPanel';
 
@@ -61,6 +62,7 @@ export default function GrowthDashboard() {
             <RetentionPanel daily={data.activity?.daily || []} />
             <PurchaseFailuresPanel failures={data.failures} />
             <SubscriptionsPanel subscriptions={data.subscriptions} />
+            <CircleNudgePanel />
             <UnavailableSourcesPanel />
           </>
         )}

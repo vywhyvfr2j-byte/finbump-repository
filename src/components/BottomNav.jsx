@@ -6,6 +6,7 @@ import { useKeepsake } from '@/lib/keepsakeStore';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import FbIcon from '@/components/icons/FbIcon';
 import useTabNavigation from '@/hooks/useTabNavigation';
+import { isNativeApp } from '@/lib/nativeApp';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const PARTNER_RELATION_KEYS = {
@@ -19,6 +20,7 @@ const NAV_LABEL_KEYS = {
   'Home': 'nav.home',
   'Calendar': 'nav.calendar',
   'Explore': 'nav.explore',
+  'No Ugh': 'nav.echoWords',
   'My Profile': 'nav.myProfile',
   'Who You Love': 'nav.whoYouLove',
   'Groups': 'nav.groups',
@@ -83,7 +85,7 @@ export default function BottomNav() {
   };
 
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 z-40 w-full max-w-[440px] bg-card/90 backdrop-blur-lg border-t border-border">
+    <nav className={`fixed bottom-0 left-1/2 -translate-x-1/2 z-40 w-full max-w-[440px] sm:max-w-[600px] lg:max-w-[680px] bg-card border-t border-border${isNativeApp() ? ' ks-safe-x' : ''}`}>
       <TooltipProvider delayDuration={250}>
         {/* Every tab is one equal slice of the bar, and the slice IS the whole
             target: the link stretches the full height of the bar (safe-area
@@ -100,7 +102,7 @@ export default function BottomNav() {
                     to={to}
                     end={to === '/'}
                     onClick={(event) => handleTabClick(event, to)}
-                    className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] rounded-lg transition-colors duration-200 touch-manipulation active:scale-95 ${
+                    className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] rounded-lg ${
                       active ? 'bg-primary/10' : 'hover:bg-secondary/40'
                     }`}
                   >
@@ -109,17 +111,17 @@ export default function BottomNav() {
                         name={fbIcon}
                         style="color"
                         size={22}
-                        className={`shrink-0 pointer-events-none transition-transform duration-200 ${active ? 'scale-105' : 'opacity-60'}`}
+                        className={`shrink-0 pointer-events-none ${active ? 'scale-105' : 'opacity-60'}`}
                       />
                     ) : (
                       <Icon
                         size={20}
-                        className={`shrink-0 pointer-events-none transition-transform duration-200 ${active ? 'scale-105' : ''}`}
+                        className={`shrink-0 pointer-events-none ${active ? 'scale-105' : ''}`}
                         style={active ? { stroke: 'hsl(var(--primary))', strokeWidth: 2.4 } : undefined}
                       />
                     )}
                     <span
-                      className={`w-full text-center text-xs tracking-tight leading-[1.15] pointer-events-none transition-colors duration-200 ${
+                      className={`w-full text-center text-xs tracking-tight leading-[1.15] pointer-events-none ${
                         active ? 'text-primary font-bold' : 'text-muted-foreground font-medium'
                       }`}
                     >

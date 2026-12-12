@@ -4,10 +4,10 @@ import { useKeepsake } from '@/lib/keepsakeStore';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Trash2, ExternalLink, UserRound, Bookmark, ChevronDown } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { sortPeopleForPicker } from '@/lib/peopleConstants';
+import { sortPeopleForPicker, defaultPersonId } from '@/lib/peopleConstants';
 import { isSafeUrl } from '@/lib/giftPurchase';
 
 export default function SavedGiftItems() {
@@ -15,7 +15,8 @@ export default function SavedGiftItems() {
   const [title, setTitle] = useState('');
   const [link, setLink] = useState('');
   const [note, setNote] = useState('');
-  const [personId, setPersonId] = useState('');
+  // Partner/spouse is preselected — most saved gift ideas are for them.
+  const [personId, setPersonId] = useState(() => defaultPersonId(people));
   const [listOpen, setListOpen] = useState(true);
 
   const sortedPeople = useMemo(() => sortPeopleForPicker(people), [people]);
@@ -84,18 +85,14 @@ export default function SavedGiftItems() {
           className="min-h-[60px]"
         />
         {sortedPeople.length > 0 && (
-          <Select value={personId} onValueChange={setPersonId}>
-            <SelectTrigger className="h-11">
-              <SelectValue placeholder="Link to a person (optional)" />
-            </SelectTrigger>
-            <SelectContent>
-              {sortedPeople.map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={personId}
+            onValueChange={setPersonId}
+            options={sortedPeople.map((p) => ({ value: p.id, label: p.name }))}
+            placeholder="Link to a person (optional)"
+            ariaLabel="Link to a person"
+            className="h-11"
+          />
         )}
         <Button onClick={handleAdd} disabled={!title.trim()} className="w-full h-11 rounded-xl">
           Save item
@@ -105,7 +102,7 @@ export default function SavedGiftItems() {
       <Collapsible open={listOpen} onOpenChange={setListOpen} className="space-y-2.5">
         <CollapsibleTrigger className="flex items-center justify-between w-full text-sm font-medium text-muted-foreground py-1.5">
           <span>{savedItems.length} saved item{savedItems.length === 1 ? '' : 's'}</span>
-          <ChevronDown size={16} className={`transition-transform ${listOpen ? 'rotate-180' : ''}`} />
+          <ChevronDown size={16} className={` ${listOpen ? 'rotate-180' : ''}`} />
         </CollapsibleTrigger>
         <CollapsibleContent className="space-y-2.5">
         {savedItems.map((g) => {

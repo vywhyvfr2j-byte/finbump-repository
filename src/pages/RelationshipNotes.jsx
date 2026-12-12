@@ -49,7 +49,7 @@ export default function RelationshipNotes() {
     if (match) {
       setHighlightId(match.id);
       setTimeout(() => {
-        document.getElementById(`milestone-${match.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById(`milestone-${match.id}`)?.scrollIntoView({ behavior: 'auto', block: 'center' });
       }, 100);
     }
   }, [milestones]);
@@ -155,7 +155,7 @@ export default function RelationshipNotes() {
           </h2>
           <button
             onClick={() => { if (editingMilestoneId) resetMilestoneForm(); setAddingMilestone((v) => !v); }}
-            className="flex items-center justify-center w-11 h-11 rounded-full text-primary hover:bg-secondary/60 transition-colors"
+            className="flex items-center justify-center w-11 h-11 rounded-full text-primary hover:bg-secondary/60 "
             aria-label={t('relNotes.addMilestoneAria')}
           >
             {milestoneFormOpen ? <X size={18} /> : <Plus size={18} />}
@@ -233,7 +233,7 @@ export default function RelationshipNotes() {
               <div
                 key={m.id}
                 id={`milestone-${m.id}`}
-                className={`relative rounded-xl transition-colors ${highlightId === m.id ? 'ring-2 ring-accent bg-accent/10 -mx-2 px-2 py-1' : ''}`}
+                className={`relative rounded-xl  ${highlightId === m.id ? 'ring-2 ring-accent bg-accent/10 -mx-2 px-2 py-1' : ''}`}
               >
                 <span className="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full bg-primary ring-4 ring-primary/15" />
                 <p className="text-xs text-muted-foreground">{formatDate(m.date)}</p>
@@ -290,11 +290,11 @@ export default function RelationshipNotes() {
           </h2>
           <div className="flex items-center gap-0.5">
             {goals.length > 0 && (
-              <button onClick={handleShareGoals} className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 transition-colors" aria-label={t('relNotes.shareGoalsAria')}>
+              <button onClick={handleShareGoals} className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 " aria-label={t('relNotes.shareGoalsAria')}>
                 <Share2 size={16} />
               </button>
             )}
-            <button onClick={() => setAddingGoal((v) => !v)} className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 transition-colors" aria-label={t('relNotes.addGoalAria')}>
+            <button onClick={() => setAddingGoal((v) => !v)} className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 " aria-label={t('relNotes.addGoalAria')}>
               {addingGoal ? <X size={18} /> : <Plus size={18} />}
             </button>
           </div>
@@ -321,10 +321,10 @@ export default function RelationshipNotes() {
                   autoFocus
                   onKeyDown={(e) => e.key === 'Enter' && saveEditGoal()}
                 />
-                <Button onClick={saveEditGoal} size="icon" className="h-11 w-11 shrink-0">
+                <Button onClick={saveEditGoal} size="icon" className="h-11 w-11 shrink-0" aria-label={t('common.save')} title={t('common.save')}>
                   <Check size={16} />
                 </Button>
-                <Button onClick={() => { setEditingGoalId(null); setEditGoalTitle(''); }} variant="outline" size="icon" className="h-11 w-11 shrink-0">
+                <Button onClick={() => { setEditingGoalId(null); setEditGoalTitle(''); }} variant="outline" size="icon" className="h-11 w-11 shrink-0" aria-label={t('common.cancel')} title={t('common.cancel')}>
                   <X size={16} />
                 </Button>
               </div>

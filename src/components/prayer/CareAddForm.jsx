@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import PrivacyHint from '@/components/PrivacyHint';
+import { defaultPersonId } from '@/lib/peopleConstants';
 
 // Self-contained add form for prayer/health/other care reminders. Manages its
 // own state and calls onSave with a resolved payload + person selection.
@@ -44,7 +45,10 @@ export default function CareAddForm({ tab, availablePeople, onUpdateExisting, on
   };
   const cfg = FORM_CONFIG[tab];
   const [addMode, setAddMode] = useState('existing');
-  const [selectedPersonId, setSelectedPersonId] = useState(editPerson?.id || '');
+  // Partner/spouse is preselected — most care reminders are for them.
+  const [selectedPersonId, setSelectedPersonId] = useState(
+    editPerson?.id || defaultPersonId(availablePeople)
+  );
   const [newName, setNewName] = useState('');
   const initialPrimary = editPerson
     ? (tab === 'prayer' ? editPerson.prayerNames || '' : tab === 'health' ? editPerson.healthNotes || '' : editPerson.otherNotes || '')
@@ -97,13 +101,13 @@ export default function CareAddForm({ tab, availablePeople, onUpdateExisting, on
         <div className="flex gap-1.5">
           <button
             onClick={() => setAddMode('existing')}
-            className={`flex-1 h-9 rounded-lg text-xs font-medium transition-colors ${addMode === 'existing' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}
+            className={`flex-1 h-9 rounded-lg text-xs font-medium  ${addMode === 'existing' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}
           >
             {t('careAdd.existingPerson')}
           </button>
           <button
             onClick={() => setAddMode('new')}
-            className={`flex-1 h-9 rounded-lg text-xs font-medium transition-colors ${addMode === 'new' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}
+            className={`flex-1 h-9 rounded-lg text-xs font-medium  ${addMode === 'new' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}
           >
             {t('careAdd.someoneNew')}
           </button>
@@ -113,14 +117,17 @@ export default function CareAddForm({ tab, availablePeople, onUpdateExisting, on
         <p className="text-sm font-medium">{editPerson.name}{editPerson.kind === 'pet' ? ' 🐾' : ''}</p>
       ) : addMode === 'existing' ? (
         availablePeople.length > 0 ? (
-          <Select value={selectedPersonId} onValueChange={setSelectedPersonId}>
-            <SelectTrigger className="h-11"><SelectValue placeholder={t('careAdd.choosePerson')} /></SelectTrigger>
-            <SelectContent>
-              {availablePeople.map((p) => (
-                <SelectItem key={p.id} value={p.id}>{p.name}{p.kind === 'pet' ? ' 🐾' : ''}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={selectedPersonId}
+            onValueChange={setSelectedPersonId}
+            options={availablePeople.map((p) => ({
+              value: p.id,
+              label: `${p.name}${p.kind === 'pet' ? ' 🐾' : ''}`,
+            }))}
+            placeholder={t('careAdd.choosePerson')}
+            ariaLabel={t('careAdd.choosePerson')}
+            className="h-11"
+          />
         ) : (
           <p className="text-sm text-muted-foreground">{t('careAdd.noContacts')}</p>
         )
@@ -136,14 +143,13 @@ export default function CareAddForm({ tab, availablePeople, onUpdateExisting, on
       ) : (
         <Textarea value={primaryField} onChange={(e) => setPrimaryField(e.target.value)} placeholder={cfg.primaryPlaceholder} className="min-h-[50px]" />
       )}
-      <Select value={cadence} onValueChange={setCadence}>
-        <SelectTrigger className="h-11 flex-1"><SelectValue /></SelectTrigger>
-        <SelectContent>
-          {CADENCE_OPTIONS.map((o) => (
-            <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={cadence}
+        onValueChange={setCadence}
+        options={CADENCE_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+        ariaLabel="Reminder cadence"
+        className="h-11 flex-1"
+      />
       <div className="flex items-center gap-2">
         <span className="text-xs text-muted-foreground whitespace-nowrap">{t('careAdd.remindUntil')}</span>
         <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="h-11 flex-1" />

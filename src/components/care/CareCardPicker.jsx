@@ -24,15 +24,15 @@ export default function CareCardPicker({ careType, name, relation, notes, likes,
   const [edits, setEdits] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [extra, setExtra] = useState('');
+  const [theme, setTheme] = useState('');
   const { toast } = useToast();
   const { affiliateLinks } = useKeepsake();
   // Loaded on demand instead of with the first paint — this sheet is the only
   // place these links are ever shown.
   useEnsureEntities(['affiliateLinks']);
 
-  const generate = async (cat) => {
-    if (!name) return;
+  const generate = async (cat, themeText) => {
+    if (!name || !themeText) return;
     setLoading(true);
     setError('');
     try {
@@ -40,7 +40,7 @@ export default function CareCardPicker({ careType, name, relation, notes, likes,
         personName: name,
         occasion: careType === 'prayer' ? 'prayer support' : 'health check-in',
         relation,
-        notes: [notes, extra].filter(Boolean).join(' ').trim(),
+        notes: [notes, themeText].filter(Boolean).join(' ').trim(),
         likes: Array.isArray(likes) ? likes : [],
         category: cat,
       });
@@ -56,18 +56,22 @@ export default function CareCardPicker({ careType, name, relation, notes, likes,
     }
   };
 
-  // Auto-draft on open — the user just reviews, edits, and sends.
+  // The theme is asked for first: nothing is written until the user says what
+  // the card should be about.
   useEffect(() => {
     if (!open) return;
-    setExtra('');
+    setTheme('');
     setCategory(defaultCategory);
-    generate(defaultCategory);
+    setCards([]);
+    setError('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, careType, name]);
 
   const selectCategory = (cat) => {
     setCategory(cat);
-    generate(cat);
+    setCards([]);
+    setError('');
+    if (theme.trim()) generate(cat, theme.trim());
   };
 
   const copy = async (i) => {
@@ -93,7 +97,7 @@ export default function CareCardPicker({ careType, name, relation, notes, likes,
         <SheetHeader className="px-5 pt-5 pb-2 text-left">
           <SheetTitle className="font-display text-lg">Send {name || 'them'} a card</SheetTitle>
           <SheetDescription>
-            Auto-drafted from their {occasionLabel} — edit freely, then copy to send.
+            A card for their {occasionLabel} — tell us the theme, then edit and copy to send.
           </SheetDescription>
         </SheetHeader>
 
@@ -103,7 +107,7 @@ export default function CareCardPicker({ careType, name, relation, notes, likes,
               <button
                 key={c}
                 onClick={() => selectCategory(c)}
-                className={`px-3 h-8 rounded-full text-xs font-medium border transition-colors ${
+                className={`px-3 h-8 rounded-full text-xs font-medium border  ${
                   category === c
                     ? 'bg-primary text-primary-foreground border-primary'
                     : 'bg-card border-border text-foreground hover:bg-secondary/60'
@@ -121,23 +125,32 @@ export default function CareCardPicker({ careType, name, relation, notes, likes,
           </Button>
           <AffiliateDisclosure className="text-center" />
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <label htmlFor="care-card-theme" className="text-xs font-medium text-muted-foreground pl-1">
+              Theme of the card
+            </label>
             <div className="flex gap-2">
               <input
-                value={extra}
-                onChange={(e) => setExtra(e.target.value)}
-                placeholder="Add details to customize (e.g. recovering from knee surgery, loves coffee)…"
+                id="care-card-theme"
+                value={theme}
+                onChange={(e) => setTheme(e.target.value)}
+                placeholder="e.g. recovering from knee surgery, loves coffee…"
                 className="flex-1 h-10 px-3 rounded-xl border border-input bg-background text-sm"
               />
-              <Button size="sm" onClick={() => generate(category)} disabled={loading} className="h-10 shrink-0">
-                <RefreshCw size={14} className="mr-1.5" /> Update
+              <Button
+                size="sm"
+                onClick={() => generate(category, theme.trim())}
+                disabled={loading || !theme.trim()}
+                className="h-10 shrink-0"
+              >
+                <RefreshCw size={14} className="mr-1.5" /> {cards.length ? 'Update' : 'Write'}
               </Button>
             </div>
           </div>
 
           {loading && (
             <div className="flex items-center justify-center py-10 text-muted-foreground">
-              <RefreshCw size={16} className="animate-spin mr-2" /> Writing cards…
+              <RefreshCw size={16} className=" mr-2" /> Writing cards…
             </div>
           )}
 
@@ -171,7 +184,7 @@ export default function CareCardPicker({ careType, name, relation, notes, likes,
               <div className="flex items-center justify-center w-12 h-12 rounded-full bg-accent/15 text-accent mb-3">
                 <Sparkles size={20} />
               </div>
-              <p className="text-sm">Pick a tone above to generate cards.</p>
+              <p className="text-sm">Add a theme above, then pick a tone to write cards.</p>
             </div>
           )}
         </div>

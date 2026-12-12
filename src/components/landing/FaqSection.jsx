@@ -21,8 +21,8 @@ const FAQS = [
     a: 'Not at all. It works for a parent, a sibling, a friend, a pet — or just for you, keeping the moments you want to remember.',
   },
   {
-    q: 'What happens after the 7-day trial?',
-    a: 'The plan you chose starts on day 8. Cancel in a tap before then and you pay nothing — no email, no phone call, no retention chat.',
+    q: 'What happens after the 10-day trial?',
+    a: 'The plan you chose starts on day 11. Cancel in a tap before then and you pay nothing — no email, no phone call, no retention chat.',
   },
   {
     q: 'Can I take my data with me?',

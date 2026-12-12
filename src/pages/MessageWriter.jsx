@@ -15,8 +15,9 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useFeatureTracking } from '@/hooks/useFeatureTracking';
 import { useAIMessageLimit } from '@/hooks/useAIMessageLimit';
+import TrialLimitNotice from '@/components/trial/TrialLimitNotice';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Copy, Sparkles, MessageSquare } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import SmallGiftSuggester from '@/components/messages/SmallGiftSuggester';
@@ -126,7 +127,7 @@ export default function MessageWriter() {
   const [recipient, setRecipient] = useState('');
   const historyRef = useRef([]);
   const { toast } = useToast();
-  const { remaining, canGenerate, increment, limit, isPremium } = useAIMessageLimit();
+  const { remaining, canGenerate, increment, limit, isPremium, isTrial, paidLimit } = useAIMessageLimit();
 
   // Build a list of connected people (the partner plus everyone in the People
   // module), each tagged with the relationship category used to tailor the AI.
@@ -223,36 +224,27 @@ Style: ${cue}. (variation seed: ${seed})`;
         <p className="font-display text-sm text-muted-foreground italic">{t('msgWriter.tagline')}</p>
         <div>
           <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('msgWriter.typeLabel')}</label>
-          <Select value={type} onValueChange={setType}>
-            <SelectTrigger className="h-11">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {MESSAGE_TYPES.map((t) => (
-                <SelectItem key={t.value} value={t.value}>
-                  {t.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={type}
+            onValueChange={setType}
+            options={MESSAGE_TYPES.map((m) => ({ value: m.value, label: m.label }))}
+            ariaLabel={t('msgWriter.typeLabel')}
+            className="h-11"
+          />
         </div>
 
         <div>
           <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
             {t('msgWriter.whoForRequired')}
           </label>
-          <Select value={recipient} onValueChange={setRecipient}>
-            <SelectTrigger className="h-11">
-              <SelectValue placeholder={t('msgWriter.selectPerson')} />
-            </SelectTrigger>
-            <SelectContent>
-              {recipientOptions.map((o) => (
-                <SelectItem key={o.value} value={o.value}>
-                  {o.emoji} {o.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={recipient}
+            onValueChange={setRecipient}
+            options={recipientOptions.map((o) => ({ value: o.value, label: `${o.emoji} ${o.label}` }))}
+            placeholder={t('msgWriter.selectPerson')}
+            ariaLabel={t('msgWriter.selectPerson')}
+            className="h-11"
+          />
         </div>
 
         <div>
@@ -269,18 +261,13 @@ Style: ${cue}. (variation seed: ${seed})`;
 
         <div>
           <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('msgWriter.lengthLabel')}</label>
-          <Select value={length} onValueChange={setLength}>
-            <SelectTrigger className="h-11">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {LENGTH_OPTIONS.map((l) => (
-                <SelectItem key={l.value} value={l.value}>
-                  {l.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={length}
+            onValueChange={setLength}
+            options={LENGTH_OPTIONS.map((l) => ({ value: l.value, label: l.label }))}
+            ariaLabel={t('msgWriter.lengthLabel')}
+            className="h-11"
+          />
         </div>
 
         <div>
@@ -288,11 +275,17 @@ Style: ${cue}. (variation seed: ${seed})`;
             <Sparkles size={16} />
             {loading ? t('msgWriter.writing') : canGenerate ? t('msgWriter.generate') : t('msgWriter.dailyLimit')}
             </Button>
-            <p className="text-[11px] text-muted-foreground text-center mt-1.5">
-            {canGenerate
-              ? t('msgWriter.messagesLeft', { remaining, limit })
-              : isPremium ? t('msgWriter.comeBack') : t('msgWriter.comeBackPremium')}
-            </p>
+            {isTrial && !canGenerate ? (
+              <div className="mt-2">
+                <TrialLimitNotice trialLimit={limit} paidLimit={paidLimit} />
+              </div>
+            ) : (
+              <p className="text-[11px] text-muted-foreground text-center mt-1.5">
+              {canGenerate
+                ? t('msgWriter.messagesLeft', { remaining, limit })
+                : isPremium ? t('msgWriter.comeBack') : t('msgWriter.comeBackPremium')}
+              </p>
+            )}
         </div>
 
         <SmallGiftSuggester

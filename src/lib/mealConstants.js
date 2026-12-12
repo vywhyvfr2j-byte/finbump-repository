@@ -33,6 +33,12 @@ export const MEAL_AREAS = ['Anywhere nearby', 'Downtown', 'Near me', 'Halfway fo
 
 export const MEAL_BUDGETS = ['Under $20', '$20–40', '$40–60', '$60–100', 'Flexible'];
 
+// How far from the chosen search point the restaurant search should reach.
+export const MEAL_DISTANCES = [5, 10, 25];
+
+// Dietary needs a suggested place must genuinely be able to serve.
+export const MEAL_DIETARY = ['Vegetarian', 'Vegan', 'Gluten-free', 'Halal', 'Kosher', 'Nut-free', 'Dairy-free'];
+
 // Time-of-day options for a proposed slot.
 export const MEAL_TIMES = ['Breakfast', 'Brunch', 'Lunch', 'Afternoon', 'Dinner', 'Late evening'];
 

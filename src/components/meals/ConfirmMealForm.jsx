@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import ResponsiveDateField from '@/components/ui/responsive-date-field';
 import { toDateInputValue } from '@/lib/mealConstants';
 
 // Locks in the plan and emails everyone. Prefilled from the AI suggestion when
@@ -70,7 +71,7 @@ export default function ConfirmMealForm({ meal, onConfirmed }) {
           <label className="text-xs font-medium text-muted-foreground block mb-1.5" htmlFor="confirm-date">
             {t('meal.date')}
           </label>
-          <Input id="confirm-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-11" />
+          <ResponsiveDateField id="confirm-date" value={date} onChange={setDate} className="h-11" />
         </div>
         <div className="w-28">
           <label className="text-xs font-medium text-muted-foreground block mb-1.5" htmlFor="confirm-time">

@@ -5,7 +5,7 @@ import TopNav from '@/components/TopNav';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Star, Loader2, Reply, Flag, Trash2, Plus, ArrowLeft } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
@@ -131,7 +131,7 @@ export default function Reviews() {
   if (loading) {
     return (
       <div className="min-h-[100dvh] flex items-center justify-center">
-        <Loader2 className="animate-spin text-muted-foreground" />
+        <Loader2 className=" text-muted-foreground" />
       </div>
     );
   }
@@ -182,13 +182,16 @@ export default function Reviews() {
         {showAdd && (
           <div className="rounded-2xl border p-4 space-y-3 shadow-card ks-card-tint">
             <p className="text-sm font-medium">{t('reviews.addRealReview')}</p>
-            <Select value={mSource} onValueChange={setMSource}>
-              <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="apple">Apple App Store</SelectItem>
-                <SelectItem value="google">Google Play</SelectItem>
-              </SelectContent>
-            </Select>
+            <ResponsiveSelect
+              value={mSource}
+              onValueChange={setMSource}
+              options={[
+                { value: 'apple', label: 'Apple App Store' },
+                { value: 'google', label: 'Google Play' },
+              ]}
+              ariaLabel="Store"
+              className="h-11"
+            />
             <Input value={mName} onChange={(e) => setMName(e.target.value)} placeholder={t('reviews.reviewerName')} className="h-11" />
             <Input value={mHandle} onChange={(e) => setMHandle(e.target.value)} placeholder={t('reviews.storeHandle')} className="h-11" />
             <div>
@@ -210,18 +213,20 @@ export default function Reviews() {
 
         {/* Filters */}
         <div className="flex gap-2">
-          <Select value={sourceFilter} onValueChange={setSourceFilter}>
-            <SelectTrigger className="h-10 flex-1"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {SOURCES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-10 flex-1"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={sourceFilter}
+            onValueChange={setSourceFilter}
+            options={SOURCES.map((s) => ({ value: s.value, label: s.label }))}
+            ariaLabel="Source"
+            className="h-10 flex-1"
+          />
+          <ResponsiveSelect
+            value={statusFilter}
+            onValueChange={setStatusFilter}
+            options={STATUSES.map((s) => ({ value: s.value, label: s.label }))}
+            ariaLabel="Status"
+            className="h-10 flex-1"
+          />
         </div>
 
         {/* Review list */}

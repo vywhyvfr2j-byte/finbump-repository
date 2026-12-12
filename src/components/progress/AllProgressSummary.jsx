@@ -89,7 +89,7 @@ export default function AllProgressSummary() {
       <h2 className="font-display text-base font-semibold px-1">All your progress</h2>
       <div className="grid grid-cols-2 gap-2.5">
         {cards.map(({ to, icon: Icon, label, value, sub }) => (
-          <Link key={label} to={to} className={`${cardClass} hover:bg-secondary/40 transition-colors`}>
+          <Link key={label} to={to} className={`${cardClass} hover:bg-secondary/40 `}>
             <div className="flex items-center gap-2">
               <Icon size={16} className="text-primary shrink-0" />
               <p className="text-xs uppercase tracking-wide text-muted-foreground truncate">{label}</p>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
 // Who the year is about: everyone, or one person whose own notes and photos the
@@ -11,19 +11,20 @@ export default function YearPersonFilter({ people, value, onChange }) {
 
   return (
     <div className="mb-4">
-      <Select value={value || 'all'} onValueChange={(next) => onChange(next === 'all' ? '' : next)}>
-        <SelectTrigger className="h-11 rounded-xl bg-card" aria-label={t('memorySummary.whoAria')}>
-          <SelectValue placeholder={t('memorySummary.everyone')} />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{t('memorySummary.everyone')}</SelectItem>
-          {people.map((person) => (
-            <SelectItem key={person.id} value={String(person.id)}>
-              {person.preferredName || person.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={value || 'all'}
+        onValueChange={(next) => onChange(next === 'all' ? '' : next)}
+        options={[
+          { value: 'all', label: t('memorySummary.everyone') },
+          ...people.map((person) => ({
+            value: String(person.id),
+            label: person.preferredName || person.name,
+          })),
+        ]}
+        placeholder={t('memorySummary.everyone')}
+        ariaLabel={t('memorySummary.whoAria')}
+        className="h-11 rounded-xl bg-card"
+      />
     </div>
   );
 }

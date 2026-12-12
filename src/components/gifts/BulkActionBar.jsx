@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { CATEGORIES } from '@/lib/giftConstants';
 
 const GIFT_STATUSES = ['Idea', 'Purchased', 'Gifted'];
@@ -18,44 +18,30 @@ export default function BulkActionBar({ count, onClear, onDelete, onMoveCategory
           {count} selected
         </span>
         {onSetStatus && (
-          <Select
+          <ResponsiveSelect
             value={status}
             onValueChange={(v) => {
               onSetStatus(v);
               setStatus('');
             }}
-          >
-            <SelectTrigger className="h-9 w-[130px] shrink-0">
-              <SelectValue placeholder="Set status…" />
-            </SelectTrigger>
-            <SelectContent>
-              {GIFT_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {s}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={GIFT_STATUSES.map((s) => ({ value: s, label: s }))}
+            placeholder="Set status…"
+            ariaLabel="Set status"
+            className="h-9 w-[130px] shrink-0"
+          />
         )}
         {onMoveCategory && (
-          <Select
+          <ResponsiveSelect
             value={moveCat}
             onValueChange={(v) => {
               onMoveCategory(v);
               setMoveCat('');
             }}
-          >
-            <SelectTrigger className="h-9 w-[120px] shrink-0">
-              <SelectValue placeholder="Move to…" />
-            </SelectTrigger>
-            <SelectContent>
-              {CATEGORIES.map((c) => (
-                <SelectItem key={c} value={c}>
-                  {c}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+            placeholder="Move to…"
+            ariaLabel="Move to category"
+            className="h-9 w-[120px] shrink-0"
+          />
         )}
         <Button variant="destructive" size="sm" onClick={onDelete} className="h-9 shrink-0">
           <Trash2 size={15} /> Delete

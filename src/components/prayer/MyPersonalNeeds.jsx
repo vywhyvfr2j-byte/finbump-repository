@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { useToast } from '@/components/ui/use-toast';
 import { Plus, Trash2, Send, Users, HandHeart, Heart, Sparkles, Layers, Pencil } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
@@ -193,14 +193,14 @@ export default function MyPersonalNeeds({ initialCategory = 'all' }) {
           <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={() => startEdit(r)}
-              className="flex items-center justify-center w-11 h-11 rounded-full text-muted-foreground hover:bg-secondary/60 transition-colors"
+              className="flex items-center justify-center w-11 h-11 rounded-full text-muted-foreground hover:bg-secondary/60 "
               aria-label="Edit"
             >
               <Pencil size={15} />
             </button>
             <button
               onClick={() => deletePersonalNeed(r.id)}
-              className="flex items-center justify-center w-11 h-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors"
+              className="flex items-center justify-center w-11 h-11 rounded-full text-destructive hover:bg-destructive/10 "
               aria-label={t('personalNeeds.delete')}
             >
               <Trash2 size={15} />
@@ -219,7 +219,7 @@ export default function MyPersonalNeeds({ initialCategory = 'all' }) {
       </div>
       <button
         onClick={() => deletePersonalNeed(r.id)}
-        className="flex items-center justify-center w-11 h-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors shrink-0"
+        className="flex items-center justify-center w-11 h-11 rounded-full text-destructive hover:bg-destructive/10  shrink-0"
         aria-label={t('personalNeeds.delete')}
       >
         <Trash2 size={15} />
@@ -239,7 +239,7 @@ export default function MyPersonalNeeds({ initialCategory = 'all' }) {
             <button
               key={f.value}
               onClick={() => switchFilter(f.value)}
-              className={`flex-1 flex items-center justify-center gap-1.5 h-10 rounded-xl text-sm font-medium transition-colors ${
+              className={`flex-1 flex items-center justify-center gap-1.5 h-10 rounded-xl text-sm font-medium  ${
                 filter === f.value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'
               }`}
             >
@@ -266,7 +266,7 @@ export default function MyPersonalNeeds({ initialCategory = 'all' }) {
       {!adding ? (
         <button
           onClick={() => setAdding(true)}
-          className="w-full flex items-center justify-center gap-1.5 h-11 rounded-xl border border-dashed border-primary/40 text-primary text-sm font-medium hover:bg-primary/5 transition-colors"
+          className="w-full flex items-center justify-center gap-1.5 h-11 rounded-xl border border-dashed border-primary/40 text-primary text-sm font-medium hover:bg-primary/5 "
         >
           <Plus size={16} /> {filter === 'all' ? t('personalNeeds.addA') : meta.singular}
         </button>
@@ -275,21 +275,21 @@ export default function MyPersonalNeeds({ initialCategory = 'all' }) {
           {filter === 'all' && (
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('personalNeeds.category')}</label>
-              <Select value={formCategory} onValueChange={setFormCategory}>
-                <SelectTrigger className="h-11">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {CATEGORIES.map((c) => {
-                    const Icon = c.icon;
-                    return (
-                      <SelectItem key={c.value} value={c.value}>
-                        <span className="flex items-center gap-2"><Icon size={14} /> {c.label}</span>
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
+              <ResponsiveSelect
+                value={formCategory}
+                onValueChange={setFormCategory}
+                options={CATEGORIES.map((c) => {
+                  const Icon = c.icon;
+                  return {
+                    value: c.value,
+                    label: (
+                      <span className="flex items-center gap-2"><Icon size={14} /> {c.label}</span>
+                    ),
+                  };
+                })}
+                ariaLabel="Category"
+                className="h-11"
+              />
             </div>
           )}
 
@@ -311,34 +311,47 @@ export default function MyPersonalNeeds({ initialCategory = 'all' }) {
 
           <div>
             <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('personalNeeds.sendTo')}</label>
-            <Select value={recipientId} onValueChange={setRecipientId}>
-              <SelectTrigger className="h-11">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  <span className="flex items-center gap-2"><Users size={14} /> {t('personalNeeds.allSynced')}</span>
-                </SelectItem>
-                {partner && (
-                  <>
-                    <SelectItem value="__sep1" disabled>{t('personalNeeds.partnerSep')}</SelectItem>
-                    <SelectItem value={partner.id}>
-                      <span className="flex items-center gap-2"><Send size={13} /> {partner.name}</span>
-                    </SelectItem>
-                  </>
-                )}
-                {otherConnections.length > 0 && (
-                  <>
-                    <SelectItem value="__sep2" disabled>{t('personalNeeds.connectionsSep')}</SelectItem>
-                    {otherConnections.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        <span className="flex items-center gap-2"><Send size={13} /> {c.name}</span>
-                      </SelectItem>
-                    ))}
-                  </>
-                )}
-              </SelectContent>
-            </Select>
+            <ResponsiveSelect
+              value={recipientId}
+              onValueChange={setRecipientId}
+              groups={[
+                {
+                  label: null,
+                  options: [
+                    {
+                      value: 'all',
+                      label: (
+                        <span className="flex items-center gap-2"><Users size={14} /> {t('personalNeeds.allSynced')}</span>
+                      ),
+                    },
+                  ],
+                },
+                ...(partner
+                  ? [{
+                      label: t('personalNeeds.partnerSep'),
+                      options: [{
+                        value: partner.id,
+                        label: (
+                          <span className="flex items-center gap-2"><Send size={13} /> {partner.name}</span>
+                        ),
+                      }],
+                    }]
+                  : []),
+                ...(otherConnections.length > 0
+                  ? [{
+                      label: t('personalNeeds.connectionsSep'),
+                      options: otherConnections.map((c) => ({
+                        value: c.id,
+                        label: (
+                          <span className="flex items-center gap-2"><Send size={13} /> {c.name}</span>
+                        ),
+                      })),
+                    }]
+                  : []),
+              ]}
+              ariaLabel="Send to"
+              className="h-11"
+            />
             <p className="text-[11px] text-muted-foreground mt-1">
               {recipientId === 'all'
                 ? t('personalNeeds.allSyncedHint')

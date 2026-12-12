@@ -32,7 +32,7 @@ export default class RouteErrorBoundary extends React.Component {
           </p>
           <button
             onClick={this.handleReset}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-primary-foreground px-5 h-10 text-sm font-medium shadow hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-primary-foreground px-5 h-10 text-sm font-medium shadow hover:bg-primary/90 "
           >
             <RefreshCw size={16} />
             Try again

@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, Check, Pencil, Loader2 } from 'lucide-react';
+import ResponsiveSelect from '@/components/ui/responsive-select';
+import { X, Loader2 } from 'lucide-react';
 import QuickLogActs from '@/components/people/QuickLogActs';
 import ScheduleAdder from '@/components/people/ScheduleAdder';
 import ScheduleList from '@/components/people/ScheduleList';
@@ -14,15 +14,6 @@ import PartnerRelatedEntries from '@/components/profile/PartnerRelatedEntries';
 import MonthlySupportSummary from '@/components/profile/MonthlySupportSummary';
 import CompletedActs from '@/components/profile/CompletedActs';
 import PersonHistoryLog from '@/components/people/PersonHistoryLog';
-import { useKeepsake } from '@/lib/keepsakeStore';
-
-const PARTNER_RELATIONS = [
-  { key: 'partner', label: 'Partner', emoji: '💍' },
-  { key: 'spouse', label: 'Spouse', emoji: '💍' },
-  { key: 'husband', label: 'Husband', emoji: '🤵' },
-  { key: 'wife', label: 'Wife', emoji: '👰' },
-  { key: 'other', label: 'Other', emoji: '🙂' },
-];
 
 const DETAIL_CATEGORIES = ['Favorite Color', 'Favorite Flower', 'Music Preference', 'Love Language', 'Other'];
 
@@ -46,9 +37,12 @@ const AREAS = [
 // Dropdown of main areas for the partner profile. Personal Details and
 // Memories & History render inline; Gift Ideas and Budget navigate to the
 // gift tracker; Care & Prayer navigates to the existing Prayer page.
-export default function PartnerAreaDropdown({ profile, editing, saving = false, startEdit, draft, setDraft, save, updateProfile, partnerPersonId, partnerPerson, initialActName = '' }) {
+//
+// Every field here edits the draft directly and the page saves that draft a
+// moment after typing stops — there is no edit mode and no Save button, and
+// the fields stay editable so anything can be changed again later.
+export default function PartnerAreaDropdown({ saving = false, saved = false, draft, setDraft, partnerPersonId, partnerPerson, initialActName = '' }) {
   const navigate = useNavigate();
-  const { updatePerson } = useKeepsake();
   const [area, setArea] = useState('personal');
   const [newDetailCategory, setNewDetailCategory] = useState('Favorite Color');
   const [newDetailCustomLabel, setNewDetailCustomLabel] = useState('');
@@ -65,87 +59,72 @@ export default function PartnerAreaDropdown({ profile, editing, saving = false, 
     setArea(value);
   };
 
-  // Likes and additional info belong to the partner's contact record, so each
-  // change is written to that record as well as the local profile mirror.
-  const saveLikes = (likes) => {
-    updateProfile({ likes });
-    if (partnerPerson?.id) updatePerson(partnerPerson.id, { likes: likes.filter(Boolean) });
-  };
-  const saveDetails = (details) => {
-    updateProfile({ details });
-    if (partnerPerson?.id) updatePerson(partnerPerson.id, { details });
-  };
+  // Likes and additional info are part of the same draft, so the page's
+  // auto-save writes them to the partner's contact record with everything else.
+  const saveLikes = (likes) => setDraft((d) => ({ ...d, likes: likes.filter(Boolean) }));
+  const saveDetails = (details) => setDraft((d) => ({ ...d, details }));
+
+  // A whole phrase is a valid answer ("long walks on the beach"), so only line
+  // breaks are collapsed into spaces — every word is kept as typed.
+  const tidy = (v) => v.replace(/\s+/g, ' ').trim();
 
   const addLike = () => {
-    const v = newLike.trim();
+    const v = tidy(newLike);
     if (!v) return;
-    saveLikes([...(profile.likes || []), v]);
+    saveLikes([...(draft.likes || []), v]);
     setNewLike('');
   };
-  const removeLike = (i) => saveLikes((profile.likes || []).filter((_, idx) => idx !== i));
+  const removeLike = (i) => saveLikes((draft.likes || []).filter((_, idx) => idx !== i));
 
   const addDetail = () => {
-    if (!newDetailValue.trim()) return;
-    const label = newDetailCategory === 'Other' ? newDetailCustomLabel.trim() || 'Other' : newDetailCategory;
-    const detail = { id: 'd' + Date.now(), label, value: newDetailValue.trim() };
-    saveDetails([...(profile.details || []), detail]);
+    const value = tidy(newDetailValue);
+    if (!value) return;
+    const label = newDetailCategory === 'Other' ? tidy(newDetailCustomLabel) || 'Other' : newDetailCategory;
+    const detail = { id: 'd' + Date.now(), label, value };
+    saveDetails([...(draft.details || []), detail]);
     setNewDetailValue('');
     setNewDetailCustomLabel('');
   };
-  const deleteDetail = (id) => saveDetails((profile.details || []).filter((x) => x.id !== id));
+  const deleteDetail = (id) => saveDetails((draft.details || []).filter((x) => x.id !== id));
 
   return (
     <div className="space-y-4">
-      <Select value={area} onValueChange={handleSelect}>
-        <SelectTrigger className="h-11">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {AREAS.map((a) => (
-            <SelectItem key={a.value} value={a.value}>
-              {a.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={area}
+        onValueChange={handleSelect}
+        options={AREAS.map((a) => ({ value: a.value, label: a.label }))}
+        ariaLabel="Choose a profile section"
+        className="h-11"
+      />
 
       {area === 'personal' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-primary/70">Personal Details</p>
-            {editing ? (
-              <button
-                onClick={save}
-                disabled={saving}
-                aria-label="Save"
-                className="flex items-center justify-center w-11 h-11 -m-1.5 rounded-full text-primary disabled:opacity-60"
-              >
-                {saving ? <Loader2 size={18} className="animate-spin" /> : <Check size={20} />}
-              </button>
-            ) : (
-              <button
-                onClick={startEdit}
-                aria-label="Edit"
-                className="flex items-center justify-center w-11 h-11 -m-1.5 rounded-full text-primary"
-              >
-                <Pencil size={16} />
-              </button>
-            )}
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
+              {saving ? (
+                <>
+                  <Loader2 size={13} className="" /> Saving…
+                </>
+              ) : saved ? (
+                'Saved'
+              ) : (
+                'Saves as you type'
+              )}
+            </span>
           </div>
           <Field label="Their name">
             <Input
-              value={editing ? draft.name || '' : profile.name || ''}
+              value={draft.name || ''}
               onChange={set('name')}
-              disabled={!editing}
               className="h-11"
               placeholder="Add their name"
             />
           </Field>
           <Field label="Nickname or preferred name">
             <Input
-              value={editing ? draft.nickname || '' : profile.nickname || ''}
+              value={draft.nickname || ''}
               onChange={set('nickname')}
-              disabled={!editing}
               className="h-11"
               placeholder="What do you call them?"
             />
@@ -153,9 +132,8 @@ export default function PartnerAreaDropdown({ profile, editing, saving = false, 
           <Field label="Phone number">
             <Input
               type="tel"
-              value={editing ? draft.phone || '' : profile.phone || ''}
+              value={draft.phone || ''}
               onChange={set('phone')}
-              disabled={!editing}
               className="h-11"
               placeholder="e.g. +1 555 123 4567"
             />
@@ -163,18 +141,17 @@ export default function PartnerAreaDropdown({ profile, editing, saving = false, 
 
           <div className="grid grid-cols-2 gap-3">
             <Field label="Birthday">
-              <Input type="date" value={editing ? draft.birthday || '' : profile.birthday || ''} onChange={set('birthday')} disabled={!editing} className="h-11" />
+              <Input type="date" value={draft.birthday || ''} onChange={set('birthday')} className="h-11" />
             </Field>
             <Field label="Anniversary">
-              <Input type="date" value={editing ? draft.anniversary || '' : profile.anniversary || ''} onChange={set('anniversary')} disabled={!editing} className="h-11" />
+              <Input type="date" value={draft.anniversary || ''} onChange={set('anniversary')} className="h-11" />
             </Field>
           </div>
 
           <Field label="Home zip code">
             <Input
-              value={editing ? draft.zipCode || '' : profile.zipCode || ''}
+              value={draft.zipCode || ''}
               onChange={set('zipCode')}
-              disabled={!editing}
               className="h-11"
               placeholder="e.g. 60601"
             />
@@ -182,27 +159,28 @@ export default function PartnerAreaDropdown({ profile, editing, saving = false, 
 
           <div className="space-y-2">
             <label className="text-xs font-medium text-muted-foreground">Things They Love</label>
-            {(profile.likes || []).filter(Boolean).length > 0 && (
+            {(draft.likes || []).filter(Boolean).length > 0 && (
               <div className="flex flex-wrap gap-1.5">
-                {(profile.likes || []).filter(Boolean).map((like, i) => (
-                  <span key={i} className="inline-flex items-center gap-1 bg-secondary rounded-full pl-3 pr-1.5 py-1 text-sm">
-                    {like}
-                    <button onClick={() => removeLike(i)} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${like}`}>
+                {(draft.likes || []).filter(Boolean).map((like, i) => (
+                  <span key={i} className="inline-flex items-start gap-1 max-w-full bg-secondary rounded-2xl pl-3 pr-1.5 py-1 text-sm">
+                    <span className="break-words min-w-0 py-0.5">{like}</span>
+                    <button onClick={() => removeLike(i)} className="text-muted-foreground hover:text-destructive mt-1 shrink-0" aria-label={`Remove ${like}`}>
                       <X size={13} />
                     </button>
                   </span>
                 ))}
               </div>
             )}
-            <div className="flex items-center gap-1.5">
-              <Input
+            <div className="flex items-start gap-1.5">
+              <Textarea
                 value={newLike}
                 onChange={(e) => setNewLike(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addLike(); } }}
-                placeholder="Something they love"
-                className="h-9 text-sm flex-1"
+                rows={2}
+                placeholder="Something they love — a whole phrase is fine"
+                className="text-sm flex-1 resize-none"
               />
-              <Button onClick={addLike} disabled={!newLike.trim()} size="sm" className="h-9 px-3">
+              <Button onClick={addLike} disabled={!newLike.trim()} size="sm" className="h-11 px-3 shrink-0">
                 Add
               </Button>
             </div>
@@ -210,15 +188,15 @@ export default function PartnerAreaDropdown({ profile, editing, saving = false, 
 
           <div className="space-y-2">
             <label className="text-xs font-medium text-muted-foreground">Additional info</label>
-            {(profile.details || []).length > 0 && (
+            {(draft.details || []).length > 0 && (
               <div className="space-y-1.5">
-                {(profile.details || []).map((d) => (
-                  <div key={d.id} className="flex items-center justify-between bg-secondary/60 rounded-xl px-3 py-2">
-                    <div className="text-sm">
+                {(draft.details || []).map((d) => (
+                  <div key={d.id} className="flex items-start justify-between gap-2 bg-secondary/60 rounded-xl px-3 py-2">
+                    <div className="text-sm min-w-0">
                       <span className="text-muted-foreground">{d.label}: </span>
-                      <span className="font-medium">{d.value}</span>
+                      <span className="font-medium break-words">{d.value}</span>
                     </div>
-                    <button onClick={() => deleteDetail(d.id)} className="text-muted-foreground shrink-0">
+                    <button onClick={() => deleteDetail(d.id)} className="text-muted-foreground shrink-0 mt-0.5" aria-label={`Remove ${d.label}`}>
                       <X size={14} />
                     </button>
                   </div>
@@ -226,18 +204,13 @@ export default function PartnerAreaDropdown({ profile, editing, saving = false, 
               </div>
             )}
             <div className="bg-card rounded-2xl border border-border p-3 space-y-2">
-              <Select value={newDetailCategory} onValueChange={setNewDetailCategory}>
-                <SelectTrigger className="h-10">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {DETAIL_CATEGORIES.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ResponsiveSelect
+                value={newDetailCategory}
+                onValueChange={setNewDetailCategory}
+                options={DETAIL_CATEGORIES.map((c) => ({ value: c, label: c }))}
+                ariaLabel="Detail category"
+                className="h-11"
+              />
               {newDetailCategory === 'Other' && (
                 <Input
                   value={newDetailCustomLabel}
@@ -246,13 +219,14 @@ export default function PartnerAreaDropdown({ profile, editing, saving = false, 
                   className="h-10"
                 />
               )}
-              <Input
+              <Textarea
                 value={newDetailValue}
                 onChange={(e) => setNewDetailValue(e.target.value)}
-                placeholder="Details"
-                className="h-10"
+                rows={2}
+                placeholder="Details — a phrase or sentence is fine"
+                className="text-sm resize-none"
               />
-              <Button onClick={addDetail} disabled={!newDetailValue.trim()} className="w-full h-9">
+              <Button onClick={addDetail} disabled={!newDetailValue.trim()} className="w-full h-11">
                 Add
               </Button>
             </div>
@@ -260,24 +234,16 @@ export default function PartnerAreaDropdown({ profile, editing, saving = false, 
 
           <Field label="Notes">
             <Textarea
-              value={editing ? draft.notes || '' : profile.notes || ''}
+              value={draft.notes || ''}
               onChange={set('notes')}
-              disabled={!editing}
               rows={4}
               placeholder="Anything else worth remembering…"
             />
           </Field>
 
-          {editing && (
-            <Button onClick={save} disabled={saving} className="w-full h-12 rounded-2xl">
-              {saving && <Loader2 size={16} className="animate-spin" />}
-              {saving ? 'Saving…' : 'Save profile'}
-            </Button>
-          )}
-
-          <QuickLogActs personId={partnerPersonId} personName={profile.name} initialActName={initialActName} />
-          <ScheduleAdder personName={profile.name} />
-          <ScheduleList personName={profile.name} />
+          <QuickLogActs personId={partnerPersonId} personName={draft.name} initialActName={initialActName} />
+          <ScheduleAdder personName={draft.name} />
+          <ScheduleList personName={draft.name} />
         </div>
       )}
 
@@ -290,9 +256,9 @@ export default function PartnerAreaDropdown({ profile, editing, saving = false, 
         </div>
       )}
 
-      {area === 'gifts' && <PersonGiftsInline person={partnerPerson || { name: profile.name }} />}
+      {area === 'gifts' && <PersonGiftsInline person={partnerPerson || { name: draft.name }} />}
 
-      {area === 'budget' && <PersonBudgetInline person={partnerPerson || { name: profile.name }} />}
+      {area === 'budget' && <PersonBudgetInline person={partnerPerson || { name: draft.name }} />}
     </div>
   );
 }

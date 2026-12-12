@@ -129,7 +129,7 @@ export default function PairingCode() {
               disabled={!enteredCode.trim() || connecting}
               className="h-11 shrink-0 gap-1.5"
             >
-              {connecting ? <Loader2 size={15} className="animate-spin" /> : <Link size={15} />} Connect
+              {connecting ? <Loader2 size={15} className="" /> : <Link size={15} />} Connect
             </Button>
           </div>
 
@@ -153,7 +153,7 @@ export default function PairingCode() {
           ) : (
             <button
               onClick={() => setShowInvite(true)}
-              className="flex items-center justify-center gap-1.5 w-full h-10 rounded-xl text-sm font-medium text-primary bg-primary/10 hover:bg-primary/15 transition-colors"
+              className="flex items-center justify-center gap-1.5 w-full h-10 rounded-xl text-sm font-medium text-primary bg-primary/10 hover:bg-primary/15 "
             >
               <MessageSquare size={15} /> Send invite via text
             </button>
@@ -163,9 +163,9 @@ export default function PairingCode() {
         <button
           onClick={handleUnpair}
           disabled={unpairing}
-          className="flex items-center justify-center gap-1.5 w-full h-10 rounded-xl text-sm font-medium text-destructive bg-destructive/5 hover:bg-destructive/10 transition-colors disabled:opacity-50"
+          className="flex items-center justify-center gap-1.5 w-full h-10 rounded-xl text-sm font-medium text-destructive bg-destructive/5 hover:bg-destructive/10  disabled:opacity-50"
         >
-          {unpairing ? <Loader2 size={15} className="animate-spin" /> : <Unlink size={15} />}
+          {unpairing ? <Loader2 size={15} className="" /> : <Unlink size={15} />}
           Unpair
         </button>
       )}

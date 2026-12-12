@@ -53,7 +53,7 @@ export default function DataExport() {
       <button
         onClick={handleExport}
         disabled={exporting}
-        className="w-full h-11 rounded-xl border border-border bg-secondary/50 hover:bg-secondary text-sm font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+        className="w-full h-11 rounded-xl border border-border bg-secondary/50 hover:bg-secondary text-sm font-medium flex items-center justify-center gap-2  disabled:opacity-50"
       >
         <Download size={16} />
         {exporting ? 'Exporting…' : 'Download all data'}

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Cake, Heart, ChevronRight, Mail, Gift } from 'lucide-react';
+import { Cake, Heart, ChevronRight, Mail, Gift, UserPlus } from 'lucide-react';
 import { formatDate } from '@/lib/keepsakeUtils';
 import { PERSON_DATE_REMINDER_DAYS } from '@/hooks/usePersonDateReminders';
 import OccasionCardPicker from '@/components/occasions/OccasionCardPicker';
 import OccasionGiftSheet from '@/components/occasions/OccasionGiftSheet';
+import PersonInviteSheet from '@/components/people/PersonInviteSheet';
 import { cardBuilderLink } from '@/lib/cardBuilderLink';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
@@ -24,6 +25,8 @@ export default function PersonDateReminders({ reminders }) {
   const { t } = useI18n();
   const [cardReminder, setCardReminder] = useState(null);
   const [giftReminder, setGiftReminder] = useState(null);
+  // Inviting this person onto the member's family circle, from their reminder.
+  const [inviteReminder, setInviteReminder] = useState(null);
   if (!reminders || reminders.length === 0) return null;
   return (
     <div className="px-5 mt-4">
@@ -45,7 +48,7 @@ export default function PersonDateReminders({ reminders }) {
           return (
             <div
               key={r.key}
-              className={`w-full flex items-center gap-2 rounded-2xl border px-4 py-3 transition-colors ${
+              className={`w-full flex items-center gap-2 rounded-2xl border px-4 py-3  ${
                 isMilestone ? 'bg-accent/15 border-accent/40' : 'bg-card border-border'
               }`}
             >
@@ -75,7 +78,7 @@ export default function PersonDateReminders({ reminders }) {
                   }))}
                   title={t('home.sendCardToName', { name: r.name })}
                   aria-label={t('home.sendCardToName', { name: r.name })}
-                  className="flex items-center justify-center w-11 h-11 -m-1.5 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+                  className="flex items-center justify-center w-11 h-11 -m-1.5 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 "
                 >
                   <Mail size={15} />
                 </button>
@@ -83,9 +86,17 @@ export default function PersonDateReminders({ reminders }) {
                   onClick={() => setGiftReminder(r)}
                   title={t('occasions.sendGiftTo', { name: r.name })}
                   aria-label={t('occasions.sendGiftTo', { name: r.name })}
-                  className="flex items-center justify-center w-11 h-11 -m-1.5 rounded-xl border border-accent/50 text-accent-foreground hover:bg-accent/20 transition-colors"
+                  className="flex items-center justify-center w-11 h-11 -m-1.5 rounded-xl border border-accent/50 text-accent-foreground hover:bg-accent/20 "
                 >
                   <Gift size={15} />
+                </button>
+                <button
+                  onClick={() => setInviteReminder(r)}
+                  title={`Invite ${r.name} to FinBump`}
+                  aria-label={`Invite ${r.name} to FinBump`}
+                  className="flex items-center justify-center w-11 h-11 -m-1.5 rounded-xl border border-border text-muted-foreground hover:bg-secondary/60 "
+                >
+                  <UserPlus size={15} />
                 </button>
               </div>
             </div>
@@ -101,6 +112,11 @@ export default function PersonDateReminders({ reminders }) {
         occasion={giftReminder}
         open={!!giftReminder}
         onOpenChange={(o) => !o && setGiftReminder(null)}
+      />
+      <PersonInviteSheet
+        person={inviteReminder ? { id: inviteReminder.personId, name: inviteReminder.name } : null}
+        open={!!inviteReminder}
+        onOpenChange={(o) => !o && setInviteReminder(null)}
       />
     </div>
   );

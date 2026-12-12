@@ -87,7 +87,7 @@ export default function SmartSuggestions() {
   const ActionChip = ({ icon: Icon, label, onClick }) => (
     <button
       onClick={onClick}
-      className="inline-flex items-center gap-1 min-h-[44px] -my-2.5 text-[11px] font-medium text-primary hover:text-primary/80 transition-colors"
+      className="inline-flex items-center gap-1 min-h-[44px] -my-2.5 text-[11px] font-medium text-primary hover:text-primary/80 "
     >
       <Icon size={12} /> {label}
     </button>
@@ -110,7 +110,7 @@ export default function SmartSuggestions() {
                     onClick={() => handleSnooze(s)}
                     aria-label={t('home.snoozeSuggestion')}
                     title={t('home.snoozeForWeek')}
-                    className="relative ks-hit flex items-center justify-center w-6 h-6 rounded-full text-muted-foreground hover:bg-secondary/60 transition-colors"
+                    className="relative ks-hit flex items-center justify-center w-6 h-6 rounded-full text-muted-foreground hover:bg-secondary/60 "
                   >
                     <Clock size={13} />
                   </button>
@@ -118,7 +118,7 @@ export default function SmartSuggestions() {
                     onClick={() => handleDelete(s)}
                     aria-label={t('home.dismissSuggestion')}
                     title={t('home.dismiss')}
-                    className="relative ks-hit flex items-center justify-center w-6 h-6 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+                    className="relative ks-hit flex items-center justify-center w-6 h-6 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive "
                   >
                     <Trash2 size={13} />
                   </button>

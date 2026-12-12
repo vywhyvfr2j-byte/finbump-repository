@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/keepsakeUtils';
-import { RELATIONS, DATE_TYPES, nextOccurrence } from '@/lib/peopleConstants';
+import { RELATIONS, DATE_TYPES, nextOccurrence, personFullName, personInitials } from '@/lib/peopleConstants';
 import { Trash2, Gift, Pencil, CalendarPlus, X } from 'lucide-react';
 import PersonEditForm from './PersonEditForm';
 import AddPersonEventForm from './AddPersonEventForm';
@@ -51,12 +51,12 @@ export default function PersonCard({ person, giftCount, onDelete, onUpdate, onAd
               className="w-9 h-9 rounded-full shrink-0"
             />
           ) : (
-            <div className="w-9 h-9 rounded-full bg-secondary flex items-center justify-center text-sm shrink-0">
-              {info.emoji}
+            <div className="w-9 h-9 rounded-full bg-secondary flex items-center justify-center text-xs font-semibold shrink-0" aria-hidden="true">
+              {personInitials(person)}
             </div>
           )}
           <div className="min-w-0">
-            <p className="font-medium text-sm truncate">{person.preferredName || person.name}</p>
+            <p className="font-medium text-sm truncate">{personFullName(person)}</p>
             <p className="text-[11px] text-muted-foreground mt-0.5">{info.label}</p>
           </div>
           <RelationshipHealthScore personId={person.id} personName={person.name} size={32} />

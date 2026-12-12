@@ -43,7 +43,7 @@ export default function PersonGoalsDropdown({ personId, personName }) {
             </span>
           )}
         </span>
-        <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={18} className={` ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (

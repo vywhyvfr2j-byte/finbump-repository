@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { fetchAllPages } from '@/lib/fetchAll';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import TopNav from '@/components/TopNav';
 import MealCard from '@/components/meals/MealCard';
@@ -27,7 +28,7 @@ export default function MealDashboard() {
 
   useEffect(() => {
     let cancelled = false;
-    base44.entities.Meal.list('-created_date')
+    fetchAllPages(base44.entities.Meal)
       .then((rows) => { if (!cancelled) setMeals(rows || []); })
       .catch(() => { if (!cancelled) setMeals([]); });
     return () => { cancelled = true; };

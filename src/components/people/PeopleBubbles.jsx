@@ -44,7 +44,7 @@ export default function PeopleBubbles({ people, activeTab, selectedId, onSelect,
               {activeTab === 'all' && (
                 <ChevronDown
                   size={18}
-                  className={`text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                  className={`text-muted-foreground  ${isOpen ? 'rotate-180' : ''}`}
                 />
               )}
             </button>
@@ -56,7 +56,7 @@ export default function PeopleBubbles({ people, activeTab, selectedId, onSelect,
                     <button
                       key={p.id}
                       onClick={() => onSelect(p.id)}
-                      className={`flex items-center gap-2 h-11 px-3.5 rounded-full border transition-colors ${
+                      className={`flex items-center gap-2 h-11 px-3.5 rounded-full border  ${
                         selected
                           ? 'bg-primary text-primary-foreground border-primary'
                           : 'bg-background text-foreground border-border hover:bg-secondary/60'

@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import GiftIdeaItem from '@/components/gifts/GiftIdeaItem';
 import GiftTemplates from '@/components/gifts/GiftTemplates';
 import EmptyState from '@/components/EmptyState';
+import ThemePromptDialog from '@/components/ai/ThemePromptDialog';
 import { CATEGORIES, OCCASIONS } from '@/lib/giftConstants';
 import { buildNameCount, giftMatchesPerson } from '@/lib/giftMatch';
 import { KsGifts } from '@/components/icons/KsIcons';
@@ -27,7 +28,7 @@ export default function PersonGiftsInline({ person }) {
   const [qOccasion, setQOccasion] = useState('Other');
   const [qCategory, setQCategory] = useState('Other');
   const [filter, setFilter] = useState('All');
-  const [aiKeyword, setAiKeyword] = useState('');
+  const [themeOpen, setThemeOpen] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
 
   const nameCounts = buildNameCount(people);
@@ -50,8 +51,8 @@ export default function PersonGiftsInline({ person }) {
     setQBudget('');
   };
 
-  const handleAISuggest = async () => {
-    if (!person?.name) return;
+  const handleAISuggest = async (theme) => {
+    if (!person?.name || !theme) return;
     setAiLoading(true);
     try {
       const personGiftTitles = personGifts.map((g) => g.title);
@@ -61,7 +62,7 @@ export default function PersonGiftsInline({ person }) {
       const otherItemsList = (person.otherItems || []).filter(Boolean);
       const context = [
         `Suggest 3 thoughtful gift ideas across different categories for ${person.name}.`,
-        aiKeyword.trim() ? `Focus on: "${aiKeyword.trim()}".` : '',
+        `Theme the giver asked for: "${theme}". Every idea must fit this theme.`,
         person.relation ? `Relationship: ${person.relation}.` : '',
         likesList.length ? `Things they like: ${likesList.join(', ')}.` : '',
         detailsList.length ? `Details — ${detailsList.join('; ')}.` : '',
@@ -97,18 +98,20 @@ export default function PersonGiftsInline({ person }) {
         <Input value={qTitle} onChange={(e) => setQTitle(e.target.value)} placeholder="Gift idea" className="h-10" />
         <Input value={qLink} onChange={(e) => setQLink(e.target.value)} placeholder="Link (optional)" className="h-10" />
         <div className="flex gap-2">
-          <Select value={qCategory} onValueChange={setQCategory}>
-            <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={qOccasion} onValueChange={setQOccasion}>
-            <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {OCCASIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={qCategory}
+            onValueChange={setQCategory}
+            options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+            ariaLabel="Gift category"
+            className="h-10"
+          />
+          <ResponsiveSelect
+            value={qOccasion}
+            onValueChange={setQOccasion}
+            options={OCCASIONS.map((o) => ({ value: o, label: o }))}
+            ariaLabel="Occasion"
+            className="h-10"
+          />
         </div>
         <div className="flex gap-2">
           <Input type="number" value={qBudget} onChange={(e) => setQBudget(e.target.value)} placeholder="Budget ($)" className="h-10" />
@@ -121,23 +124,34 @@ export default function PersonGiftsInline({ person }) {
           <Sparkles className="text-accent-foreground" size={16} />
           <p className="text-sm font-medium">AI Gift Finder</p>
         </div>
-        <Input value={aiKeyword} onChange={(e) => setAiKeyword(e.target.value)} placeholder="Keywords (e.g. ring, spa)" className="h-9" />
-        <Button onClick={handleAISuggest} disabled={aiLoading} className="w-full h-9 rounded-xl">
-          {aiLoading ? (<><Loader2 size={14} className="animate-spin" /> Thinking…</>) : 'Find 3 ideas'}
+        <p className="text-xs text-muted-foreground">We'll ask for a theme first, so the ideas fit what you have in mind.</p>
+        <Button onClick={() => setThemeOpen(true)} disabled={aiLoading} className="w-full h-9 rounded-xl">
+          {aiLoading ? (<><Loader2 size={14} className="" /> Thinking…</>) : 'Find 3 ideas'}
         </Button>
       </div>
+
+      <ThemePromptDialog
+        open={themeOpen}
+        onOpenChange={setThemeOpen}
+        kind="gift"
+        personName={person?.preferredName || person?.name}
+        onConfirm={handleAISuggest}
+      />
 
       <GiftTemplates
         onAdd={(item) => addGiftIdea({ ...item, person: person.name, personId: person.id || null })}
       />
 
-      <Select value={filter} onValueChange={setFilter}>
-        <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="All">All categories</SelectItem>
-          {CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={filter}
+        onValueChange={setFilter}
+        options={[
+          { value: 'All', label: 'All categories' },
+          ...CATEGORIES.map((c) => ({ value: c, label: c })),
+        ]}
+        ariaLabel="Filter by category"
+        className="h-10"
+      />
 
       <div className="space-y-2">
         {filtered.map((g) => (

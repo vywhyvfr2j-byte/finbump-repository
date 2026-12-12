@@ -168,14 +168,14 @@ export default function FriendConnections() {
                 Cancel
               </Button>
               <Button onClick={handleSendInvite} disabled={sending} className="h-10 flex-1 gap-1.5">
-                {sending ? <Loader2 size={15} className="animate-spin" /> : <MessageSquare size={15} />} Send via text
+                {sending ? <Loader2 size={15} className="" /> : <MessageSquare size={15} />} Send via text
               </Button>
             </div>
           </div>
         ) : (
           <button
             onClick={() => setShowInvite(true)}
-            className="flex items-center justify-center gap-1.5 w-full h-10 rounded-xl text-sm font-medium text-primary bg-primary/10 hover:bg-primary/15 transition-colors"
+            className="flex items-center justify-center gap-1.5 w-full h-10 rounded-xl text-sm font-medium text-primary bg-primary/10 hover:bg-primary/15 "
           >
             <UserPlus size={15} /> Send invite via text
           </button>
@@ -223,14 +223,14 @@ export default function FriendConnections() {
                       onClick={() => handleDeleteContact(person)}
                       disabled={deletingId === person.id}
                     >
-                      {deletingId === person.id ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+                      {deletingId === person.id ? <Loader2 size={13} className="" /> : <Trash2 size={13} />}
                       Delete
                     </Button>
                   </div>
                 ) : (
                   <button
                     onClick={() => setConfirmId(person.id)}
-                    className="flex items-center justify-center w-11 h-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors shrink-0"
+                    className="flex items-center justify-center w-11 h-11 rounded-full text-destructive hover:bg-destructive/10  shrink-0"
                     aria-label={`Delete ${person.name}`}
                   >
                     <Trash2 size={16} />

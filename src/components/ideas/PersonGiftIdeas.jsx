@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Link2, Trash2, Check, ExternalLink, ShoppingBag } from 'lucide-react';
 import BulkActionBar from '@/components/gifts/BulkActionBar';
-import { purchaseUrlFor, hasDirectLink } from '@/lib/giftPurchase';
+import { purchaseUrlFor, hasDirectLink, isSafeUrl } from '@/lib/giftPurchase';
 
 export default function PersonGiftIdeas({ personName, personId, searchQuery }) {
   const {
@@ -82,7 +82,7 @@ export default function PersonGiftIdeas({ personName, personId, searchQuery }) {
       </h3>
       <div className="bg-card rounded-2xl border border-border p-4 space-y-2.5 mb-4">
         <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Gift idea title" className="h-11" />
-        <Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Link to item (optional)" className="h-11" />
+        <Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="URL for item (optional)" className="h-11" />
         <Input
           type="number"
           value={budget}
@@ -149,7 +149,10 @@ export default function PersonGiftIdeas({ personName, personId, searchQuery }) {
               {!g.purchased && (
                 <button
                   onClick={() => {
-                    window.open(purchaseUrlFor(g), '_blank', 'noreferrer');
+                    // The link is free text the user typed: only open a real
+                    // http(s) URL, never javascript: or data:.
+                    const url = purchaseUrlFor(g);
+                    if (isSafeUrl(url)) window.open(url, '_blank', 'noreferrer');
                     toggleGiftPurchased(g.id);
                   }}
                   className="inline-flex items-center gap-1 text-xs font-medium text-primary bg-primary/10 px-2.5 py-1 rounded-full"
@@ -158,7 +161,7 @@ export default function PersonGiftIdeas({ personName, personId, searchQuery }) {
                   {hasDirectLink(g) ? 'Buy & mark done' : 'Find & mark done'}
                 </button>
               )}
-              {g.purchased && (
+              {g.purchased && isSafeUrl(purchaseUrlFor(g)) && (
                 <a
                   href={purchaseUrlFor(g)}
                   target="_blank"

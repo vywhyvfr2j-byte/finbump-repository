@@ -1,0 +1,50 @@
+<mjml>
+  <mj-head>
+    <mj-title>Pass FinBump along</mj-title>
+    <mj-preview>Someone you love could use a place like this.</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Inter, Arial, sans-serif" />
+      <mj-section background-color="#faf8f4" padding="0 36px" />
+      <mj-text color="#000000" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#d07b6c" color="#000000" border-radius="4px" font-weight="700" inner-padding="14px 28px" padding="0" align="left" />
+      <mj-class name="h" font-family="Inter, Arial, sans-serif" font-weight="700" />
+      <mj-class name="muted" color="#6b7280" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#faf8f4" width="600px">
+    <mj-section background-color="#d07b6c" padding="22px 36px">
+      <mj-column>
+        <mj-image src="https://media.base44.com/images/public/6a51288bdcecc77c014539fd/0b1699f13_finbump-app-icon-navy-1024.png" alt="FinBump" width="36px" align="left" padding="0 0 8px" />
+        <mj-text font-size="12px" letter-spacing="4px" font-weight="700" text-transform="uppercase" color="#000000" padding="0">FinBump</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="40px 36px 6px">
+      <mj-column>
+        <mj-text mj-class="h" font-size="34px" line-height="1.15" padding="0 0 12px">Pass it along, {{first_name}}</mj-text>
+        <mj-text font-size="16px" color="#6b7280" padding="0">You keep your people close here. If a friend is trying to hold onto the little things too, this is the easiest way to hand them the same thing.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="26px 36px 0">
+      <mj-column background-color="#ffffff" border="1px solid #e5e7eb" border-radius="4px" padding="24px">
+        <mj-text mj-class="h" font-size="20px" padding="0 0 8px">One link, and they are in</mj-text>
+        <mj-text mj-class="muted" font-size="14px" padding="0 0 14px">They start their own account and their own 10 day free trial. Nothing about your account is shared with them.</mj-text>
+        <mj-button href="{{invite_link}}">Invite a friend</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="24px 36px 8px">
+      <mj-column>
+        <mj-text mj-class="muted" font-size="13px" padding="0">Or copy this link into a text: {{invite_link}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="26px 36px 40px">
+      <mj-column>
+        <mj-text mj-class="muted" font-size="12px" padding="0 0 6px">You are getting this because you have a FinBump plan of your own.</mj-text>
+        <mj-text font-size="12px" padding="0"><a href="{{unsubscribe_url}}" style="color:#6b7280;text-decoration:underline;">Unsubscribe from these emails</a></mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import TopNav from '@/components/TopNav';
-import GiftIdeasTab from '@/components/ideas/GiftIdeasTab';
 import MovieIdeasTab from '@/components/ideas/MovieIdeasTab';
 import BookIdeasTab from '@/components/ideas/BookIdeasTab';
 import PlaceIdeasTab from '@/components/ideas/PlaceIdeasTab';
 import SeriesIdeasTab from '@/components/ideas/SeriesIdeasTab';
 import TreatsTab from '@/components/ideas/TreatsTab';
 import ActTemplateCreator from '@/components/ideas/ActTemplateCreator';
-import SampleRecommendations from '@/components/ideas/SampleRecommendations';
 import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Input } from '@/components/ui/input';
-import { Search, Sparkles, ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { sortPeopleForPicker } from '@/lib/peopleConstants';
+import { Search } from 'lucide-react';
+import { sortPeopleForPicker, defaultPersonId } from '@/lib/peopleConstants';
 import { useFeatureTracking } from '@/hooks/useFeatureTracking';
 import { useEnsureEntities } from '@/hooks/useEnsureEntities';
 import { useI18n } from '@/lib/i18n/I18nContext';
@@ -22,8 +19,9 @@ export default function Recommendations() {
   useFeatureTracking('ai_gift_finder');
   useEnsureEntities(['movieIdeas', 'bookIdeas', 'seriesIdeas', 'treatIdeas', 'favoriteIdeas']);
   const { t } = useI18n();
+  // Gifts are no longer a tab here: the gift finder and the gift tracker are one
+  // page (/gift-tracker), so this page is for the other kinds of ideas.
   const TABS = [
-    { key: 'gifts', label: t('ideas.tabGifts') },
     { key: 'movies', label: t('ideas.tabMovies') },
     { key: 'series', label: t('ideas.tabSeries') },
     { key: 'books', label: t('ideas.tabBooks') },
@@ -45,25 +43,25 @@ export default function Recommendations() {
     people,
   } = useKeepsake();
   const urlParams = new URLSearchParams(window.location.search);
-  const [tab, setTab] = useState(urlParams.get('tab') || 'gifts');
+  const requestedTab = urlParams.get('tab');
+  const [tab, setTab] = useState(
+    TABS.some((item) => item.key === requestedTab) ? requestedTab : 'movies'
+  );
   const highlightQuery = urlParams.get('q') || '';
   const sortedPeople = sortPeopleForPicker(people);
-  const [personId, setPersonId] = useState(urlParams.get('person') || sortedPeople[0]?.id || '');
+  // The partner/spouse is the default person wherever an idea is scoped to
+  // someone; other connections are one tap away.
+  const [personId, setPersonId] = useState(
+    urlParams.get('person') || defaultPersonId(people) || sortedPeople[0]?.id || ''
+  );
   const [searchQuery, setSearchQuery] = useState('');
-  const selectedPerson = people.find((p) => p.id === personId);
 
   return (
     <div className="min-h-[100dvh] bg-background max-w-[440px] mx-auto pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]">
       <TopNav
         title={t('ideas.title')}
         back
-        subtitle={
-          tab === 'gifts'
-            ? selectedPerson
-              ? t('ideas.subtitleGifts', { name: selectedPerson.name })
-              : t('ideas.subtitleGiftsNoPerson')
-            : t('ideas.subtitleOther')
-        }
+        subtitle={t('ideas.subtitleOther')}
       />
 
       <div className="px-5 mt-2">
@@ -96,22 +94,6 @@ export default function Recommendations() {
           />
         </div>
 
-        {tab === 'gifts' && (
-          <Link
-            to="/find-it"
-            className="flex items-center justify-between gap-2 rounded-2xl ks-brand-gradient px-4 py-3 text-primary-foreground shadow-lg shadow-primary/20 mb-4"
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              <Sparkles size={18} className="shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold leading-tight">{t('ideas.aiFinderTitle')}</p>
-                <p className="text-xs opacity-90 leading-tight">{t('ideas.aiFinderDesc')}</p>
-              </div>
-            </div>
-            <ChevronRight size={18} className="shrink-0" />
-          </Link>
-        )}
-        {tab === 'gifts' && <GiftIdeasTab personName={selectedPerson?.name} personId={personId} searchQuery={searchQuery} />}
         {tab === 'movies' && <MovieIdeasTab personId={personId} highlightQuery={searchQuery || highlightQuery} />}
         {tab === 'series' && <SeriesIdeasTab personId={personId} highlightQuery={searchQuery || highlightQuery} />}
         {tab === 'books' && <BookIdeasTab personId={personId} highlightQuery={searchQuery || highlightQuery} />}
@@ -144,8 +126,6 @@ export default function Recommendations() {
         {tab === 'treats' && <TreatsTab personId={personId} />}
 
         <ActTemplateCreator personId={personId} />
-
-        {tab === 'gifts' && <SampleRecommendations />}
       </div>
 
 

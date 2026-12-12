@@ -60,11 +60,11 @@ export default function RelationshipGoals() {
         right={
           <div className="flex items-center gap-0.5">
             {goals.length > 0 && (
-              <button onClick={handleShare} className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 transition-colors" aria-label="Share goals">
+              <button onClick={handleShare} className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 " aria-label="Share goals">
                 <Share2 size={18} />
               </button>
             )}
-            <button onClick={() => setAdding((v) => !v)} className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 transition-colors" aria-label="Add goal">
+            <button onClick={() => setAdding((v) => !v)} className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 " aria-label="Add goal">
               {adding ? <X size={20} /> : <Plus size={20} />}
             </button>
           </div>
@@ -92,10 +92,10 @@ export default function RelationshipGoals() {
                   autoFocus
                   onKeyDown={(e) => e.key === 'Enter' && saveEdit()}
                 />
-                <Button onClick={saveEdit} size="icon" className="h-11 w-11 shrink-0">
+                <Button onClick={saveEdit} size="icon" className="h-11 w-11 shrink-0" aria-label="Save" title="Save">
                   <Check size={16} />
                 </Button>
-                <Button onClick={cancelEdit} variant="outline" size="icon" className="h-11 w-11 shrink-0">
+                <Button onClick={cancelEdit} variant="outline" size="icon" className="h-11 w-11 shrink-0" aria-label="Cancel" title="Cancel">
                   <X size={16} />
                 </Button>
               </div>

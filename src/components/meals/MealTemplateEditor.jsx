@@ -4,7 +4,7 @@ import { useI18n } from '@/lib/i18n/I18nContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import MenuItemsInput from '@/components/meals/MenuItemsInput';
 import { MEAL_BUDGETS } from '@/lib/mealConstants';
 
@@ -99,16 +99,14 @@ export default function MealTemplateEditor({ template, onSaved, onCancel }) {
         aria-label={t('meal.cuisineLabel')}
         className="h-10"
       />
-      <Select value={form.budget} onValueChange={(v) => set('budget', v)}>
-        <SelectTrigger className="h-10" aria-label={t('meal.budgetLabel')}>
-          <SelectValue placeholder={t('meal.budgetLabel')} />
-        </SelectTrigger>
-        <SelectContent>
-          {MEAL_BUDGETS.map((b) => (
-            <SelectItem key={b} value={b}>{b}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={form.budget}
+        onValueChange={(v) => set('budget', v)}
+        options={MEAL_BUDGETS.map((b) => ({ value: b, label: b }))}
+        placeholder={t('meal.budgetLabel')}
+        ariaLabel={t('meal.budgetLabel')}
+        className="h-10"
+      />
 
       <MenuItemsInput items={form.menuItems} onChange={(v) => set('menuItems', v)} />
 

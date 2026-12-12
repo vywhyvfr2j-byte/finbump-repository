@@ -1,0 +1,89 @@
+{
+  "name": "CuratedRestaurant",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Restaurant name, as the host should see it."
+    },
+    "address": {
+      "type": "string",
+      "description": "Street address, filled into the meal when a host picks this place."
+    },
+    "area": {
+      "type": "string",
+      "description": "Neighbourhood, town or district."
+    },
+    "cuisine": {
+      "type": "string",
+      "description": "Food type, e.g. Italian, Thai, Brunch."
+    },
+    "priceBand": {
+      "type": "string",
+      "description": "Typical spend per person, e.g. $20\u201340."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Why this place is on the list: what it is good for, what to order, when to book."
+    },
+    "dietary": {
+      "type": "array",
+      "description": "Dietary needs this place genuinely suits. The finder filters the list on these, so a place must carry every need a host selects.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "Vegetarian",
+          "Vegan",
+          "Gluten-free",
+          "Halal",
+          "Kosher",
+          "Nut-free",
+          "Dairy-free"
+        ],
+        "enumColors": [
+          "green",
+          "green",
+          "blue",
+          "purple",
+          "purple",
+          "yellow",
+          "yellow"
+        ]
+      }
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

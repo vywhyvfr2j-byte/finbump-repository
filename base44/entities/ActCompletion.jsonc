@@ -15,6 +15,14 @@
     "completedAt": {
       "type": "string",
       "format": "date-time"
+    },
+    "personId": {
+      "type": "string",
+      "description": "Id of the connection this completion was for, copied from the act when it is checked off, so the person's own feed keeps the entry even if the act is renamed or removed."
+    },
+    "person": {
+      "type": "string",
+      "description": "Name of the connection this completion was for at the time it was checked off. Fallback for acts saved before personId existed."
     }
   },
   "required": [

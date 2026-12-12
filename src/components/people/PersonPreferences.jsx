@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CATEGORIES, CATEGORY_ICONS, CATEGORY_OPTIONS } from '@/lib/giftConstants';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Input } from '@/components/ui/input';
 import { Pencil, Check, ChevronDown, Plus, X, Trash2 } from 'lucide-react';
 
@@ -45,7 +45,7 @@ export default function PersonPreferences({ person, onUpdate }) {
     <div className="mt-3">
       <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1 w-full text-left">
         <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">Preferences & sizes</p>
-        <ChevronDown size={13} className={`text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={13} className={`text-muted-foreground  ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div className="space-y-1.5 mt-1.5">
@@ -58,18 +58,14 @@ export default function PersonPreferences({ person, onUpdate }) {
                 <div key={cat} className="flex items-center gap-2">
                   <Icon size={15} className="text-muted-foreground shrink-0" />
                   {options.length > 0 ? (
-                    <Select value={value || undefined} onValueChange={save}>
-                      <SelectTrigger className="h-8 text-xs flex-1">
-                        <SelectValue placeholder={cat} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {options.map((o) => (
-                          <SelectItem key={o} value={o}>
-                            {o}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <ResponsiveSelect
+                      value={value || undefined}
+                      onValueChange={save}
+                      options={options.map((o) => ({ value: o, label: o }))}
+                      placeholder={cat}
+                      ariaLabel={cat}
+                      className="h-8 text-xs flex-1"
+                    />
                   ) : (
                     <Input
                       autoFocus

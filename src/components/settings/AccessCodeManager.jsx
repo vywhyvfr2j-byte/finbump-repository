@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { fetchAllPages } from '@/lib/fetchAll';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
@@ -17,7 +18,7 @@ export default function AccessCodeManager() {
 
   const load = async () => {
     try {
-      const list = await base44.entities.AccessCode.list('-created_date');
+      const list = await fetchAllPages(base44.entities.AccessCode);
       setCodes(list);
     } catch (e) {
       console.error('AccessCode load failed', e);
@@ -97,11 +98,11 @@ export default function AccessCodeManager() {
                 )}
               </div>
               {!c.usedBy && (
-                <Button variant="ghost" size="icon" onClick={() => copy(c.code)} className="h-11 w-11">
+                <Button variant="ghost" size="icon" onClick={() => copy(c.code)} className="h-11 w-11" aria-label="Copy access code" title="Copy access code">
                   <Copy className="size-4" />
                 </Button>
               )}
-              <Button variant="ghost" size="icon" onClick={() => remove(c.id)} className="h-11 w-11 text-destructive">
+              <Button variant="ghost" size="icon" onClick={() => remove(c.id)} className="h-11 w-11 text-destructive" aria-label={t('common.delete')} title={t('common.delete')}>
                 <Trash2 className="size-4" />
               </Button>
             </div>

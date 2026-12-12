@@ -24,7 +24,7 @@ export default function OccasionCardPicker({ reminder, open, onOpenChange }) {
   const [drafts, setDrafts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [extra, setExtra] = useState('');
+  const [theme, setTheme] = useState('');
   const { toast } = useToast();
   const { affiliateLinks } = useKeepsake();
   // Loaded on demand instead of with the first paint — this sheet is the only
@@ -35,16 +35,17 @@ export default function OccasionCardPicker({ reminder, open, onOpenChange }) {
     ? ['Funny', 'Romantic', 'Sentimental', 'Serious', 'Age-appropriate', 'Religious']
     : BASE_CATEGORIES;
 
+  // The theme is asked for first: cards are only written once the user says
+  // what the card should be about.
   useEffect(() => {
     if (!open) return;
-    setExtra('');
+    setTheme('');
     setCategory('Funny');
     setCards([]);
-    generate('Funny', '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setError('');
   }, [open, reminder]);
 
-  const generate = async (cat, extraNotes = extra) => {
+  const generate = async (cat, themeText) => {
     if (!reminder) return;
     setLoading(true);
     setError('');
@@ -55,7 +56,7 @@ export default function OccasionCardPicker({ reminder, open, onOpenChange }) {
         relation: reminder.relation,
         ageTurning: reminder.ageTurning,
         yearsTogether: reminder.yearsTogether,
-        notes: [reminder.notes, extraNotes].filter(Boolean).join(' ').trim(),
+        notes: [reminder.notes, themeText].filter(Boolean).join(' ').trim(),
         likes: reminder.likes,
         species: reminder.species,
         category: cat,
@@ -76,7 +77,8 @@ export default function OccasionCardPicker({ reminder, open, onOpenChange }) {
   const selectCategory = (cat) => {
     setCategory(cat);
     setCards([]);
-    generate(cat);
+    setError('');
+    if (theme.trim()) generate(cat, theme.trim());
   };
 
   const copy = async (text) => {
@@ -113,7 +115,7 @@ export default function OccasionCardPicker({ reminder, open, onOpenChange }) {
               <button
                 key={c}
                 onClick={() => selectCategory(c)}
-                className={`px-3 h-8 rounded-full text-xs font-medium border transition-colors ${
+                className={`px-3 h-8 rounded-full text-xs font-medium border  ${
                   category === c
                     ? 'bg-primary text-primary-foreground border-primary'
                     : 'bg-card border-border text-foreground hover:bg-secondary/60'
@@ -124,23 +126,32 @@ export default function OccasionCardPicker({ reminder, open, onOpenChange }) {
             ))}
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <label htmlFor="card-theme" className="text-xs font-medium text-muted-foreground pl-1">
+              Theme of the card
+            </label>
             <div className="flex gap-2">
               <input
-                value={extra}
-                onChange={(e) => setExtra(e.target.value)}
-                placeholder="Add details to customize (e.g. turning 30, loves hiking, 10 years together)…"
+                id="card-theme"
+                value={theme}
+                onChange={(e) => setTheme(e.target.value)}
+                placeholder="e.g. turning 30, loves hiking, 10 years together…"
                 className="flex-1 h-10 px-3 rounded-xl border border-input bg-background text-sm"
               />
-              <Button size="sm" onClick={() => generate(category)} disabled={loading} className="h-10 shrink-0">
-                <RefreshCw size={14} className="mr-1.5" /> Update
+              <Button
+                size="sm"
+                onClick={() => generate(category, theme.trim())}
+                disabled={loading || !theme.trim()}
+                className="h-10 shrink-0"
+              >
+                <RefreshCw size={14} className="mr-1.5" /> {cards.length ? 'Update' : 'Write'}
               </Button>
             </div>
           </div>
 
           {loading && (
             <div className="flex items-center justify-center py-10 text-muted-foreground">
-              <RefreshCw size={16} className="animate-spin mr-2" /> Writing cards…
+              <RefreshCw size={16} className=" mr-2" /> Writing cards…
             </div>
           )}
 
@@ -176,7 +187,7 @@ export default function OccasionCardPicker({ reminder, open, onOpenChange }) {
               <div className="flex items-center justify-center w-12 h-12 rounded-full bg-accent/15 text-accent mb-3">
                 <Sparkles size={20} />
               </div>
-              <p className="text-sm">Pick a tone above to generate cards for {reminder?.name || 'them'}.</p>
+              <p className="text-sm">Add a theme above, then pick a tone to write cards for {reminder?.name || 'them'}.</p>
             </div>
           )}
 

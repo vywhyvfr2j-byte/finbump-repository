@@ -15,7 +15,8 @@ export default function MyGroupsDropdown() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-3.5"
+        aria-expanded={open}
+        className="w-full min-h-[2.75rem] flex items-center justify-between px-4 py-3.5"
       >
         <span className="flex items-center gap-2">
           <Users size={18} />
@@ -24,7 +25,8 @@ export default function MyGroupsDropdown() {
         </span>
         <ChevronDown
           size={18}
-          className={`text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+          className={`text-muted-foreground  ${open ? 'rotate-180' : ''}`}
         />
       </button>
 

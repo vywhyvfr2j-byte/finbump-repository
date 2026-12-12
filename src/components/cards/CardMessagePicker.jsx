@@ -14,7 +14,7 @@ export default function CardMessagePicker({ occasion, recipientName, onPick, sel
       <label className="text-xs font-medium text-muted-foreground mb-1.5 flex items-center gap-1.5">
         <BookOpen size={13} /> Ready-made message (free)
       </label>
-      <div className="space-y-2 max-h-64 overflow-y-auto -mr-1 pr-1 no-scrollbar">
+      <div className="space-y-2 max-h-64 overflow-y-auto -mr-1 pr-1">
         {messages.map((m) => {
           const isActive = selectedTitle === m.title;
           return (
@@ -22,7 +22,7 @@ export default function CardMessagePicker({ occasion, recipientName, onPick, sel
               key={m.title}
               type="button"
               onClick={() => onPick(m.title, fillTemplate(m.text, recipientName))}
-              className={`w-full text-left rounded-2xl border p-3 transition-colors ${
+              className={`w-full text-left rounded-2xl border p-3  ${
                 isActive
                   ? 'border-primary bg-primary/10'
                   : 'border-border bg-card hover:bg-accent/30'

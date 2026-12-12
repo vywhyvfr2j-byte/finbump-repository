@@ -78,7 +78,7 @@ export default function Prayer() {
         title={t('prayer.title')}
         back
         right={
-          <button onClick={() => setAdding((v) => !v)} aria-label={adding ? t('prayer.closeAria') : t('prayer.addAria')} className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 transition-colors">
+          <button onClick={() => setAdding((v) => !v)} aria-label={adding ? t('prayer.closeAria') : t('prayer.addAria')} className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 ">
             {adding ? <X size={20} /> : <Plus size={20} />}
           </button>
         }
@@ -89,7 +89,7 @@ export default function Prayer() {
         {tab !== 'mine' && !adding && (
           <button
             onClick={() => setAdding(true)}
-            className="w-full flex items-center justify-center gap-1.5 h-11 rounded-xl border border-dashed border-primary/40 text-primary text-sm font-medium mb-4 hover:bg-primary/5 transition-colors"
+            className="w-full flex items-center justify-center gap-1.5 h-11 rounded-xl border border-dashed border-primary/40 text-primary text-sm font-medium mb-4 hover:bg-primary/5 "
           >
             <Plus size={16} /> {dashedButtonLabel}
           </button>

@@ -1,103 +1,68 @@
 // Categorization + dedupe for the daily "A true story" feed.
 //
-// The curated STORIES file is grouped by theme (humanitarian, science, sports,
-// civil rights, war, medical, animals, arts, space, kindness). We tag each
-// story with one of the user-facing categories by its index range, then apply
-// two keyword overrides so the small Environment category and the music/
-// pop-culture split inside Arts are surfaced accurately. The pool is deduped
-// by story text so the same story is never listed twice — which is what keeps
-// a category from showing duplicate postings within a year.
+// Every story in stories.json carries its own category, so nothing is inferred
+// from position or keywords. The pool is deduped by story text so the same
+// story is never listed twice, and a stored category selection that no longer
+// matches anything falls back to the whole library rather than showing nothing.
 import { STORIES } from './stories';
 
-export const STORY_CATEGORIES = [
-  { key: 'pop_culture', label: 'Pop culture' },
-  { key: 'music_history', label: 'Music history' },
-  { key: 'american_history', label: 'American history' },
-  { key: 'science', label: 'Science' },
-  { key: 'environment', label: 'Environment' },
-  { key: 'world_history', label: 'World history' },
-  { key: 'sports_trivia', label: 'Sports trivia' },
-  { key: 'other', label: 'Other' },
-];
+const LABELS = {
+  family: 'Family',
+  kindness: 'Kindness',
+  friendship: 'Friendship',
+  animals: 'Animals',
+  sports: 'Sports',
+  science_invention: 'Science & invention',
+  rescue_courage: 'Rescue & courage',
+  space: 'Space',
+  medicine: 'Medicine',
+  arts_literature: 'Arts & literature',
+  teachers_mentors: 'Teachers & mentors',
+  history: 'History',
+  love_marriage: 'Love & marriage',
+  kids_difference: 'Kids making a difference',
+  music: 'Music',
+};
 
-export const STORY_CATEGORY_LABELS = STORY_CATEGORIES.reduce((m, c) => {
-  m[c.key] = c.label;
-  return m;
-}, {});
+export const STORY_CATEGORIES = Object.entries(LABELS).map(([key, label]) => ({ key, label }));
 
-// Categories we don't ship yet but the user may want to add. Shown in the
-// picker as suggestions so the admin knows what else could be broken out.
-export const SUGGESTED_CATEGORIES = [
-  'Technology & invention',
-  'Space & aviation',
-  'Medicine & health',
-  'Animals & nature',
-  'Civil rights & justice',
-  'Art & literature',
-  'Humanitarian heroes',
-  'Everyday kindness',
-];
+export const STORY_CATEGORY_LABELS = LABELS;
 
-// Curated section boundaries in the STORIES array (inclusive index ranges),
-// each mapped to its default user-facing category.
-const SECTION_DEFAULTS = [
-  [0, 49, 'other'],            // Humanitarian heroes
-  [50, 99, 'science'],         // Scientists & inventors
-  [100, 139, 'other'],         // Exploration & adventure
-  [140, 179, 'sports_trivia'], // Sports stories
-  [180, 219, 'american_history'], // Civil rights & justice
-  [220, 259, 'world_history'],   // War & sacrifice
-  [260, 289, 'science'],       // Medical & health
-  [290, 319, 'other'],         // Animals
-  [320, 349, 'pop_culture'],   // Arts, music & literature
-  [350, 375, 'science'],       // Space & aviation
-  [376, 399, 'other'],         // Everyday kindness & community
-];
+// Categories the app could add later. Nothing is missing from the current set,
+// so the picker's suggestion footer stays hidden until there is something to
+// suggest.
+export const SUGGESTED_CATEGORIES = [];
 
-const ENV_RE = /\b(climate|rainforest|amazon|deforest|conservation|endangered|pollution|coral reef|whale|poach|habitat|ecosystem|biodiversity|carbon|emission|recycle|solar power|wind turbine|greenhouse|oil spill|wetland|glacier|wildfire|reforest|tree planting|wildlife|game reserve|safari|overfish|bycatch)\b/i;
-const MUSIC_RE = /\b(song|album|band|singer|composer|symphony|orchestra|guitar|jazz|blues|folk festival|grammy|conduct|melody|opera|soprano|choir|gospel|soul music|funk|disco|punk|bach|mozart|beethoven|chopin|elvis|beatles|dylan|springsteen|prince|madonna|michael jackson|whitney|beyonce|rihanna|taylor swift|kanye|adele|ed sheeran|bruno mars|bts|k-pop|lead singer|platinum|vinyl|lyric|ballad|aria|concerto)\b/i;
-const POP_RE = /\b(movie|film|hollywood|actor|actress|director|oscar|emmy|television|tv show|sitcom|documentary|celebrity|netflix|streaming|talk show|comedian|video game|youtube|influencer|viral|tiktok|instagram|social media|reality tv|game show|star wars|marvel|disney|pixar|anime|cosplay|sequel|franchise)\b/i;
-
-function sectionCategory(i) {
-  for (const [start, end, cat] of SECTION_DEFAULTS) {
-    if (i >= start && i <= end) return cat;
-  }
-  return 'other';
+export function categorizeStory(story) {
+  return story?.category || 'other';
 }
 
-export function categorizeStory(story, index) {
-  const text = `${story.story || ''} ${story.storySource || ''}`;
-  // Environment stories are scattered across sections — surface them first.
-  if (ENV_RE.test(text)) return 'environment';
-  const cat = sectionCategory(index);
-  // Split the Arts section: music stories → Music history, the rest stay Pop culture.
-  if (cat === 'pop_culture' && MUSIC_RE.test(text)) return 'music_history';
-  // Everyday-kindness stories about entertainers → Pop culture.
-  if (cat === 'other' && POP_RE.test(text)) return 'pop_culture';
-  return cat;
+function collect(selected) {
+  const seen = new Set();
+  const pool = [];
+  STORIES.forEach((s) => {
+    const sig = (s.story || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!sig || seen.has(sig)) return; // dedupe exact-duplicate story text
+    if (selected && !selected.includes(s.category)) return;
+    seen.add(sig);
+    pool.push(s);
+  });
+  return pool;
 }
 
 let poolCache = null;
 let poolCacheKey = '';
 
-// Returns the deduped, categorized story pool filtered to the selected
-// categories. Empty/missing selection = all categories (backward compatible).
+// Returns the deduped story pool filtered to the selected categories. An
+// empty/missing selection means all categories.
 export function buildStoryPool(selectedCategories) {
   const sel = Array.isArray(selectedCategories) ? selectedCategories.filter(Boolean) : [];
-  const useAll = sel.length === 0;
-  const cacheKey = useAll ? 'ALL' : sel.slice().sort().join('|');
+  const cacheKey = sel.length ? sel.slice().sort().join('|') : 'ALL';
   if (poolCache && poolCacheKey === cacheKey) return poolCache;
 
-  const seen = new Set();
-  const pool = [];
-  STORIES.forEach((s, i) => {
-    const sig = (s.story || '').toLowerCase().replace(/\s+/g, ' ').trim();
-    if (!sig || seen.has(sig)) return; // dedupe exact-duplicate story text
-    const cat = categorizeStory(s, i);
-    if (!useAll && !sel.includes(cat)) return;
-    seen.add(sig);
-    pool.push({ ...s, category: cat });
-  });
+  let pool = collect(sel.length ? sel : null);
+  // A selection saved before the category set changed may match nothing.
+  if (!pool.length && sel.length) pool = collect(null);
 
   poolCache = pool;
   poolCacheKey = cacheKey;
@@ -106,7 +71,7 @@ export function buildStoryPool(selectedCategories) {
 
 // Picks the story for a given day-of-year from the (deduped) selected pool.
 // Because the pool holds no duplicate entries, the same story is never shown
-// twice within a single pass; the full pool comfortably covers a 365-day year.
+// twice within a single pass; 400 stories comfortably cover a year.
 export function pickStoryForDay(selectedCategories, dayOfYear) {
   const pool = buildStoryPool(selectedCategories);
   if (!pool.length) return null;

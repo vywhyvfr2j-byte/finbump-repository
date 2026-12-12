@@ -1,0 +1,45 @@
+{
+  "name": "Invite Nudge",
+  "description": "Emails members an invitation to pass along: their own link for an empty family seat, or a plain invite for members on their own plan. At most once per member per kind in 120 days, never inside their quiet hours.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 10 * * *",
+      "one_time_date": null,
+      "timezone": "America/Chicago",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "invite_nudge",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_invite_nudges": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "send-invite-nudges",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Email the invite links",
+            "description": "One per member with a seat to share"
+          }
+        }
+      }
+    ]
+  }
+}

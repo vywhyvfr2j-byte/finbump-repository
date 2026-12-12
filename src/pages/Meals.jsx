@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { fetchAllPages } from '@/lib/fetchAll';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import { useToast } from '@/components/ui/use-toast';
@@ -26,8 +27,8 @@ export default function Meals() {
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      base44.entities.Meal.list('-created_date'),
-      base44.entities.MealTemplate.list('-created_date'),
+      fetchAllPages(base44.entities.Meal),
+      fetchAllPages(base44.entities.MealTemplate),
     ])
       .then(([rows, saved]) => { if (!cancelled) { setMeals(rows || []); setTemplates(saved || []); } })
       .catch(() => { if (!cancelled) { setMeals([]); setTemplates([]); } });

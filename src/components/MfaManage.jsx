@@ -43,7 +43,7 @@ export default function MfaManage({ session, returnTo }) {
       {view.name === "list" && (
         <div className="space-y-4">
           <MfaNotice error={error} signInPath="/mfa" />
-          {!status && !error && <Loader2 className="mx-auto w-6 h-6 animate-spin text-muted-foreground" />}
+          {!status && !error && <Loader2 className="mx-auto w-6 h-6  text-muted-foreground" />}
           {status && METHODS.map(({ id, name, icon: Icon, description }) => {
             const enrolled = status.methods.includes(id);
             return (
@@ -125,14 +125,14 @@ function Disable({ session, method, onDone, onBack }) {
         </>
       ) : (
         <Button className="w-full h-11" disabled={busy} onClick={sendCode}>
-          {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+          {busy && <Loader2 className="w-4 h-4 mr-2 " />}
           Send Code
         </Button>
       )}
       <div className="grid grid-cols-2 gap-3 pt-2">
         <Button variant="outline" className="h-11" disabled={busy} onClick={onBack}>Cancel</Button>
         <Button className="h-11" disabled={busy || !codeSent || code.length < 6} onClick={() => confirm()}>
-          {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+          {busy && <Loader2 className="w-4 h-4 mr-2 " />}
           Verify & Disable
         </Button>
       </div>

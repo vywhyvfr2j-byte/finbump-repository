@@ -1,6 +1,6 @@
 import React from 'react';
 import { useI18n } from '@/lib/i18n/I18nContext';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Globe } from 'lucide-react';
 
 // Language selector for the Settings → Account tab. Reads and writes the
@@ -18,15 +18,16 @@ export default function LanguageSelector() {
           <p className="text-xs text-muted-foreground mt-0.5">{t('settings.languageDescription')}</p>
         </div>
       </div>
-      <Select value={language} onValueChange={setLanguage}>
-        <SelectTrigger className="h-11" aria-label={t('settings.language')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="en">{t('settings.languageEnglish')}</SelectItem>
-          <SelectItem value="es">{t('settings.languageSpanish')}</SelectItem>
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={language}
+        onValueChange={setLanguage}
+        options={[
+          { value: 'en', label: t('settings.languageEnglish') },
+          { value: 'es', label: t('settings.languageSpanish') },
+        ]}
+        ariaLabel={t('settings.language')}
+        className="h-11"
+      />
     </div>
   );
 }

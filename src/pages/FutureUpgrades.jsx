@@ -142,7 +142,7 @@ export default function FutureUpgrades() {
         {/* List */}
         {loading ? (
           <div className="flex justify-center py-10">
-            <Loader2 className="animate-spin text-muted-foreground" />
+            <Loader2 className=" text-muted-foreground" />
           </div>
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center">

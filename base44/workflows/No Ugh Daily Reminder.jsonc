@@ -1,0 +1,45 @@
+{
+  "name": "No Ugh Daily Reminder",
+  "description": "Every morning at 6:00am America/Chicago, pushes each member a reminder that the day's games \u2014 No Ugh, Ugh Mode and Ugh Unplugged! \u2014 are ready and deep-links to them, to keep streaks alive. Optional: members turn it off with the 'Daily games reminder' switch in Settings, the general push opt-out also silences it, and quiet hours always win. Requires a native iOS/Android build with push credentials configured.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 6 * * *",
+      "one_time_date": null,
+      "timezone": "America/Chicago",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "no_ugh_daily_reminder",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_no_ugh_reminder": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "send-no-ugh-reminder",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send the No Ugh reminder",
+            "description": "One push per opted-in member"
+          }
+        }
+      }
+    ]
+  }
+}

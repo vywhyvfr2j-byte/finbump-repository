@@ -20,6 +20,7 @@ const TYPE_ICON = {
   encouragement: Sparkles,
   admin_insight: Lightbulb,
   little_steps: Footprints,
+  relationship: Heart,
 };
 
 const SEVERITY_DOT = {
@@ -51,7 +52,7 @@ export default function NotificationRow({ notification: n, personName, deleteWar
   const Icon = TYPE_ICON[n.type] || Bell;
   const reviewed = Boolean(n.read || n.completed);
   const isActType = n.type === 'overdue' || n.type === 'due';
-  const forLabel = personName || (isActType ? 'General' : null);
+  const forLabel = personName || null;
   const dueLabel = n.dueDate ? formatDueDate(n.dueDate) : (isActType ? 'No due date' : null);
   const stop = (e) => e.stopPropagation();
 
@@ -89,7 +90,7 @@ export default function NotificationRow({ notification: n, personName, deleteWar
         <div className="shrink-0 flex flex-col gap-1">
           <button
             onClick={(e) => { stop(e); setConfirmOpen(true); }}
-            className="flex items-center justify-center w-11 h-11 rounded-lg bg-secondary text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+            className="flex items-center justify-center w-11 h-11 rounded-lg bg-secondary text-muted-foreground hover:bg-destructive/10 hover:text-destructive "
             aria-label="Delete reminder"
             title="Delete reminder"
           >
@@ -98,18 +99,18 @@ export default function NotificationRow({ notification: n, personName, deleteWar
           <button
             onClick={(e) => { stop(e); if (!reviewed) onAcknowledge(); }}
             disabled={reviewed}
-            className={`flex items-center justify-center w-7 h-7 rounded-lg transition-colors ${
+            className={`flex items-center justify-center w-11 h-11 rounded-lg  ${
               reviewed ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:bg-primary/10'
             }`}
             aria-label={reviewed ? 'Reviewed' : 'Acknowledge reminder'}
             title={reviewed ? 'Reviewed' : 'Acknowledge — mark as reviewed'}
           >
-            <Check size={14} />
+            <Check size={22} />
           </button>
           {onEdit && (
             <button
               onClick={(e) => { stop(e); onEdit(); }}
-              className="flex items-center justify-center w-11 h-11 rounded-lg bg-secondary text-muted-foreground hover:bg-primary/10 transition-colors"
+              className="flex items-center justify-center w-11 h-11 rounded-lg bg-secondary text-muted-foreground hover:bg-primary/10 "
               aria-label="Edit reminder"
               title="Edit frequency and who it's for"
             >

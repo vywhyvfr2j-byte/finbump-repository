@@ -109,7 +109,7 @@ export default function Events() {
         <div className="inline-flex bg-secondary rounded-xl p-1">
           <button
             onClick={() => setView('list')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium  ${
               view === 'list' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground'
             }`}
           >
@@ -117,7 +117,7 @@ export default function Events() {
           </button>
           <button
             onClick={() => setView('calendar')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium  ${
               view === 'calendar' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground'
             }`}
           >
@@ -148,7 +148,7 @@ export default function Events() {
           return (
             <div
               key={event.id}
-              className="w-full bg-card rounded-2xl border border-border p-4 flex items-center gap-4 active:scale-[0.99] transition-transform"
+              className="w-full bg-card rounded-2xl border border-border p-4 flex items-center gap-4  "
             >
               <button
                 onClick={() => setSelected(event)}
@@ -205,7 +205,7 @@ export default function Events() {
 
       {/* Add modal */}
       {adding && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm max-w-[440px] mx-auto" onClick={() => setAdding(false)}>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 max-w-[440px] mx-auto" onClick={() => setAdding(false)}>
           <div className="w-full bg-card rounded-t-3xl p-6 pb-8" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-display text-lg font-semibold">Add an event</h3>
@@ -254,7 +254,7 @@ export default function Events() {
 
       {/* Detail sheet */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm max-w-[440px] mx-auto" onClick={() => setSelected(null)}>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 max-w-[440px] mx-auto" onClick={() => setSelected(null)}>
           <div className="w-full bg-card rounded-t-3xl p-6 pb-8" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
               <span className="text-3xl">{EVENT_ICONS[selected.type] || '📌'}</span>
@@ -307,7 +307,7 @@ export default function Events() {
       {/* Remove confirmation */}
       {confirmRemoveId && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm max-w-[440px] mx-auto"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 max-w-[440px] mx-auto"
           onClick={() => setConfirmRemoveId(null)}
         >
           <div className="w-full bg-card rounded-t-3xl p-6 pb-8" onClick={(e) => e.stopPropagation()}>

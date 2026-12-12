@@ -163,7 +163,7 @@ export default function MonthCalendar({ events, milestones, people, pets, profil
             <button
               key={i}
               onClick={() => setSelectedDay(day)}
-              className={`flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl mx-auto w-11 transition-colors ${
+              className={`flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl mx-auto w-11  ${
                 isSelected ? 'bg-primary text-primary-foreground' : isToday ? 'bg-secondary' : ''
               }`}
             >

@@ -34,7 +34,7 @@ function Section({ title, icon: Icon, items, linkTo, render }) {
             className="flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary"
             aria-label={open ? `Collapse ${title}` : `Expand ${title}`}
           >
-            <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+            <ChevronDown size={18} className={` ${open ? 'rotate-180' : ''}`} />
           </button>
         </div>
       </div>
@@ -99,7 +99,7 @@ export default function PartnerRelatedEntries() {
       {/* Gifts & ideas */}
       <Section title="Gift ideas" icon={Gift} items={partnerGifts} linkTo="/gift-tracker"
         render={(items) => items.slice(0, 6).map((g) => (
-          <Link key={g.id} to="/gift-tracker" className="flex items-center justify-between text-sm py-1.5 px-2 -mx-2 rounded-lg hover:bg-secondary/60 transition-colors">
+          <Link key={g.id} to="/gift-tracker" className="flex items-center justify-between text-sm py-1.5 px-2 -mx-2 rounded-lg hover:bg-secondary/60 ">
             <span className="truncate pr-2">{g.title}</span>
             <span className="text-xs text-muted-foreground shrink-0">
               {g.gifted ? 'Gifted' : g.purchased ? 'Purchased' : 'Idea'}

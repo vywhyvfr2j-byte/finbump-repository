@@ -32,7 +32,7 @@ export default function Milestones() {
     if (match) {
       setHighlightId(match.id);
       setTimeout(() => {
-        document.getElementById(`milestone-${match.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById(`milestone-${match.id}`)?.scrollIntoView({ behavior: 'auto', block: 'center' });
       }, 100);
     }
   }, [milestones]);
@@ -160,7 +160,7 @@ export default function Milestones() {
               <div
                 key={m.id}
                 id={`milestone-${m.id}`}
-                className={`relative rounded-xl transition-colors ${highlightId === m.id ? 'ring-2 ring-accent bg-accent/10 -mx-2 px-2 py-1' : ''}`}
+                className={`relative rounded-xl  ${highlightId === m.id ? 'ring-2 ring-accent bg-accent/10 -mx-2 px-2 py-1' : ''}`}
               >
                 <span className="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full bg-primary ring-4 ring-primary/15" />
                 <p className="text-xs text-muted-foreground">{formatDate(m.date)}</p>

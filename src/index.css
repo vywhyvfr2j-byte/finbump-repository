@@ -4,6 +4,10 @@
 
 @layer base {
   :root {
+    /* Native chrome (scrollbars, pickers, edge glow) follows the theme the app
+       is actually showing, not the OS guess. Android's dark-mode check reads
+       this, and it is what stops a light scrollbar on the dark surface. */
+    color-scheme: light;
     --background: 27 64% 97%;
     --foreground: 336 5% 20%;
     --card: 30 50% 99%;
@@ -29,6 +33,15 @@
     --border: 27 30% 90%;
     --input: 27 30% 90%;
     --ring: 9 52% 62%;
+    /* No Ugh's three answer colours. Green, yellow and gray have to read as
+       exactly that at a glance, so they are their own tokens rather than a
+       reuse of the status ink, which is tuned for text on the warm surface. */
+    --tile-correct: 150 60% 34%;
+    --tile-correct-foreground: 0 0% 100%;
+    --tile-present: 45 94% 51%;
+    --tile-present-foreground: 40 60% 12%;
+    --tile-absent: 220 7% 45%;
+    --tile-absent-foreground: 0 0% 100%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -50,6 +63,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
     --card: 0 0% 3.9%;
@@ -73,6 +87,12 @@
     --border: 0 0% 14.9%;
     --input: 0 0% 14.9%;
     --ring: 0 0% 83.1%;
+    --tile-correct: 150 55% 40%;
+    --tile-correct-foreground: 0 0% 100%;
+    --tile-present: 45 90% 55%;
+    --tile-present-foreground: 40 60% 10%;
+    --tile-absent: 220 8% 34%;
+    --tile-absent-foreground: 0 0% 96%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -96,42 +116,11 @@
     @apply border-border outline-ring/50;
   }
 
-  html,
-  body {
-    overscroll-behavior-y: none;
-  }
-
-  /* iOS WebView: every nested scroller — sheets, drawers, lists, carousels,
-     chat threads — keeps its bounce inside itself. Without this, a list
-     scrolled to its end drags the page behind it and the whole screen
-     rubber-bands, which reads as a web page rather than a native app. Window
-     scrolling itself is untouched, so pull-to-refresh still works. */
-  [class*="overflow-auto"],
-  [class*="overflow-y-auto"],
-  [class*="overflow-x-auto"],
-  [class*="overflow-scroll"],
-  [class*="overflow-y-scroll"],
-  [class*="overflow-x-scroll"],
-  [class*="overscroll-"] {
-    overscroll-behavior: none;
-  }
-
+  /* The body sets no overflow rule of its own: the platform keeps its native
+     scrolling and edge behaviour, and a screen change simply paints. */
   body {
     @apply bg-background text-foreground font-body;
     -webkit-font-smoothing: antialiased;
-    /* Page transitions slide the incoming screen in from one side. `clip`
-       (unlike `hidden`) contains that travel without creating a scroll
-       container, so the sticky headers inside pages keep sticking. */
-    overflow-x: clip;
-  }
-
-  button,
-  a,
-  nav,
-  header,
-  [role="button"] {
-    -webkit-user-select: none;
-    user-select: none;
   }
 
   /* WCAG 2.4.7: Ensure keyboard focus is always visible. Many shadcn
@@ -175,41 +164,9 @@
     font-family: var(--font-display);
   }
 
-  /* Check-off reward: the tick pops once, then settles. */
-  .ks-check-pop {
-    animation: ks-check-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25);
-  }
-  @keyframes ks-check-pop {
-    0% { transform: scale(1); }
-    40% { transform: scale(1.22); }
-    65% { transform: scale(0.96); }
-    100% { transform: scale(1); }
-  }
+  /* Nothing in the app animates: a tick simply appears ticked. */
 
-  /* Seasonal / holiday icon animations */
-  .ks-light { animation: ks-flash 1.4s ease-in-out infinite; }
-  .ks-flame { animation: ks-flicker 0.5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
-  .ks-rays { animation: ks-spin-slow 16s linear infinite; transform-box: fill-box; transform-origin: center; }
-  .ks-sway { animation: ks-sway 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
-  .ks-beat { animation: ks-beat 1.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  .ks-twinkle { animation: ks-twinkle 1.8s ease-in-out infinite; }
-  .ks-burst { animation: ks-burst 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-  .ks-float { animation: ks-float 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  .ks-snow { animation: ks-snowfall 2.6s linear infinite; }
-  .ks-fin-wave { animation: ks-fin-wave 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
-  .ks-dolphin-bob { animation: ks-dolphin-bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-
-  @keyframes ks-flash { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
-  @keyframes ks-flicker { 0%, 100% { opacity: 0.6; transform: scaleY(1); } 30% { opacity: 1; transform: scaleY(1.12); } 60% { opacity: 0.75; transform: scaleY(0.95); } }
-  @keyframes ks-spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  @keyframes ks-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
-  @keyframes ks-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } 60% { transform: scale(1); } }
-  @keyframes ks-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-  @keyframes ks-burst { 0% { transform: scale(0.3); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
-  @keyframes ks-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-  @keyframes ks-snowfall { 0% { transform: translateY(-6px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(12px); opacity: 0; } }
-  @keyframes ks-fin-wave { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
-  @keyframes ks-dolphin-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+  /* Seasonal icons are drawn, never animated: the app declares no keyframes. */
   /* Theme-token brand gradient for surfaces that carry near-white text.
      Light mode adds a 35% scrim, because the bright accent end of the gradient
      is too light for white text on its own (WCAG AA 1.4.3); dark mode pairs
@@ -263,8 +220,6 @@
   .shadow-card {
     box-shadow: 0 1px 3px 0 rgba(120, 70, 50, 0.07), 0 1px 2px -1px rgba(120, 70, 50, 0.04);
   }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
   /* Tap target floor for dense controls. A 20–28px icon or check circle stays
      that size visually, but its hit area grows to at least 44×44 around the
@@ -298,14 +253,7 @@
   }
   .ks-high-contrast .border-border { border-width: 2px; }
 
-  /* Accessibility: reduce motion */
-  .ks-reduce-motion *,
-  .ks-reduce-motion *::before,
-  .ks-reduce-motion *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  /* Reduce motion needs no rule of its own: nothing in the app moves. */
 
   /* Dark mode: fixed palette re-pointed at the theme tokens.
      A number of surfaces were built with fixed palette utilities — white cards,
@@ -424,6 +372,7 @@
   .dark .ring-red-100 {
     --tw-ring-color: hsl(0 70% 60% / 0.35);
   }
+
 }
 
 /* Printing: a page that marks its content .ks-print-area prints that content on
@@ -460,4 +409,80 @@
   body {
     background: #ffffff;
   }
+}
+
+/* Trash cans: the app's own open-lid bin artwork replaces the stock Lucide
+   glyph everywhere it is used. Deliberately outside @layer — Tailwind strips
+   custom rules out of the utilities layer here, which is why an earlier
+   attempt never reached the browser. The attribute selector matches whatever
+   class order the icon library emits. The stock shapes are hidden and the
+   drawing is painted as a background image sized to the icon's box, so every
+   call site keeps its own size and spacing, and the stroke carries the same
+   FinBump gradient as every other icon. */
+svg[class*="lucide-trash"] {
+  /* A bin is an action icon, not a decoration: give it a floor big enough to
+     recognise at a glance, whatever size the call site asked for. */
+  width: 1.375rem;
+  height: 1.375rem;
+  flex-shrink: 0;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='url(%23fbg)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cdefs%3E%3ClinearGradient id='fbg' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23165E5C'/%3E%3Cstop offset='50%25' stop-color='%23C94455'/%3E%3Cstop offset='100%25' stop-color='%23A86A14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M5.2 6.2 L17.6 2.6 L18.2 4.5 L5.8 8.1 Z'/%3E%3Cpath d='M9.9 4.84 Q11.35 2.2 12.9 3.97'/%3E%3Cpath d='M6.3 8.6 H17.7 L16.1 18.3 A1.8 1.8 0 0 1 14.3 19.7 H9.7 A1.8 1.8 0 0 1 7.9 18.3 Z'/%3E%3Cpath d='M10.2 11.7 V16.7'/%3E%3Cpath d='M12 11.7 V16.7'/%3E%3Cpath d='M13.8 11.7 V16.7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+svg[class*="lucide-trash"] > * {
+  display: none;
+}
+
+/* Scrolling, overscroll and edge behaviour stay the platform's own, in the store
+   app exactly as on the website: the app declares no overscroll or touch rule,
+   so the WebView keeps its native scrolling, bounce and long-press selection. */
+
+/* Motion policy: the app draws no motion of its own — no CSS animation, no CSS
+   transition and no scripted screen slide. The store review reads any of those
+   as a screen animation, and the website stays instant either way. Declared
+   outside @layer so it holds for every utility and component, including markup
+   written later. */
+*,
+*::before,
+*::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* A member who asks their phone to reduce motion gets the same instant
+   behaviour the website has, stated explicitly rather than left to a default. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* Store app only — the native WebView. Deliberately outside @layer: Tailwind
+   strips custom rules out of the utilities layer in this build, and these have
+   to reach the browser. On the website <html> never carries .ks-native and
+   none of these classes are applied, so nothing changes there. */
+
+/* Selection, long-press and edge-scroll behaviour stays the platform's own in
+   the store app exactly as on the website: the app suppresses no system gesture
+   and takes text selection away from no one. */
+
+/* A press gives a short physical answer in the store app: a transform, not a
+   transition, so the website and the motion policy above are untouched. */
+.ks-native .ks-press:active {
+  transform: scale(0.95);
+  opacity: 0.85;
+}
+
+/* In landscape on a notched iPhone the rounded corners and the sensor housing
+   sit over the edges of the screen. Insetting the shell and the bars by the side
+   safe areas keeps their content clear of them. */
+.ks-native .ks-safe-x {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }

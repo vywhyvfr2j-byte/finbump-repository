@@ -37,9 +37,9 @@ export default function CancelRequestManager() {
         toast({
           title: 'Cancellation approved',
           description:
-            data?.refundAmount > 0
-              ? `Refund $${data.refundAmount.toFixed(2)} to process manually in Wix dashboard.`
-              : 'Subscription canceled. No refund needed (trial).',
+            data?.isTrial
+              ? 'Trial canceled. No charge, no refund needed.'
+              : 'Cancellation approved. No refund — access runs to the end of the paid period.',
         });
       } else {
         toast({ title: 'Cancellation rejected' });
@@ -71,8 +71,8 @@ export default function CancelRequestManager() {
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              {r.monthsUsed} month{r.monthsUsed !== 1 ? 's' : ''} used · Refund: $
-              {r.refundAmount?.toFixed(2)} · Effective: {new Date(r.effectiveDate).toLocaleDateString()}
+              {r.monthsUsed} month{r.monthsUsed !== 1 ? 's' : ''} used · No refund · Ends:{' '}
+              {new Date(r.effectiveDate).toLocaleDateString()}
             </p>
           )}
           <div className="flex gap-2">

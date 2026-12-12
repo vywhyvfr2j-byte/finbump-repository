@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertTriangle } from 'lucide-react';
 import { sortPeopleForPicker } from '@/lib/peopleConstants';
 import { buildNameCount, giftMatchesPerson } from '@/lib/giftMatch';
 
-const OCCASIONS = ['Birthday', 'Christmas', 'Anniversary', 'Other'];
+const OCCASIONS = ['Birthday', 'Holiday', 'Anniversary', 'Other'];
 
 // Budgets may be a legacy single number, an object keyed by occasion, or empty.
 const normalize = (val) => {
@@ -40,18 +39,6 @@ export default function PersonBudgetAlerts({ giftIdeas, people: peopleList, onSe
   const spentForSelected = personGifts
     .filter((g) => g.purchased || g.gifted)
     .reduce((sum, g) => sum + (g.actualCost ?? g.budget ?? 0), 0);
-
-  // Per-occasion breakdown of budgeted vs. spent — the occasion is the budget
-  // "category". Gifts with no occasion roll up under "Other" so every dollar is
-  // accounted for.
-  const occasionSpent = {};
-  OCCASIONS.forEach((o) => (occasionSpent[o] = 0));
-  personGifts.forEach((g) => {
-    if (!(g.purchased || g.gifted)) return;
-    const occ = OCCASIONS.includes(g.occasion) ? g.occasion : 'Other';
-    occasionSpent[occ] += g.actualCost ?? g.budget ?? 0;
-  });
-  const occasionBudget = normalize(personBudgets[selectedName]);
 
   const limit = totalOf(personBudgets[selectedName]);
   const ratio = limit ? spentForSelected / limit : 0;
@@ -89,7 +76,7 @@ export default function PersonBudgetAlerts({ giftIdeas, people: peopleList, onSe
               type="button"
               key={w.person}
               onClick={() => onSelectPerson(selectedPersonId)}
-              className="flex items-center gap-2.5 rounded-2xl px-3.5 py-3 mb-2 w-full text-left bg-destructive/10 text-destructive active:scale-[0.99] transition-transform"
+              className="flex items-center gap-2.5 rounded-2xl px-3.5 py-3 mb-2 w-full text-left bg-destructive/10 text-destructive "
             >
               <AlertTriangle size={16} className="shrink-0" />
               <p className="text-xs font-medium flex-1">
@@ -115,53 +102,6 @@ export default function PersonBudgetAlerts({ giftIdeas, people: peopleList, onSe
           </div>
         );
       })}
-
-      <div className="bg-card rounded-2xl border border-border p-3.5 mb-2">
-        <div className="flex items-center justify-between mb-2.5">
-          <span className="text-sm font-semibold">{selectedName} — budget by occasion</span>
-          <span className="text-xs text-muted-foreground">{limit ? `$${spentForSelected} of $${limit}` : `$${spentForSelected} spent`}</span>
-        </div>
-        <div className="space-y-2">
-          {OCCASIONS.map((occ) => {
-            const budgeted = Number(occasionBudget[occ]) || 0;
-            const spent = occasionSpent[occ] || 0;
-            const remaining = budgeted - spent;
-            const r = budgeted ? Math.min(1, spent / budgeted) : 0;
-            const hasAny = budgeted > 0 || spent > 0;
-            if (!hasAny) {
-              return (
-                <div key={occ} className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">{occ}</span>
-                  <span className="text-muted-foreground/60">—</span>
-                </div>
-              );
-            }
-            return (
-              <div key={occ}>
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-medium">{occ}</span>
-                  <span className={remaining < 0 ? 'text-destructive font-medium' : 'text-muted-foreground'}>
-                    {budgeted > 0 ? `$${spent} of $${budgeted}` : `$${spent} spent`}
-                  </span>
-                </div>
-                {budgeted > 0 && (
-                  <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${r >= 1 ? 'bg-destructive' : r >= 0.8 ? 'bg-accent' : 'bg-primary'}`}
-                      style={{ width: `${r * 100}%` }}
-                    />
-                  </div>
-                )}
-                {budgeted > 0 && (
-                  <p className={`text-[10px] mt-0.5 ${remaining < 0 ? 'text-destructive' : 'text-muted-foreground'}`}>
-                    {remaining >= 0 ? `$${remaining} remaining` : `$${Math.abs(remaining)} over`}
-                  </p>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
 
       <button onClick={() => (editing ? setEditing(false) : startEditing())} className="text-xs font-medium text-primary">
         {editing ? 'Hide budget limits' : `Set budget limits for ${selectedName}`}

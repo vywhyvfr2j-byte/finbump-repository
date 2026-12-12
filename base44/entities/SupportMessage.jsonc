@@ -33,7 +33,13 @@
       "type": "string",
       "enum": [
         "contact_form",
-        "chat"
+        "chat",
+        "deletion_request"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "red"
       ],
       "default": "contact_form",
       "description": "Where the request originated"
@@ -44,6 +50,11 @@
         "new",
         "read",
         "resolved"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green"
       ],
       "default": "new"
     }

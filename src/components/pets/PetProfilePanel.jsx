@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { Pencil, Check, Camera, Loader2, X, Trash2, Sparkles, Gift, UserCircle2, Plus, ExternalLink, Heart } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { DEFAULT_REMEMBRANCE_LEAD_DAYS } from '@/lib/remembrance';
@@ -149,7 +148,7 @@ export default function PetProfilePanel({ pet, onUpdate, onDelete }) {
             </div>
           )}
           <div className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center">
-            {uploading ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
+            {uploading ? <Loader2 size={14} className="" /> : <Camera size={14} />}
           </div>
         </button>
         <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
@@ -187,22 +186,17 @@ export default function PetProfilePanel({ pet, onUpdate, onDelete }) {
           <UserCircle2 size={13} /> Owner (connection)
         </label>
         {editing ? (
-          <Select
+          <ResponsiveSelect
             value={draft.ownerId || '_none'}
             onValueChange={(v) => setDraft((d) => ({ ...d, ownerId: v === '_none' ? null : v }))}
-          >
-            <SelectTrigger className="h-11" aria-label="Owner connection">
-              <SelectValue placeholder="No connection" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="_none">No connection</SelectItem>
-              {buildOwnerOptions(people, myName).map((o) => (
-                <SelectItem key={o.id} value={o.id}>
-                  {o.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={[
+              { value: '_none', label: 'No connection' },
+              ...buildOwnerOptions(people, myName).map((o) => ({ value: o.id, label: o.label })),
+            ]}
+            placeholder="No connection"
+            ariaLabel="Owner connection"
+            className="h-11"
+          />
         ) : (
           <Input
             value={ownerDisplayName(pet.ownerId, people, myName)}
@@ -413,7 +407,7 @@ export default function PetProfilePanel({ pet, onUpdate, onDelete }) {
       <div className="space-y-3">
         <Link
           to={`/gift-tracker?person=${encodeURIComponent(owner?.name || '')}&pet=${pet.id}`}
-          className="flex items-center justify-center gap-2 w-full h-11 rounded-2xl bg-primary/10 text-primary font-medium text-sm hover:bg-primary/15 transition-colors"
+          className="flex items-center justify-center gap-2 w-full h-11 rounded-2xl bg-primary/10 text-primary font-medium text-sm hover:bg-primary/15 "
         >
           <Sparkles size={16} /> Find a gift for {pet.name || 'them'} with AI
         </Link>

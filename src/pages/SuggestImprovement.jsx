@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import TopNav from '@/components/TopNav';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { useToast } from '@/components/ui/use-toast';
 import { Gift, Send, CheckCircle2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
@@ -94,18 +94,15 @@ export default function SuggestImprovement() {
           <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">{t('suggest.aboutLabel')}</label>
-              <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger className="rounded-xl">
-                  <SelectValue placeholder={t('suggest.chooseCategory')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {CATEGORIES.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ResponsiveSelect
+                value={category}
+                onValueChange={setCategory}
+                options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+                title={t('suggest.chooseCategory')}
+                placeholder={t('suggest.chooseCategory')}
+                ariaLabel={t('suggest.chooseCategory')}
+                className="h-11"
+              />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">{t('suggest.messageLabel')}</label>

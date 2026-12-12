@@ -55,7 +55,7 @@ export default function MealTemplatesPanel({ templates = [], onSaved, onDeleted 
         <span className="flex items-center gap-2 text-sm font-medium">
           <Bookmark size={15} /> {t('meal.templates')} ({templates.length})
         </span>
-        <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={16} className={` ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (

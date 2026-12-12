@@ -82,7 +82,7 @@ export default function ShoppingLocationsSection() {
             key={loc}
             type="button"
             onClick={() => toggle(loc)}
-            className="px-3 h-8 rounded-full text-sm font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
+            className="px-3 h-8 rounded-full text-sm font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80 "
           >
             + {loc}
           </button>

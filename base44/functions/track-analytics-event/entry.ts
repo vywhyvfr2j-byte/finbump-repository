@@ -12,8 +12,15 @@ import { sanitizeAnalyticsEvent } from '../../shared/analyticsPrivacy.ts';
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    // An expired or cleared session makes auth.me() throw. That is not a server
+    // fault: answer "sign in again" (401) so the app can tell the two apart.
+    let user;
+    try {
+      user = await base44.auth.me();
+    } catch {
+      return Response.json({ error: 'Please sign in again.' }, { status: 401 });
+    }
+    if (!user) return Response.json({ error: 'Please sign in again.' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
 

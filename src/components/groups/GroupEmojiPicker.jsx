@@ -43,7 +43,7 @@ export default function GroupEmojiPicker({ value, onChange, label }) {
                 key={emoji}
                 type="button"
                 onClick={() => pick(emoji)}
-                className={`h-10 rounded-xl text-xl flex items-center justify-center border transition-colors ${value === emoji ? 'border-primary bg-primary/10' : 'border-transparent bg-muted/60'}`}
+                className={`h-10 rounded-xl text-xl flex items-center justify-center border  ${value === emoji ? 'border-primary bg-primary/10' : 'border-transparent bg-muted/60'}`}
                 aria-label={emoji}
                 aria-pressed={value === emoji}
               >

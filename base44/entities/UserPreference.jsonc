@@ -97,6 +97,11 @@
       "default": true,
       "description": "Whether the user receives the twice-weekly habit nudge (Tuesday and Friday) asking them to finish the acts of support that are due or overdue. Defaults to on; turned off in Settings."
     },
+    "noUghReminder": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the user gets the morning No Ugh push reminding them that the day's word is ready. Defaults to on so the daily game reaches them; turned off in Settings, and it always waits for the user's quiet hours to close."
+    },
     "shoppingLocations": {
       "type": "array",
       "items": {
@@ -135,6 +140,57 @@
     "quietHoursEnd": {
       "type": "string",
       "description": "End of the quiet window as \"HH:MM\" on the app's reminder clock (US Central)."
+    },
+    "dailyEncouragement": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the daily encouragement (scripture, story, message, joke) is shown on Home. Stored on the account so the choice follows the member across devices."
+    },
+    "encouragementScripture": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the daily scripture is included in the member's encouragement."
+    },
+    "encouragementStory": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the daily story is included in the member's encouragement."
+    },
+    "encouragementMessage": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the daily encouragement message is included."
+    },
+    "encouragementJoke": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the daily joke is included."
+    },
+    "storyCategories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Story categories the member chose for the daily story."
+    },
+    "jokeCategories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Joke categories the member chose for the daily joke."
+    },
+    "faithTradition": {
+      "type": "string",
+      "description": "Faith tradition the member picked (christian, jewish, muslim, hindu, buddhist, other). Decides which scripture library the daily verse is drawn from, so it is stored on the account, not only in this browser."
+    },
+    "faithTraditionOther": {
+      "type": "string",
+      "description": "Free-text tradition name when faithTradition is \"other\" (e.g. Sikh, Bah\u00e1'\u00ed)."
+    },
+    "scriptureSubject": {
+      "type": "string",
+      "description": "Optional theme the member wants the daily verse to lean toward (healing, hope, peace, ...)."
     }
   },
   "rls": {

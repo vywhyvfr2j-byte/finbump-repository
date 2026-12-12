@@ -53,7 +53,7 @@ export default function PersonalNotes() {
                 key={p}
                 type="button"
                 onClick={() => setText((text ? text.trim() + ' ' : '') + p)}
-                className="text-[11px] rounded-full bg-card border border-border px-2.5 py-1 text-muted-foreground hover:text-foreground transition-colors"
+                className="text-[11px] rounded-full bg-card border border-border px-2.5 py-1 text-muted-foreground hover:text-foreground "
               >
                 {p}
               </button>

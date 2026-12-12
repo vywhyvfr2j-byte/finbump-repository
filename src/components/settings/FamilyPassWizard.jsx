@@ -62,11 +62,11 @@ export default function FamilyPassWizard({ credits, onGenerate, onClose }) {
       title: 'Choose a pass type',
       content: (
         <div className="space-y-2.5">
-          <p className="text-sm text-muted-foreground mb-3">Pick the Premium pass to share with your family or friend.</p>
+          <p className="text-sm text-muted-foreground mb-3">Pick the pass to share with your family or friend — it unlocks the same plan you are on.</p>
           <button
             onClick={() => { setPassType('annual'); setStep(1); }}
             disabled={credits.annual <= 0}
-            className="w-full flex items-center gap-3 rounded-2xl border border-border p-4 text-left transition-colors hover:bg-secondary/60 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center gap-3 rounded-2xl border border-border p-4 text-left  hover:bg-secondary/60 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="flex items-center justify-center w-10 h-10 rounded-full bg-accent/15 shrink-0">
               <Calendar size={18} className="text-accent-foreground" />
@@ -161,7 +161,7 @@ export default function FamilyPassWizard({ credits, onGenerate, onClose }) {
         {steps.map((_, i) => (
           <span
             key={i}
-            className={`h-1.5 rounded-full transition-all ${i === step ? 'w-5 bg-primary' : 'w-1.5 bg-border'}`}
+            className={`h-1.5 rounded-full  ${i === step ? 'w-5 bg-primary' : 'w-1.5 bg-border'}`}
           />
         ))}
       </div>

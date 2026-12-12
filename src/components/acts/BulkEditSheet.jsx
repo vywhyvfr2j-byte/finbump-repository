@@ -3,9 +3,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFo
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { ACT_TAGS } from '@/lib/actTags';
-import { sortPeopleForPicker } from '@/lib/peopleConstants';
+import { sortPeopleForPicker, personFullName } from '@/lib/peopleConstants';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
 const UNITS = ['days', 'weeks', 'months'];
@@ -21,7 +21,7 @@ export default function BulkEditSheet({ open, onOpenChange, count, people, onApp
   const [intervalValue, setIntervalValue] = useState('7');
   const [unit, setUnit] = useState('days');
   const [changePerson, setChangePerson] = useState(false);
-  const [person, setPerson] = useState('__general__');
+  const [person, setPerson] = useState('');
 
   // Reset the form each time the sheet opens so prior edits don't leak in.
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function BulkEditSheet({ open, onOpenChange, count, people, onApp
       setIntervalValue('7');
       setUnit('days');
       setChangePerson(false);
-      setPerson('__general__');
+      setPerson('');
     }
   }, [open]);
 
@@ -46,7 +46,7 @@ export default function BulkEditSheet({ open, onOpenChange, count, people, onApp
       const n = Math.max(1, Number(intervalValue) || 1);
       patch.intervalDays = unit === 'weeks' ? n * 7 : unit === 'months' ? n * 30 : n;
     }
-    if (changePerson) patch.person = person === '__general__' ? '' : person;
+    if (changePerson && person) patch.person = person;
     onApply(patch);
     onOpenChange(false);
   };
@@ -72,7 +72,7 @@ export default function BulkEditSheet({ open, onOpenChange, count, people, onApp
                   <button
                     key={tg.key}
                     onClick={() => setTag(tg.key)}
-                    className={`px-3 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5 transition-colors ${
+                    className={`px-3 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5  ${
                       tag === tg.key ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'
                     }`}
                   >
@@ -105,7 +105,7 @@ export default function BulkEditSheet({ open, onOpenChange, count, people, onApp
                       <button
                         key={u}
                         onClick={() => setUnit(u)}
-                        className={`px-3 h-8 rounded text-sm font-medium capitalize transition-colors ${
+                        className={`px-3 h-8 rounded text-sm font-medium capitalize  ${
                           unit === u ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'
                         }`}
                       >
@@ -131,22 +131,23 @@ export default function BulkEditSheet({ open, onOpenChange, count, people, onApp
             <div className="rounded-xl border border-border p-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium">{t('acts.bulkEdit.whoFor')}</span>
-                <Switch checked={changePerson} onCheckedChange={setChangePerson} aria-label={t('acts.bulkEdit.changeWhoFor')} />
+                <Switch
+                  checked={changePerson}
+                  onCheckedChange={(v) => {
+                    setChangePerson(v);
+                    if (v && !person) setPerson(sortPeopleForPicker(people)[0]?.name || '');
+                  }}
+                  aria-label={t('acts.bulkEdit.changeWhoFor')}
+                />
               </div>
               {changePerson && (
-                <Select value={person} onValueChange={setPerson}>
-                  <SelectTrigger className="h-10 mt-3">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__general__">{t('acts.bulkEdit.general')}</SelectItem>
-                    {sortPeopleForPicker(people).map((p) => (
-                      <SelectItem key={p.id} value={p.name}>
-                        {p.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <ResponsiveSelect
+                  value={person}
+                  onValueChange={setPerson}
+                  options={sortPeopleForPicker(people).map((p) => ({ value: p.name, label: personFullName(p) }))}
+                  ariaLabel="Connection"
+                  className="h-10 mt-3"
+                />
               )}
             </div>
           )}

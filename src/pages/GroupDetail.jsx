@@ -105,7 +105,7 @@ export default function GroupDetail() {
                     <button
                       key={p.id}
                       onClick={() => toggleGroupMember(group.id, p.id)}
-                      className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 border transition-colors ${inGroup ? 'bg-primary/10 border-primary/30' : 'bg-background border-border'}`}
+                      className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 border  ${inGroup ? 'bg-primary/10 border-primary/30' : 'bg-background border-border'}`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
                         {p.photoUrl ? (

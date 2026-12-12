@@ -1,0 +1,52 @@
+<mjml>
+  <mj-head>
+    <mj-title>Your invite link is ready</mj-title>
+    <mj-preview>One seat, one link, one person you love.</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Inter, Arial, sans-serif" />
+      <mj-section background-color="#faf8f4" padding="0 36px" />
+      <mj-text color="#000000" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#d07b6c" color="#000000" border-radius="4px" font-weight="700" inner-padding="14px 28px" padding="0" align="left" />
+      <mj-class name="h" font-family="Inter, Arial, sans-serif" font-weight="700" />
+      <mj-class name="muted" color="#6b7280" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#faf8f4" width="600px">
+    <mj-section background-color="#d07b6c" padding="22px 36px">
+      <mj-column>
+        <mj-image src="https://media.base44.com/images/public/6a51288bdcecc77c014539fd/0b1699f13_finbump-app-icon-navy-1024.png" alt="FinBump" width="36px" align="left" padding="0 0 8px" />
+        <mj-text font-size="12px" letter-spacing="4px" font-weight="700" text-transform="uppercase" color="#000000" padding="0">FinBump</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="40px 36px 6px">
+      <mj-column>
+        <mj-text mj-class="h" font-size="34px" line-height="1.15" padding="0 0 12px">Your invite is ready, {{first_name}}</mj-text>
+        <mj-text font-size="16px" color="#6b7280" padding="0">You have a family seat that nobody is using yet. Send the link below to someone you love. When they open it, their Premium is already covered.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="22px 36px 0">
+      <mj-column background-color="#ffffff" border="1px solid #e5e7eb" border-radius="4px" padding="24px">
+        <mj-text font-size="11px" letter-spacing="2px" text-transform="uppercase" color="#d07b6c" font-weight="700" padding="0 0 6px">Invite code</mj-text>
+        <mj-text mj-class="h" font-size="30px" letter-spacing="2px" padding="0 0 16px">{{code}}</mj-text>
+        <mj-text mj-class="muted" font-size="13px" padding="0 0 4px">The link to forward:</mj-text>
+        <mj-text font-size="13px" color="#000000" padding="0">{{invite_link}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="26px 36px 8px">
+      <mj-column>
+        <mj-button href="{{app_link}}">Open FinBump</mj-button>
+        <mj-text mj-class="muted" font-size="13px" padding="14px 0 0">Copy the link into a text, add a line in your own voice, and send it. That is the whole invitation.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="30px 36px 40px">
+      <mj-column>
+        <mj-text mj-class="muted" font-size="12px" padding="0 0 6px">You are getting this because you have a family seat to share.</mj-text>
+        <mj-text font-size="12px" padding="0"><a href="{{unsubscribe_url}}" style="color:#6b7280;text-decoration:underline;">Unsubscribe from these emails</a></mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

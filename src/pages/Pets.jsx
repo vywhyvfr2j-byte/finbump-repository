@@ -5,7 +5,7 @@ import TopNav from '@/components/TopNav';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Plus, X, Search, PawPrint, UserCircle2 } from 'lucide-react';
 import PetProfilePanel from '@/components/pets/PetProfilePanel';
 import PartnerPetsSection from '@/components/pets/PartnerPetsSection';
@@ -84,7 +84,7 @@ export default function Pets() {
         right={
           <button
             onClick={() => setAdding((v) => !v)}
-            className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 transition-colors"
+            className="text-primary flex items-center justify-center w-11 h-11 rounded-full hover:bg-secondary/60 "
             aria-label={adding ? t('pets.cancelAria') : t('pets.addPetAria')}
           >
             {adding ? <X size={20} /> : <Plus size={20} />}
@@ -101,19 +101,17 @@ export default function Pets() {
                 <label className="text-xs font-medium text-muted-foreground pl-1 flex items-center gap-1.5">
                   <UserCircle2 size={13} /> {t('pets.owner')}
                 </label>
-                <Select value={ownerId || '_none'} onValueChange={(v) => setOwnerId(v === '_none' ? '' : v)}>
-                  <SelectTrigger className="h-11" aria-label={t('pets.ownerAria')}>
-                    <SelectValue placeholder={t('pets.ownerPlaceholder')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="_none">{t('pets.noConnection')}</SelectItem>
-                    {buildOwnerOptions(people, myName).map((o) => (
-                      <SelectItem key={o.id} value={o.id}>
-                        {o.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <ResponsiveSelect
+                  value={ownerId || '_none'}
+                  onValueChange={(v) => setOwnerId(v === '_none' ? '' : v)}
+                  options={[
+                    { value: '_none', label: t('pets.noConnection') },
+                    ...buildOwnerOptions(people, myName).map((o) => ({ value: o.id, label: o.label })),
+                  ]}
+                  placeholder={t('pets.ownerPlaceholder')}
+                  ariaLabel={t('pets.ownerAria')}
+                  className="h-11"
+                />
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <Input value={species} onChange={(e) => setSpecies(e.target.value)} placeholder={t('pets.speciesPlaceholder')} aria-label={t('pets.speciesAria')} className="h-11" />
@@ -153,7 +151,7 @@ export default function Pets() {
               <button
                 key={p.id}
                 onClick={() => setSelectedId(p.id)}
-                className={`flex items-center gap-2 rounded-full pl-2.5 pr-3.5 py-2 text-sm font-medium border transition-colors ${
+                className={`flex items-center gap-2 rounded-full pl-2.5 pr-3.5 py-2 text-sm font-medium border  ${
                   p.id === selectedId
                     ? 'bg-primary text-primary-foreground border-primary'
                     : 'bg-card border-border text-foreground hover:bg-secondary/60'

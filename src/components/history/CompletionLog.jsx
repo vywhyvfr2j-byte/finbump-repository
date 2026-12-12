@@ -4,13 +4,7 @@ import { sortPeopleForPicker } from '@/lib/peopleConstants';
 import { useDebounce } from '@/hooks/useDebounce';
 import { formatDate } from '@/lib/keepsakeUtils';
 import { Search, Check, Gift } from 'lucide-react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 
 function monthKey(dateStr) {
   const d = new Date(dateStr);
@@ -100,32 +94,29 @@ export default function CompletionLog() {
     <div>
       {/* Person + Month dropdowns */}
       <div className="grid grid-cols-2 gap-2 mb-3">
-        <Select value={personFilter} onValueChange={setPersonFilter}>
-          <SelectTrigger className="h-10 rounded-xl bg-card">
-            <SelectValue placeholder="All people" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All people</SelectItem>
-            {peopleOptions.map((p) => (
-              <SelectItem key={p.id} value={p.id}>
-                {p.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={monthFilter} onValueChange={setMonthFilter} disabled={monthOptions.length === 0}>
-          <SelectTrigger className="h-10 rounded-xl bg-card">
-            <SelectValue placeholder="All months" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All months</SelectItem>
-            {monthOptions.map((key) => (
-              <SelectItem key={key} value={key}>
-                {monthLabel(key)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <ResponsiveSelect
+          value={personFilter}
+          onValueChange={setPersonFilter}
+          options={[
+            { value: 'all', label: 'All people' },
+            ...peopleOptions.map((p) => ({ value: p.id, label: p.name })),
+          ]}
+          placeholder="All people"
+          ariaLabel="Filter by person"
+          className="h-10 rounded-xl bg-card"
+        />
+        <ResponsiveSelect
+          value={monthFilter}
+          onValueChange={setMonthFilter}
+          options={[
+            { value: 'all', label: 'All months' },
+            ...monthOptions.map((key) => ({ value: key, label: monthLabel(key) })),
+          ]}
+          placeholder="All months"
+          ariaLabel="Filter by month"
+          disabled={monthOptions.length === 0}
+          className="h-10 rounded-xl bg-card"
+        />
       </div>
 
       {/* Search */}
@@ -154,7 +145,7 @@ export default function CompletionLog() {
           {filteredGrouped.map(([key, items]) => (
             <div key={key}>
               {monthFilter === 'all' && (
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5 sticky top-0 bg-background py-1">
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5 bg-background py-1">
                   {monthLabel(key)}
                 </h2>
               )}

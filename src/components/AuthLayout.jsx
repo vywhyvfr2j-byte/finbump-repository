@@ -3,7 +3,7 @@ import BrandLogo from "@/components/BrandLogo";
 
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, hero, children }) {
   return (
-    <main id="main-content" className="min-h-screen flex items-center justify-center bg-background px-4">
+    <main id="main-content" className="min-h-[100dvh] flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-md">
         {hero ? (
           hero

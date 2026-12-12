@@ -19,7 +19,7 @@ export default function CardView({ card, big = false }) {
           <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-black/25 to-black/50" />
         </>
       ) : (
-        <div className="absolute -top-6 -right-6 text-[120px] opacity-20 select-none leading-none">{tpl.emoji}</div>
+        <div className="absolute -top-6 -right-6 text-[120px] opacity-20 leading-none">{tpl.emoji}</div>
       )}
       <div className={`relative ${hasArt ? 'text-white' : tpl.ink}`}>
         <p className="text-xs uppercase tracking-widest font-semibold opacity-90">{tpl.label}</p>

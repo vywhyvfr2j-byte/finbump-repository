@@ -77,7 +77,6 @@ export default function RelationshipHealthScore({ personId, personName, size = 3
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           strokeLinecap="round"
-          style={{ transition: 'stroke-dashoffset 0.5s ease' }}
         />
       </svg>
       <span

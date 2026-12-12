@@ -12,7 +12,16 @@
         "annual",
         "monthly"
       ],
-      "description": "Whether this code grants a 1-year or 1-month Premium pass"
+      "description": "Whether this code grants a 1-year or 1-month pass"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "basic",
+        "premium"
+      ],
+      "default": "premium",
+      "description": "Tier this code unlocks when redeemed, copied from the family plan's credit at generation. Codes issued before tiers existed default to premium."
     },
     "packageId": {
       "type": "string",
@@ -32,11 +41,34 @@
     },
     "usedBy": {
       "type": "string",
-      "description": "User id who redeemed this pass"
+      "description": "User id who redeemed this pass. Cleared when the owner removes the member, which frees the seat and revokes their access."
     },
     "usedAt": {
       "type": "string",
       "format": "date-time"
+    },
+    "usedByName": {
+      "type": "string",
+      "description": "Name of the member who redeemed this pass, stamped server-side at redemption so the family owner can see who is on their plan (the owner cannot read other users' records)."
+    },
+    "usedByEmail": {
+      "type": "string",
+      "description": "Email of the member who redeemed this pass, stamped server-side at redemption for the owner's seat list."
+    },
+    "revokedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the owner removed this member from the family plan. The seat returns to unused so it can be offered again."
+    },
+    "circleNudgedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this member was nudged (between day 60 and day 90 of being on someone else's plan) to start their own family circle. Stamped server-side by send-circle-nudges, so a member is asked once and never again."
+    },
+    "startedOwnCircleAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this member was found to have started a family circle of their own \u2014 they bought a family plan or generated their own pass. Written server-side by send-circle-nudges, and the number the growth dashboard counts as a nudge that worked."
     }
   },
   "required": [

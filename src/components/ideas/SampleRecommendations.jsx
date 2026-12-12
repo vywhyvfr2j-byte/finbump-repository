@@ -36,7 +36,7 @@ export default function SampleRecommendations() {
           type="button"
           onClick={handleDismiss}
           aria-label="Dismiss sample ideas"
-          className="shrink-0 w-11 h-11 -m-1 rounded-full flex items-center justify-center text-muted-foreground hover:bg-secondary/60 transition-colors"
+          className="shrink-0 w-11 h-11 -m-1 rounded-full flex items-center justify-center text-muted-foreground hover:bg-secondary/60 "
         >
           <X size={18} />
         </button>
@@ -89,7 +89,7 @@ export default function SampleRecommendations() {
       <button
         type="button"
         onClick={handleDismiss}
-        className="w-full mt-4 text-sm font-medium text-muted-foreground py-2.5 rounded-xl border border-border hover:bg-secondary/60 transition-colors"
+        className="w-full mt-4 text-sm font-medium text-muted-foreground py-2.5 rounded-xl border border-border hover:bg-secondary/60 "
       >
         No thanks, hide these
       </button>

@@ -8,6 +8,7 @@ import { findScriptMatch } from '@/lib/chatScript';
 import { Send, Sparkles, LifeBuoy } from 'lucide-react';
 import { useFeatureTracking } from '@/hooks/useFeatureTracking';
 import { useAIMessageLimit } from '@/hooks/useAIMessageLimit';
+import TrialLimitNotice from '@/components/trial/TrialLimitNotice';
 import { useToast } from '@/components/ui/use-toast';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
@@ -20,7 +21,7 @@ export default function Chat() {
   const [sendingSupport, setSendingSupport] = useState(false);
   const [aiHelpGiven, setAiHelpGiven] = useState(false);
   const { toast } = useToast();
-  const { remaining, canGenerate, increment, limit } = useAIMessageLimit();
+  const { remaining, canGenerate, increment, limit, isTrial, paidLimit } = useAIMessageLimit();
   const scrollRef = useRef(null);
   const CHAT_STORAGE_KEY = 'finbump_chat_history';
 
@@ -46,7 +47,7 @@ export default function Chat() {
 
   useEffect(() => {
     if (scrollRef.current) {
-      scrollRef.current.scrollIntoView({ behavior: 'smooth' });
+      scrollRef.current.scrollIntoView({ behavior: 'auto' });
     }
   }, [messages, loading]);
 
@@ -77,7 +78,9 @@ export default function Chat() {
         ...m,
         {
           role: 'assistant',
-          text: t('chat.allUsed', { limit }),
+          text: isTrial
+            ? t('chat.allUsedTrial', { trialLimit: limit, paidLimit })
+            : t('chat.allUsed', { limit }),
         },
       ]);
       setLoading(false);
@@ -209,7 +212,7 @@ export default function Chat() {
                     <button
                       key={q}
                       onClick={() => sendQuestion(q)}
-                      className="text-left text-sm bg-card border border-border rounded-xl px-4 py-2.5 hover:bg-secondary/60 transition-colors"
+                      className="text-left text-sm bg-card border border-border rounded-xl px-4 py-2.5 hover:bg-secondary/60 "
                     >
                       {q}
                     </button>
@@ -236,19 +239,11 @@ export default function Chat() {
             {loading && (
               <div className="flex justify-start">
                 <div className="bg-card border border-border rounded-2xl px-4 py-3">
+                  {/* A still three-dot mark: it says "thinking" without anything moving. */}
                   <div className="flex gap-1">
-                    <span
-                      className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce"
-                      style={{ animationDelay: '0ms' }}
-                    />
-                    <span
-                      className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce"
-                      style={{ animationDelay: '150ms' }}
-                    />
-                    <span
-                      className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce"
-                      style={{ animationDelay: '300ms' }}
-                    />
+                    <span className="w-2 h-2 bg-muted-foreground rounded-full" />
+                    <span className="w-2 h-2 bg-muted-foreground rounded-full" />
+                    <span className="w-2 h-2 bg-muted-foreground rounded-full" />
                   </div>
                 </div>
               </div>
@@ -257,13 +252,13 @@ export default function Chat() {
           </div>
         )}
       </div>
-      <div className="border-t border-border bg-card/80 backdrop-blur-md px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div className="border-t border-border bg-card px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         {messages.length > 0 && !loading && (
           <div className="flex items-center gap-2 mb-2">
             <button
               onClick={handleAskAIMore}
               disabled={loading || sendingSupport}
-              className="flex-1 flex items-center justify-center gap-1.5 text-xs font-medium text-primary bg-primary/10 rounded-lg py-2 hover:bg-primary/15 transition-colors disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-1.5 text-xs font-medium text-primary bg-primary/10 rounded-lg py-2 hover:bg-primary/15  disabled:opacity-50"
             >
               <Sparkles size={14} />
               {t('chat.askAgain')}
@@ -271,7 +266,7 @@ export default function Chat() {
             <button
               onClick={handleContactSupport}
               disabled={loading || sendingSupport}
-              className="flex-1 flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground bg-secondary rounded-lg py-2 hover:bg-secondary/80 transition-colors disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground bg-secondary rounded-lg py-2 hover:bg-secondary/80  disabled:opacity-50"
             >
               <LifeBuoy size={14} />
               {sendingSupport ? t('chat.sending') : t('chat.contactSupport')}
@@ -291,11 +286,15 @@ export default function Chat() {
             placeholder={t('chat.askPlaceholder')}
             disabled={loading}
           />
-          <Button type="submit" size="icon" disabled={loading || !input.trim()} title="Send">
+          <Button type="submit" size="icon" disabled={loading || !input.trim()} title="Send" aria-label="Send">
             <Send size={18} />
           </Button>
         </form>
-        {remaining < limit && (
+        {isTrial && !canGenerate ? (
+          <div className="mt-2">
+            <TrialLimitNotice trialLimit={limit} paidLimit={paidLimit} />
+          </div>
+        ) : remaining < limit && (
           <p className="text-[10px] text-muted-foreground text-center mt-1.5">
             {canGenerate
               ? t('chat.messagesLeft', { remaining })

@@ -94,7 +94,7 @@ export default function AiMealPlanCard({ meal, answeredCount, onUpdated }) {
         <Button onClick={generate} disabled={loading} variant={plan ? 'outline' : 'default'} className="h-11 w-full">
           {loading ? (
             <>
-              <Loader2 size={16} className="animate-spin" /> {t('meal.planning')}
+              <Loader2 size={16} className="" /> {t('meal.planning')}
             </>
           ) : plan ? (
             t('meal.replan')

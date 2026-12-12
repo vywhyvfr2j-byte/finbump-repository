@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { loadDismissed, saveDismissed, loadClicked, saveClicked } from './helpers';
 import { DEFAULT_STATE, DEFAULT_PARTNER_DATA, READ_TTL_MS } from './defaults';
 import { removeCachedState } from '@/lib/accountCache';
+import { pickAccountSettings } from './accountSettings';
 
 function dayKeyToday() {
   const d = new Date();
@@ -94,7 +95,11 @@ export function useSettingsSlice({ setState, entities, refs, toast, base44, setP
 
   const updateSettings = useCallback((patch) => {
     setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
-  }, []);
+    // The daily-encouragement choices belong to the member, not to this browser:
+    // save them on the account too, so a sign-out or a new device keeps them.
+    const accountPatch = pickAccountSettings(patch);
+    if (Object.keys(accountPatch).length) updateMyPreferences(accountPatch);
+  }, [updateMyPreferences]);
 
   const setDailyEncouragementContent = useCallback((content) => {
     setState((s) => ({ ...s, dailyEncouragementContent: content }));

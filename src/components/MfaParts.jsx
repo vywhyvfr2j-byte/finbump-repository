@@ -1,11 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Check, ChevronsUpDown, Copy, ShieldCheck } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Check, Copy, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
-import ResponsiveMenu from "@/components/ui/responsive-menu";
 import { cn } from "@/lib/utils";
 import { loadSignInOptions } from "@/lib/authMfaFlow";
 import { safeReturnTo } from "@/lib/authReturnTo";
@@ -28,7 +27,7 @@ export function useAppInfo() {
 // shows them returns <MfaScreen> in place of its own layout instead of nesting them in its card.
 export function MfaScreen({ children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
+    <div className="min-h-[100dvh] flex items-center justify-center bg-background px-4 py-8">
       <div className="w-full max-w-md bg-card rounded-2xl shadow-sm border border-border p-8">{children}</div>
     </div>
   );
@@ -111,55 +110,23 @@ export function isPlausiblePhone(fullPhone) {
   return digits.length >= 7 && digits.length <= 15;
 }
 
-const matchesSearch = (code, search) => {
-  const normalized = search.replace(/\+/g, "");
-  return normalized === "" || code.startsWith(normalized);
-};
-
-// A searchable list of dial codes. Typing narrows it, and closing it with one match left picks that one.
+// The dial codes as the platform's own picker: a phone opens its system list
+// (with type-ahead) instead of a list the page draws.
 function DialCodePicker({ value, onChange }) {
-  const [open, setOpen] = useState(false);
-  const search = useRef("");
-
-  const handleOpenChange = (next) => {
-    if (!next && search.current) {
-      const matches = DIAL_CODES.filter((code) => matchesSearch(code, search.current));
-      if (matches.length === 1) onChange(`+${matches[0]}`);
-      search.current = "";
-    }
-    setOpen(next);
-  };
-
   return (
-    <ResponsiveMenu
-      open={open}
-      onOpenChange={handleOpenChange}
+    <select
+      value={value.replace("+", "")}
+      onChange={(event) => onChange(`+${event.target.value}`)}
+      aria-label="Country code"
       title="Country code"
-      contentClassName="w-[140px] p-0"
-      bodyClassName="h-[55dvh]"
-      trigger={
-        <Button type="button" variant="outline" role="combobox" aria-expanded={open} aria-label="Country code"
-          className="h-10 w-[100px] justify-between px-2.5 font-normal shadow-none">
-          {value}
-          <ChevronsUpDown className="ml-1 h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden="true" />
-        </Button>
-      }
+      className="h-10 w-[100px] rounded-md border border-input bg-transparent px-2 text-base shadow-sm"
     >
-        <Command className="h-full" filter={(item, text) => (matchesSearch(item, text) ? 1 : 0)}>
-          <CommandInput placeholder="Search..." className="h-9" onValueChange={(text) => { search.current = text; }} />
-          <CommandList>
-            <CommandEmpty>No match</CommandEmpty>
-            <CommandGroup>
-              {DIAL_CODES.map((code) => (
-                <CommandItem key={code} value={code} onSelect={() => { onChange(`+${code}`); search.current = ""; setOpen(false); }}>
-                  +{code}
-                  <Check className={cn("ml-auto h-3.5 w-3.5", value === `+${code}` ? "opacity-100" : "opacity-0")} aria-hidden="true" />
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-    </ResponsiveMenu>
+      {DIAL_CODES.map((code) => (
+        <option key={code} value={code}>
+          +{code}
+        </option>
+      ))}
+    </select>
   );
 }
 
@@ -231,10 +198,14 @@ export function MfaNotice({ error, signInPath = "/login" }) {
 
 export function RememberDevice({ checked, onChange }) {
   return (
-    <label className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-      <input type="checkbox" className="h-4 w-4 accent-primary" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      Remember this device for 30 days
-    </label>
+    <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+      <Checkbox
+        id="remember-device"
+        checked={checked}
+        onCheckedChange={(v) => onChange(v === true)}
+      />
+      <label htmlFor="remember-device">Remember this device for 30 days</label>
+    </div>
   );
 }
 

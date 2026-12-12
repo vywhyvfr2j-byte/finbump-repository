@@ -18,7 +18,25 @@ const BOUNDARY_KEYS = ['--border', '--input'];
 // lucide icon references. Re-applies automatically when dark mode toggles and
 // when high contrast mode is switched on or off (both toggle a class on <html>,
 // which the observer below catches).
-export function useThemeApplier(themeId) {
+export function useThemeApplier(themeId, colorMode = 'system') {
+  // Light or dark follows the member's own choice; the phone's setting is only
+  // followed while that choice is 'system'. Runs before the token effect below,
+  // so the tokens are picked for the surface that is actually showing.
+  useEffect(() => {
+    const root = document.documentElement;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const mode = colorMode === 'light' || colorMode === 'dark' ? colorMode : 'system';
+    const applyScheme = () => {
+      root.dataset.colorMode = mode;
+      root.classList.toggle('dark', mode === 'dark' || (mode === 'system' && mq.matches));
+    };
+    applyScheme();
+    if (mode !== 'system') return undefined;
+    const onChange = () => applyScheme();
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, [colorMode]);
+
   useEffect(() => {
     const root = document.documentElement;
     const apply = () => {

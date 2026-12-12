@@ -2,7 +2,7 @@ import { Gem, Ticket, Shirt, Droplet, Palette, MoreHorizontal } from 'lucide-rea
 
 export const CATEGORIES = ['Jewelry', 'Experiences', 'Ring Size', 'Gem Preference', 'Clothing Size', 'Fragrance', 'Colors', 'Other'];
 
-export const OCCASIONS = ['Birthday', 'Christmas', 'Anniversary', 'Other'];
+export const OCCASIONS = ['Birthday', 'Holiday', 'Anniversary', 'Other'];
 
 export const CATEGORY_ICONS = {
   Jewelry: Gem,

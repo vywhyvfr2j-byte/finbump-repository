@@ -17,7 +17,7 @@ export default function YearPhotoStrip({ photos }) {
 
   return (
     <section className="mt-4" aria-label={t('memorySummary.photosAria')}>
-      <div className="flex gap-2.5 overflow-x-auto no-scrollbar -mx-1 px-1">
+      <div className="flex gap-2.5 overflow-x-auto -mx-1 px-1">
         {list.map((photo, index) => (
           <button
             key={`${photo.uri}-${index}`}
@@ -33,7 +33,7 @@ export default function YearPhotoStrip({ photos }) {
               <img src={urls[photo.uri]} alt="" loading="lazy" className="w-full h-full object-cover" />
             ) : (
               <span className="w-full h-full flex items-center justify-center">
-                <Loader2 size={14} className="animate-spin text-muted-foreground" />
+                <Loader2 size={14} className=" text-muted-foreground" />
               </span>
             )}
           </button>

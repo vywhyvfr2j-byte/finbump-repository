@@ -18,7 +18,7 @@ const PLANS = [
     id: 'keepsake-basic-lifetime',
     tier: 'Basic',
     cycle: 'Lifetime',
-    price: '$29.99',
+    price: '$28.49',
     note: 'one time, never renews',
     trial: false,
   },
@@ -26,7 +26,7 @@ const PLANS = [
     id: 'keepsake-premium-yearly',
     tier: 'Premium',
     cycle: 'Annual',
-    price: '$18.99',
+    price: '$18.49',
     note: 'per year, renews',
     trial: true,
   },
@@ -34,7 +34,7 @@ const PLANS = [
     id: 'keepsake-premium-lifetime',
     tier: 'Premium',
     cycle: 'Lifetime',
-    price: '$59.99',
+    price: '$57.59',
     note: 'one time, never renews',
     trial: false,
   },
@@ -71,7 +71,7 @@ export default function PlanOptionList({ payOnly = false, loading = null, onStar
                       disabled={busy}
                       onClick={() => onStart(plan.id, false)}
                     >
-                      {busyTrial ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Free 7 days'}
+                      {busyTrial ? <Loader2 className="w-3.5 h-3.5 " /> : 'Free 10 days'}
                     </Button>
                   )}
                   <Button
@@ -80,7 +80,7 @@ export default function PlanOptionList({ payOnly = false, loading = null, onStar
                     disabled={busy}
                     onClick={() => onStart(plan.id, true)}
                   >
-                    {busyPay ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Pay now'}
+                    {busyPay ? <Loader2 className="w-3.5 h-3.5 " /> : 'Pay now'}
                   </Button>
                 </div>
               </div>

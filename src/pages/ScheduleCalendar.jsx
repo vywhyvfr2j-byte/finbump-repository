@@ -35,7 +35,7 @@ export default function ScheduleCalendar() {
                 key={c.key}
                 onClick={() => toggle(c.key)}
                 title={`${on ? 'Hide' : 'Show'} ${c.label}`}
-                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${on ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground'}`}
+                className={`text-xs px-3 py-1.5 rounded-full border  ${on ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground'}`}
               >
                 {c.emoji} {c.label}
               </button>

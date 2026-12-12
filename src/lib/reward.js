@@ -3,10 +3,14 @@
 // haptic tap where the device supports it. The visual part is the
 // `.ks-check-pop` animation, which the global reduce-motion rule already
 // disables for anyone who asked for less movement.
+import { isNativeApp } from '@/lib/nativeApp';
+
 export function pulseCheck() {
+  // Only the store app answers a tick with a tap: the website stays silent.
+  if (!isNativeApp()) return;
   try {
-    navigator.vibrate?.(12);
+    navigator.vibrate?.(8);
   } catch {
-    // No haptics on this device — the animation still plays.
+    // No haptics on this device — the tick still shows.
   }
 }

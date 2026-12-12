@@ -8,6 +8,7 @@
 // acting as service role can write them.
 
 import { PRODUCTS } from "./familyPackages.ts";
+import { FAILING_SUBSCRIPTION_STATUSES, inBillingGrace } from "./billingGrace.ts";
 
 /**
  * Determines whether a user has premium access by querying the immutable
@@ -83,7 +84,16 @@ export async function checkPremiumEntitlement(
     // trial end date and the webhook arriving — check trialEndDate to
     // close that gap. A Basic trial grants Basic, not Premium.
     if (productDef.trial && p.trialEndDate) {
-      if (new Date(p.trialEndDate).getTime() > now) {
+      const trialLive = new Date(p.trialEndDate).getTime() > now;
+      // A renewal charge that converts the trial clears trialEndDate (payments-webhook).
+      // If that event never arrived but Base44 Payments still reports the subscription
+      // ACTIVE, the trial has converted and is being billed — so keep access rather than
+      // dropping a paying member to free on day 8.
+      const converted = !trialLive && !!p.subscriptionId && subStatus === "ACTIVE";
+      // Billing grace: the first charge can fail or land a day late. The member
+      // keeps access for a few days past the trial rather than being locked out
+      // at midnight on the last day.
+      if (trialLive || converted || inBillingGrace(p, now)) {
         if (grantsPremium) isPremium = true;
         else isBasic = true;
       }
@@ -91,8 +101,26 @@ export async function checkPremiumEntitlement(
     }
     // Regular paid subscription: active while status is "paid". The
     // webhook flips status to "canceled" when the subscription ends.
+    // A renewal Base44 Payments reports as failing keeps access for the grace
+    // window, so a card that is a day late never locks the member out.
+    if (FAILING_SUBSCRIPTION_STATUSES.includes(subStatus) && !inBillingGrace(p, now)) continue;
     if (grantsPremium) isPremium = true;
     else isBasic = true;
+  }
+
+  // 1b. A family purchaser who filled every seat earned lifetime membership for
+  //     themselves. That grant lives on the purchase row so it survives the
+  //     family's yearly subscription ending.
+  const lifetimeGrants = await db.entities.Base44Purchase.filter({
+    appUserId: userId,
+    grantsLifetimeTier: { $exists: true },
+  });
+  for (const grant of lifetimeGrants ?? []) {
+    const grantedTier = String(grant.grantsLifetimeTier ?? "");
+    if (!grantedTier) continue;
+    isLifetime = true;
+    if (grantedTier === "lifetime-basic") isBasic = true;
+    else isPremium = true;
   }
 
   // 2. Redeemed pass codes (PassCode ledger — admin-only writes).
@@ -108,7 +136,10 @@ export async function checkPremiumEntitlement(
         ? 365 * 24 * 60 * 60 * 1000
         : 30 * 24 * 60 * 60 * 1000;
     if (now < redeemedAt + durationMs) {
-      isPremium = true;
+      // A Basic family's passes grant Basic; everything else (and every code
+      // issued before tiers existed) grants Premium.
+      if (pc.tier === "basic") isBasic = true;
+      else isPremium = true;
     }
   }
 

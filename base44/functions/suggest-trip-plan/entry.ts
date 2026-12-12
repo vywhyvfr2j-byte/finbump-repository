@@ -118,7 +118,7 @@ export default async function (req: Request): Promise<Response> {
     }
 
     await checkAiRateLimit(base44, user.id, 'trip-plan', isPremium).then((limit) => {
-      if (!limit.allowed) throw Object.assign(new Error(`Daily limit reached (${limit.limit} per day). Try again tomorrow.`), { status: 429 });
+      if (!limit.allowed) throw Object.assign(new Error(limit.message), { status: 429 });
       return limit;
     });
 

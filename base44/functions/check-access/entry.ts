@@ -32,6 +32,16 @@ export default async function (req) {
       return Response.json({ hasAccess: true, tier: null, accessCode: true });
     }
 
+    // Payment asks are paused until Dec 20, 2026 (src/lib/paymentPause.js), so
+    // nobody can start a trial or buy a plan right now. Holding a signed-in
+    // member at a gate that only offers payment leaves them with no way in at
+    // all, so during the pause the app opens to them. Once the date passes this
+    // check stops matching and the plan gate applies again on its own.
+    const PAYMENTS_PAUSE_END = new Date("2026-12-20T00:00:00-06:00").getTime();
+    if (Date.now() < PAYMENTS_PAUSE_END) {
+      return Response.json({ hasAccess: true, tier: null, paymentsPaused: true });
+    }
+
     return Response.json({ hasAccess: false, tier: null });
   } catch (error) {
     console.error("check-access error", error?.message || error);

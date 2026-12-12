@@ -1,6 +1,32 @@
 const isNode = typeof window === 'undefined';
-const windowObj = isNode ? { localStorage: new Map() } : window;
-const storage = windowObj.localStorage;
+
+// Some native WebViews throw the moment localStorage is touched (storage or
+// cookies disabled). This module is imported before anything renders, so an
+// exception here means the app never starts at all. Probe once and fall back to
+// an in-memory store, so a restricted device still opens the app.
+function safeStorage() {
+	if (isNode) return memoryStorage();
+	try {
+		const s = window.localStorage;
+		const probe = '__finbump_probe__';
+		s.setItem(probe, '1');
+		s.removeItem(probe);
+		return s;
+	} catch {
+		return memoryStorage();
+	}
+}
+
+function memoryStorage() {
+	const mem = new Map();
+	return {
+		getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+		setItem: (k, v) => { mem.set(k, String(v)); },
+		removeItem: (k) => { mem.delete(k); },
+	};
+}
+
+const storage = safeStorage();
 
 const toSnakeCase = (str) => {
 	return str.replace(/([A-Z])/g, '_$1').toLowerCase();

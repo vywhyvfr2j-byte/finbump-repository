@@ -2,30 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
-import {
-  AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from '@/components/ui/alert-dialog';
+import CancelSubscriptionButton from '@/components/settings/CancelSubscriptionButton';
 import FamilyPassManager from '@/components/settings/FamilyPassManager';
+import FamilyPlanBuilder from '@/components/billing/FamilyPlanBuilder';
+import SeatManager from '@/components/billing/SeatManager';
 import TrialStatusCard from '@/components/billing/TrialStatusCard';
 import { activeTrialPurchase } from '@/lib/trialPlans';
+import { paymentAsksPaused } from '@/lib/paymentPause';
 import NoAdsNote from '@/components/NoAdsNote';
 import { openCheckoutUrl } from '@/lib/openCheckoutUrl';
-import { Gift, Crown, Sparkles, Check } from 'lucide-react';
+import { Crown, Sparkles, Check } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
 const BASIC_FEATURES = [
   'Unlimited people, pets & groups',
   'Acts of support with reminders',
   'Calendar, special dates & countdowns',
-  'Gift tracker (manual entry)',
   'Personal notes & appreciation journal',
   'Prayer & care check-in reminders',
   'Standard cards (curated templates)',
@@ -34,42 +26,32 @@ const BASIC_FEATURES = [
 ];
 
 const PREMIUM_FEATURES = [
+  'Gift tracker with budgets & buy links',
   'AI gift finder with buy links',
   'AI message & card writer',
   '__AI_CHAT__',
   'AI card art generation',
   'Vacation planner with AI itinerary',
-  'Family pass sharing',
+  'Family Vault sharing',
 ];
 
 const TIER_PLANS = {
   basic: [
     { id: 'keepsake-basic-yearly', label: 'Annual', price: '$9.49', period: '/yr', save: 'Save 21%', isLifetime: false },
-    { id: 'keepsake-basic-lifetime', label: 'Lifetime', price: '$29.99', period: '', isLifetime: true },
+    { id: 'keepsake-basic-lifetime', label: 'Lifetime', price: '$28.49', period: '', isLifetime: true },
   ],
   premium: [
-    { id: 'keepsake-premium-yearly', label: 'Annual', price: '$18.99', period: '/yr', save: 'Save 21%', isLifetime: false },
-    { id: 'keepsake-premium-lifetime', label: 'Lifetime', price: '$59.99', period: '', isLifetime: true },
+    { id: 'keepsake-premium-yearly', label: 'Annual', price: '$18.49', period: '/yr', save: 'Save 21%', isLifetime: false },
+    { id: 'keepsake-premium-lifetime', label: 'Lifetime', price: '$57.59', period: '', isLifetime: true },
   ],
 };
-
-const FAMILY_PLANS = [
-  { id: 'keepsake-family-starter', label: 'Family Starter', price: '$29.99', period: '/year', save: '1 pass', blurb: 'You + 1 annual pass to share' },
-  { id: 'keepsake-family-package', label: 'Family Package', price: '$44.99', period: '/year', save: '3 passes', blurb: 'You + 3 annual passes to share' },
-  { id: 'keepsake-super-family', label: 'Super Family Pass', price: '$49.99', period: '/year', save: '4 passes', blurb: 'You + 4 annual passes to share' },
-];
-
-const LIFETIME_FAMILY_PLANS = [
-  { id: 'keepsake-lifetime-plus', label: 'Lifetime Plus', price: '$119.99', blurb: 'Lifetime Premium for you + 2 annual passes to share.', passes: '2 passes' },
-  { id: 'keepsake-lifetime-premium', label: 'Lifetime Family/Group Plan', price: '$179.99', blurb: 'Lifetime Premium for you + 4 annual passes to share. Add more people anytime for $10 each — no limit.', passes: '4 passes' },
-];
 
 const LIFETIME_LABELS = {
   'lifetime-basic': 'Lifetime Basic',
   'lifetime-premium-individual': 'Lifetime Premium',
   'lifetime-essential': 'Lifetime Essential',
   'lifetime-plus': 'Lifetime Plus',
-  'lifetime-premium': 'Lifetime Family/Group Plan',
+  'lifetime-premium': 'Lifetime Family Vault',
 };
 
 function TierCard({ tier, features, isPremium, selectedCycle, onSelectCycle, onSubscribe, loading }) {
@@ -97,7 +79,7 @@ function TierCard({ tier, features, isPremium, selectedCycle, onSelectCycle, onS
           <button
             key={p.id}
             onClick={() => onSelectCycle(p.label)}
-            className={`flex-1 rounded-lg border px-2 py-2 text-center transition-colors ${
+            className={`flex-1 rounded-lg border px-2 py-2 text-center  ${
               selectedCycle === p.label
                 ? isPremium
                   ? 'border-accent bg-accent/10 ring-1 ring-accent'
@@ -137,7 +119,7 @@ function TierCard({ tier, features, isPremium, selectedCycle, onSelectCycle, onS
       >
         {loading ? 'Starting checkout…' : selectedPlan.isLifetime
           ? `Get ${isPremium ? 'Premium' : 'Basic'} Lifetime`
-          : `Start 7-day free trial`}
+          : `Start 10-day free trial`}
       </Button>
     </div>
   );
@@ -154,8 +136,6 @@ export default function SubscribePremium() {
   const [canceling, setCanceling] = useState(false);
   const [trial, setTrial] = useState(null);
   const [pendingRequest, setPendingRequest] = useState(null);
-  const [selectedFamilyPlan, setSelectedFamilyPlan] = useState(null);
-  const [selectedLifetimeFamily, setSelectedLifetimeFamily] = useState(null);
   const { toast } = useToast();
 
   const fetchStatus = async () => {
@@ -193,18 +173,26 @@ export default function SubscribePremium() {
     fetchStatus();
   }, []);
 
-  const subscribe = async (productId, isLifetime = false) => {
+  // `people` is only sent for a family plan: how many additional people the buyer
+  // added. The price itself is computed server-side from that count.
+  const subscribe = async (productId, isLifetime = false, people = 0) => {
     setLoadingTier(productId);
     try {
-      const res = await base44.functions.invoke('create-checkout', { productId, isUpgrade: false });
+      const res = await base44.functions.invoke('create-checkout', {
+        productId,
+        isUpgrade: false,
+        ...(people ? { seats: people } : {}),
+      });
       const redirectUrl = res?.redirectUrl || res?.data?.redirectUrl;
       if (redirectUrl) {
         openCheckoutUrl(redirectUrl);
         return;
       }
       toast({ title: 'Could not start checkout', variant: 'destructive' });
-    } catch {
-      toast({ title: 'Checkout failed', variant: 'destructive' });
+    } catch (err) {
+      // Surfaces the server's reason, e.g. a free trial that was already used.
+      const reason = err?.response?.data?.message || err?.response?.data?.error;
+      toast({ title: 'Checkout failed', description: reason || undefined, variant: 'destructive' });
     } finally {
       setLoadingTier(null);
     }
@@ -222,8 +210,8 @@ export default function SubscribePremium() {
       toast({
         title: 'Cancellation request submitted',
         description: data?.isTrial
-          ? 'Your subscription will end when your free trial expires — no charge, no refund needed.'
-          : `Prorated refund of $${data?.refundAmount?.toFixed(2)} pending admin approval.`,
+          ? 'Your membership will end when your free trial expires — no charge, no refund needed.'
+          : `Your membership will end on ${new Date(data?.effectiveDate).toLocaleDateString()}. No refund is issued for unused time.`,
       });
       fetchStatus();
     } catch (e) {
@@ -274,35 +262,12 @@ export default function SubscribePremium() {
               </p>
             </div>
           </div>
-          {!isLifetime && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" className="w-full h-10 rounded-xl" disabled={canceling}>
-                  {canceling ? 'Submitting…' : 'Cancel with prorated refund'}
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Cancel your subscription?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    You'll receive a prorated refund for the unused months. One day of use in a month
-                    counts as the whole month, and your cancellation takes effect at the end of the
-                    current month. The refund is processed after admin approval.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Keep Premium</AlertDialogCancel>
-                  <AlertDialogAction onClick={cancel} disabled={canceling}>
-                    {canceling ? 'Submitting…' : 'Request cancellation'}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
         </div>
         )}
 
-        {!isLifetime && (
+        <SeatManager />
+
+        {!isLifetime && !paymentAsksPaused() && (
           <div className="rounded-2xl bg-gradient-to-br from-accent/10 to-primary/5 border border-accent/30 p-4 space-y-3">
             <div className="flex items-center gap-2">
               <Crown size={18} className="text-accent" />
@@ -313,55 +278,25 @@ export default function SubscribePremium() {
                 </p>
               </div>
             </div>
-            <div className="space-y-2">
-              {LIFETIME_FAMILY_PLANS.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => setSelectedLifetimeFamily(p.id)}
-                  className={`w-full flex items-start justify-between rounded-xl border p-3 text-left transition-colors ${
-                    selectedLifetimeFamily === p.id
-                      ? 'border-accent bg-accent/5 ring-1 ring-accent'
-                      : 'border-border hover:bg-secondary/50'
-                  }`}
-                >
-                  <div className="flex items-start gap-2">
-                    <div className={`w-4 h-4 mt-0.5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                      selectedLifetimeFamily === p.id ? 'border-accent' : 'border-muted-foreground/40'
-                    }`}>
-                      {selectedLifetimeFamily === p.id && <div className="w-2 h-2 rounded-full bg-accent" />}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-sm">{p.label}</span>
-                        {p.passes && (
-                          <span className="text-[10px] font-semibold text-accent-foreground bg-accent/20 px-1.5 py-0.5 rounded-full">
-                            {p.passes}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">{p.blurb}</p>
-                    </div>
-                  </div>
-                  <span className="font-display font-semibold text-sm shrink-0">
-                    {p.price}
-                    <span className="text-muted-foreground font-body font-normal text-xs block">one-time</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-            <NoAdsNote className="mb-3" />
-
             <Button
-              onClick={() => selectedLifetimeFamily && subscribe(selectedLifetimeFamily, true)}
-              disabled={loadingTier !== null || !selectedLifetimeFamily}
+              onClick={() => subscribe('keepsake-premium-lifetime', true)}
+              disabled={loadingTier !== null}
               className="w-full h-11 rounded-xl"
             >
-              {loadingTier !== null ? 'Starting checkout…' : 'Upgrade to lifetime'}
+              {loadingTier !== null ? 'Starting checkout…' : 'Premium Lifetime for you — $57.59'}
             </Button>
+            <FamilyPlanBuilder
+              mode="lifetime"
+              onCheckout={(productId, lifetime, people) => subscribe(productId, lifetime, people)}
+              loading={loadingTier !== null}
+            />
           </div>
         )}
 
-        {isLifetime && (
+        {/* The $10 add-a-person option belonged to the retired family packages.
+            Only holders of those legacy tiers still see it — a new lifetime family
+            plan already covers everyone chosen at checkout. */}
+        {isLifetime && ['lifetime-essential', 'lifetime-plus', 'lifetime-premium', 'lifetime-family'].includes(lifetimeTier) && (
           <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
             <div>
               <p className="font-display text-base font-semibold">Add a person</p>
@@ -380,7 +315,24 @@ export default function SubscribePremium() {
           </div>
         )}
 
-        <FamilyPassManager user={{ passCreditsAnnual: passCredits.annual, passCreditsMonthly: passCredits.monthly }} onPlanChanged={fetchStatus} />
+        <FamilyPassManager
+          user={{ passCreditsAnnual: passCredits.annual, passCreditsMonthly: passCredits.monthly }}
+          canHost
+          seatsManaged
+          tier="premium"
+          onCheckout={subscribe}
+          loading={loadingTier !== null}
+          onPlanChanged={fetchStatus}
+        />
+
+        {!isLifetime && (
+          <CancelSubscriptionButton
+            onCancel={cancel}
+            canceling={canceling}
+            keepLabel="Keep Premium"
+            description="You keep access until the end of the period you have already paid for. FinBump does not issue prorated refunds, so no money is returned for unused time. Cancellation is processed after admin approval."
+          />
+        )}
       </div>
     );
   }
@@ -406,34 +358,13 @@ export default function SubscribePremium() {
               </p>
             </div>
           </div>
-          {!isLifetime && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" className="w-full h-10 rounded-xl" disabled={canceling}>
-                  {canceling ? 'Submitting…' : 'Cancel with prorated refund'}
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Cancel your subscription?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    You'll receive a prorated refund for the unused months. Your cancellation takes
-                    effect at the end of the current month, processed after admin approval.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Keep Basic</AlertDialogCancel>
-                  <AlertDialogAction onClick={cancel} disabled={canceling}>
-                    {canceling ? 'Submitting…' : 'Request cancellation'}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
         </div>
         )}
 
-        {/* Upgrade to Premium */}
+        <SeatManager />
+
+        {/* Upgrade to Premium — hidden while payment asks are paused */}
+        {!paymentAsksPaused() && (
         <div className="rounded-2xl bg-gradient-to-br from-accent/10 to-primary/5 border border-accent/30 p-4 space-y-3">
           <div className="flex items-center gap-2">
             <Crown size={18} className="text-accent" />
@@ -449,7 +380,7 @@ export default function SubscribePremium() {
               <button
                 key={p.id}
                 onClick={() => setPremiumCycle(p.label)}
-                className={`flex-1 rounded-lg border px-2 py-2 text-center transition-colors ${
+                className={`flex-1 rounded-lg border px-2 py-2 text-center  ${
                   premiumCycle === p.label
                     ? 'border-accent bg-accent/10 ring-1 ring-accent'
                     : 'border-border hover:bg-secondary/50'
@@ -483,23 +414,51 @@ export default function SubscribePremium() {
             {loadingTier !== null ? 'Starting checkout…' : 'Upgrade to Premium'}
           </Button>
         </div>
+        )}
 
-        <FamilyPassManager user={{ passCreditsAnnual: passCredits.annual, passCreditsMonthly: passCredits.monthly }} onPlanChanged={fetchStatus} />
+        <FamilyPassManager
+          user={{ passCreditsAnnual: passCredits.annual, passCreditsMonthly: passCredits.monthly }}
+          canHost
+          seatsManaged
+          tier="basic"
+          onCheckout={subscribe}
+          loading={loadingTier !== null}
+          onPlanChanged={fetchStatus}
+        />
+
+        {!isLifetime && (
+          <CancelSubscriptionButton
+            onCancel={cancel}
+            canceling={canceling}
+            keepLabel="Keep Basic"
+            description="You keep access until the end of the period you have already paid for. FinBump does not issue prorated refunds, so no money is returned for unused time. Cancellation is processed after admin approval."
+          />
+        )}
+      </div>
+    );
+  }
+
+  // ---- Payment asks paused: no plan or upgrade offer is shown ----
+  if (paymentAsksPaused()) {
+    if (trial) return <TrialStatusCard purchase={trial} onChanged={fetchStatus} />;
+    return (
+      <div className="rounded-2xl bg-card border border-border p-4 space-y-2">
+        <p className="font-display text-base font-semibold">Plans are taking a short break</p>
+        <p className="text-xs text-muted-foreground">
+          Everything you already have keeps working. Plans open again on December 20, 2026.
+        </p>
       </div>
     );
   }
 
   // ---- Free user: show tier selection ----
-  const selectedFamilyDef = FAMILY_PLANS.find((p) => p.id === selectedFamilyPlan);
-  const isFamily = selectedFamilyDef?.group === 'family';
-  const selectedIsLifetimeFamily = LIFETIME_FAMILY_PLANS.some((p) => p.id === selectedLifetimeFamily);
 
   return (
     <div className="space-y-4">
       <div>
         <p className="font-display text-base font-semibold mb-1">Choose your plan</p>
         <p className="text-xs text-muted-foreground">
-          7-day free trial on annual plans. A card is required to start — you are not charged until day 8, and canceling before then is free.
+          10-day free trial on annual plans. A card is required to start — you are not charged until day 11, and canceling before then is free.
         </p>
       </div>
 
@@ -524,117 +483,10 @@ export default function SubscribePremium() {
         />
       </div>
 
-      {/* Family Packages */}
-      <div className="rounded-2xl bg-card border border-border p-4 space-y-4">
-        <div className="flex items-center gap-2">
-          <Gift size={18} />
-          <div>
-            <p className="font-display text-base font-semibold">Family Packages</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Premium for you plus shareable passes for friends and family — no trial, billed annually. Renews at 15% off.
-            </p>
-          </div>
-        </div>
-        <div className="space-y-2">
-          {FAMILY_PLANS.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => setSelectedFamilyPlan(p.id)}
-              className={`w-full flex items-start justify-between rounded-xl border p-3 text-left transition-colors ${
-                selectedFamilyPlan === p.id
-                  ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                  : 'border-border hover:bg-secondary/50'
-              }`}
-            >
-              <div className="flex items-start gap-2">
-                <div className={`w-4 h-4 mt-0.5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                  selectedFamilyPlan === p.id ? 'border-primary' : 'border-muted-foreground/40'
-                }`}>
-                  {selectedFamilyPlan === p.id && <div className="w-2 h-2 rounded-full bg-primary" />}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm">{p.label}</span>
-                    <span className="text-[10px] font-semibold text-accent-foreground bg-accent/20 px-1.5 py-0.5 rounded-full">
-                      {p.save}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">{p.blurb}</p>
-                </div>
-              </div>
-              <span className="font-display font-semibold text-sm shrink-0">
-                {p.price}
-                <span className="text-muted-foreground font-body font-normal text-xs">{p.period}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-        <NoAdsNote className="mb-3" />
-
-        <Button
-          onClick={() => selectedFamilyPlan && subscribe(selectedFamilyPlan, false)}
-          disabled={loadingTier !== null || !selectedFamilyPlan}
-          className="w-full h-11 rounded-xl"
-        >
-          {loadingTier !== null ? 'Starting checkout…' : selectedFamilyDef ? `Get ${selectedFamilyDef.label}` : 'Select a package'}
-        </Button>
-      </div>
-
-      {/* Lifetime Family Passes */}
-      <div className="rounded-2xl bg-gradient-to-br from-accent/10 to-primary/5 border border-accent/30 p-4 space-y-4">
-        <div className="flex items-center gap-2">
-          <Crown size={18} className="text-accent" />
-          <div>
-            <p className="font-display text-base font-semibold">Lifetime Family Passes</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Pay once, keep Premium forever — no renewals, no trial. Includes shareable passes for your whole family.
-            </p>
-          </div>
-        </div>
-        <div className="space-y-2">
-          {LIFETIME_FAMILY_PLANS.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => setSelectedLifetimeFamily(p.id)}
-              className={`w-full flex items-start justify-between rounded-xl border p-3 text-left transition-colors ${
-                selectedLifetimeFamily === p.id
-                  ? 'border-accent bg-accent/5 ring-1 ring-accent'
-                  : 'border-border hover:bg-secondary/50'
-              }`}
-            >
-              <div className="flex items-start gap-2">
-                <div className={`w-4 h-4 mt-0.5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                  selectedLifetimeFamily === p.id ? 'border-accent' : 'border-muted-foreground/40'
-                }`}>
-                  {selectedLifetimeFamily === p.id && <div className="w-2 h-2 rounded-full bg-accent" />}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm">{p.label}</span>
-                    {p.passes && (
-                      <span className="text-[10px] font-semibold text-accent-foreground bg-accent/20 px-1.5 py-0.5 rounded-full">
-                        {p.passes}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">{p.blurb}</p>
-                </div>
-              </div>
-              <span className="font-display font-semibold text-sm shrink-0">
-                {p.price}
-                <span className="text-muted-foreground font-body font-normal text-xs block">one-time</span>
-              </span>
-            </button>
-          ))}
-        </div>
-        <Button
-          onClick={() => selectedLifetimeFamily && subscribe(selectedLifetimeFamily, true)}
-          disabled={loadingTier !== null || !selectedLifetimeFamily}
-          className="w-full h-11 rounded-xl"
-        >
-          {loadingTier !== null ? 'Starting checkout…' : selectedIsLifetimeFamily ? 'Get lifetime pass' : 'Select a lifetime pass'}
-        </Button>
-      </div>
+      <FamilyPlanBuilder
+        onCheckout={(productId, lifetime, people) => subscribe(productId, lifetime, people)}
+        loading={loadingTier !== null}
+      />
 
       <FamilyPassManager user={{ passCreditsAnnual: passCredits.annual, passCreditsMonthly: passCredits.monthly }} onPlanChanged={fetchStatus} />
     </div>

@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useKeepsake } from '@/lib/keepsakeStore';
-import { ChevronRight } from 'lucide-react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ChevronRight, Gift } from 'lucide-react';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { KsGiftBudget } from '@/components/icons/KsIcons';
-import { sortPeopleForPicker } from '@/lib/peopleConstants';
+import { sortPeopleForPicker, defaultPersonId } from '@/lib/peopleConstants';
 import { buildNameCount, giftMatchesPerson } from '@/lib/giftMatch';
 import { OCCASIONS } from '@/lib/giftConstants';
 import { useI18n } from '@/lib/i18n/I18nContext';
@@ -26,7 +26,11 @@ export default function GiftSpendingSummary({ hideLink = false, onRowClick }) {
   const [occasion, setOccasion] = useState('All');
 
   const rows = useMemo(() => {
+    // Partner/spouse leads the list, then everyone else alphabetically.
     const sorted = sortPeopleForPicker(people);
+    const partnerId = defaultPersonId(people);
+    const partnerIndex = partnerId ? sorted.findIndex((p) => p.id === partnerId) : -1;
+    if (partnerIndex > 0) sorted.unshift(...sorted.splice(partnerIndex, 1));
     const nameCounts = buildNameCount(people);
     const occMatch = (g) =>
       occasion === 'All' ? true :
@@ -67,18 +71,26 @@ export default function GiftSpendingSummary({ hideLink = false, onRowClick }) {
         )}
       </div>
 
-      <div className="mb-3">
-        <Select value={occasion} onValueChange={setOccasion}>
-          <SelectTrigger className="h-9 w-full max-w-[220px]">
-            <SelectValue placeholder={t('giftSpending.allOccasions')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="All">{t('giftSpending.allOccasions')}</SelectItem>
-            {OCCASIONS.map((o) => (
-              <SelectItem key={o} value={o}>{o}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="mb-3 flex items-center gap-2">
+        <ResponsiveSelect
+          value={occasion}
+          onValueChange={setOccasion}
+          options={[
+            { value: 'All', label: t('giftSpending.allOccasions') },
+            ...OCCASIONS.map((o) => ({ value: o, label: o })),
+          ]}
+          ariaLabel={t('giftSpending.allOccasions')}
+          className="h-9 w-full max-w-[220px]"
+        />
+        {/* The holiday budget is open to every member, whatever their tradition. */}
+        <button
+          type="button"
+          onClick={() => navigate('/holiday-budget')}
+          className="h-11 shrink-0 inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium"
+        >
+          <Gift size={14} />
+          Holiday budget
+        </button>
       </div>
 
       <div className="rounded-2xl bg-card border border-border p-4 space-y-3">

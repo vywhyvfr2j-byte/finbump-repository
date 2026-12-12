@@ -41,7 +41,7 @@ export default function SubscriptionRenewalCard({ subscriptions, onSynced }) {
           disabled={checking}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-primary disabled:opacity-60"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${checking ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${checking ? "" : ""}`} />
           {checking ? "Checking" : "Check now"}
         </button>
       </div>

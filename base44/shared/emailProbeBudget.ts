@@ -37,6 +37,16 @@ export const PROBE_WINDOW_MINUTES = 60;
 export const MAX_LIFETIME_EMAILS = 2000;
 export const LIFETIME_KEY = 'lifetime';
 
+// App-wide ceiling on NEW addresses, drawn from by every account together. The
+// per-account budgets above bound what one account can learn; these bound what
+// the app as a whole will ever answer, so opening fresh accounts cannot scale
+// the oracle. Generous enough that a real user body never notices.
+export const MAX_GLOBAL_NEW_EMAILS_PER_HOUR = 1000;
+export const MAX_GLOBAL_NEW_EMAILS_PER_DAY = 4000;
+export const GLOBAL_BUDGET_MESSAGE =
+  'Address checks are paused for a little while. Please try again later.';
+const GLOBAL_LEDGER_USER = '__app_wide__';
+
 export const HOURLY_BUDGET_MESSAGE =
   'You have checked a lot of addresses this hour. Please try again later.';
 export const LIFETIME_BUDGET_MESSAGE =
@@ -169,6 +179,14 @@ export async function chargeEmailLookups(
     }
   }
 
+  // App-wide ceiling: the same new addresses are charged against the app's own
+  // two counters, so a sweep spread across many fresh accounts still runs out.
+  // Charged BEFORE the lookup, and it fails closed.
+  if (newlyProbed.length) {
+    const global = await chargeGlobalProbes(base44, newlyProbed.length, windowKey);
+    if (!global.allowed) return { allowed: false, error: GLOBAL_BUDGET_MESSAGE };
+  }
+
   // All-time ceiling on distinct addresses, so a sweep cannot simply continue
   // hour after hour. Each address is charged once, recorded on the caller's own
   // contact record, so re-checking an address already checked is free.
@@ -210,4 +228,70 @@ export async function chargeEmailLookups(
   }
 
   return { allowed: true };
+}
+
+// Charges n new addresses against the app-wide hourly and daily counters, and
+// reports whether the lookup may proceed. Both live on their own two rows, never
+// on a user's, so no account can reset or multiply them. Enforced by the write
+// itself — a room-checked conditional $inc — the same way the per-account
+// budgets are, and a window that is spent fails closed.
+async function chargeGlobalProbes(
+  base44: any,
+  n: number,
+  hourKey: string,
+): Promise<{ allowed: boolean }> {
+  const dayKey = new Date().toISOString().slice(0, 10);
+  const windows = [
+    { kind: 'global-hour', windowKey: hourKey, max: MAX_GLOBAL_NEW_EMAILS_PER_HOUR },
+    { kind: 'global-day', windowKey: dayKey, max: MAX_GLOBAL_NEW_EMAILS_PER_DAY },
+  ];
+  for (const w of windows) {
+    const claimed = await claimGlobalWindow(base44, w.kind, w.windowKey, n, w.max);
+    if (!claimed) return { allowed: false };
+  }
+  return { allowed: true };
+}
+
+async function claimGlobalWindow(
+  base44: any,
+  kind: string,
+  windowKey: string,
+  n: number,
+  max: number,
+): Promise<boolean> {
+  const row = { userId: GLOBAL_LEDGER_USER, windowKey: kind };
+  const charge = () =>
+    base44.asServiceRole.entities.EmailProbe.updateMany(
+      { ...row, hourlyWindowKey: windowKey, hourlyCount: { $lte: max - n } },
+      { $inc: { hourlyCount: n } },
+    );
+  const charged = async () => Number((await charge())?.updated ?? 0) > 0;
+
+  if (await charged()) return true;
+
+  // A newer window opens the row: constant values only, so an opener landing
+  // after another caller's charge can at worst discard that charge.
+  const opened = Number(
+    (
+      await base44.asServiceRole.entities.EmailProbe.updateMany(
+        { ...row, hourlyWindowKey: { $ne: windowKey } },
+        { $set: { hourlyWindowKey: windowKey, hourlyCount: 0 } },
+      )
+    )?.updated ?? 0,
+  );
+  if (opened) return charged();
+
+  const rows = (await base44.asServiceRole.entities.EmailProbe.filter(row)) || [];
+  if (rows.length) return false; // this window is spent
+
+  // First charge of a fresh window: open the ledger with this batch. As with the
+  // per-account ledger, simultaneous first callers can each open a row; the
+  // window ceiling bounds what that can yield and it cannot recur.
+  await base44.asServiceRole.entities.EmailProbe.create({
+    userId: GLOBAL_LEDGER_USER,
+    windowKey: kind,
+    hourlyWindowKey: windowKey,
+    hourlyCount: n,
+  });
+  return true;
 }

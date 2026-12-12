@@ -15,13 +15,13 @@ export default function ClosingCta() {
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/register"
-            className="inline-flex min-h-[48px] min-w-[190px] items-center justify-center rounded-full bg-background px-7 text-sm font-medium text-foreground transition-colors hover:bg-background/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+            className="inline-flex min-h-[48px] min-w-[190px] items-center justify-center rounded-full bg-background px-7 text-sm font-medium text-foreground  hover:bg-background/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
           >
             Create your account
           </Link>
           <Link
             to="/login"
-            className="inline-flex min-h-[48px] min-w-[190px] items-center justify-center rounded-full border border-background px-7 text-sm font-medium text-background transition-colors hover:bg-background/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+            className="inline-flex min-h-[48px] min-w-[190px] items-center justify-center rounded-full border border-background px-7 text-sm font-medium text-background  hover:bg-background/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
           >
             Sign in
           </Link>

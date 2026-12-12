@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 const buttonVariants = cva(
   // min-height (not height) so a call site's own h-9/h-8 can never shrink the
   // tap target below 44px — the store minimum on Android and iOS.
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md min-h-[2.75rem] text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "ks-press inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md min-h-[2.75rem] text-sm font-medium  focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {

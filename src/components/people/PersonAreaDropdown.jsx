@@ -2,15 +2,16 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Switch } from '@/components/ui/switch';
 import { X, Heart } from 'lucide-react';
 import { DEFAULT_REMEMBRANCE_LEAD_DAYS } from '@/lib/remembrance';
-import { RELATIONS } from '@/lib/peopleConstants';
+import { RELATIONS, personFullName } from '@/lib/peopleConstants';
 import PersonRelationships from './PersonRelationships';
 import PersonPets from './PersonPets';
 import OtherItemsList from './OtherItemsList';
 import PersonGiftsInline from './PersonGiftsInline';
+import BirthdayInput from './BirthdayInput';
 import PersonBudgetInline from './PersonBudgetInline';
 import ScheduleAdder from './ScheduleAdder';
 import ScheduleList from './ScheduleList';
@@ -86,24 +87,41 @@ export default function PersonAreaDropdown({ person, people, editing, draft, set
 
   return (
     <div className="space-y-4">
-      <Select value={area} onValueChange={handleSelect}>
-        <SelectTrigger className="h-11" aria-label="Profile area">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {AREAS.map((a) => (
-            <SelectItem key={a.value} value={a.value}>
-              {a.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={area}
+        onValueChange={handleSelect}
+        options={AREAS.map((a) => ({ value: a.value, label: a.label }))}
+        ariaLabel="Profile area"
+        className="h-11"
+      />
 
       {area === 'personal' && (
         <div className="space-y-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-primary/70">Personal Details</p>
+          {/* The name is editable while the profile is in edit mode — first and
+              last name kept apart, so two friends who share a first name stay
+              distinguishable everywhere they are picked. */}
           <Field label="Their name">
-            <Input value={person.name} disabled className="h-11" />
+            {editing ? (
+              <div className="grid grid-cols-2 gap-2.5">
+                <Input
+                  value={draft.name || ''}
+                  onChange={set('name')}
+                  className="h-11"
+                  placeholder="First name"
+                  aria-label="First name"
+                />
+                <Input
+                  value={draft.lastName || ''}
+                  onChange={set('lastName')}
+                  className="h-11"
+                  placeholder="Last name (optional)"
+                  aria-label="Last name"
+                />
+              </div>
+            ) : (
+              <Input value={personFullName(person)} disabled className="h-11" />
+            )}
           </Field>
           <Field label="Nickname or preferred name">
             <Input
@@ -137,29 +155,29 @@ export default function PersonAreaDropdown({ person, people, editing, draft, set
 
           {editing && (
             <Field label="Relationship">
-              <Select value={draft.relation} onValueChange={(v) => setDraft((d) => ({ ...d, relation: v }))}>
-                <SelectTrigger className="h-11" aria-label="Relationship">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {RELATIONS.filter((r) => r.key !== 'partner').map((r) => (
-                    <SelectItem key={r.key} value={r.key}>
-                      {r.emoji} {r.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ResponsiveSelect
+                value={draft.relation}
+                onValueChange={(v) => setDraft((d) => ({ ...d, relation: v }))}
+                options={RELATIONS.filter((r) => r.key !== 'partner').map((r) => ({
+                  value: r.key,
+                  label: `${r.emoji} ${r.label}`,
+                }))}
+                ariaLabel="Relationship"
+                className="h-11"
+              />
             </Field>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Birthday">
-              <Input type="date" value={editing ? draft.birthday || '' : person.birthday || ''} onChange={set('birthday')} disabled={!editing} className="h-11" />
-            </Field>
-            <Field label="Anniversary">
-              <Input type="date" value={editing ? draft.anniversary || '' : person.anniversary || ''} onChange={set('anniversary')} disabled={!editing} className="h-11" />
-            </Field>
-          </div>
+          <Field label="Birthday">
+            <BirthdayInput
+              value={editing ? draft.birthday || '' : person.birthday || ''}
+              onChange={(v) => setDraft((d) => ({ ...d, birthday: v }))}
+              disabled={!editing}
+            />
+          </Field>
+          <Field label="Anniversary">
+            <Input type="date" value={editing ? draft.anniversary || '' : person.anniversary || ''} onChange={set('anniversary')} disabled={!editing} className="h-11" />
+          </Field>
 
           {/* Remembering — one annual date instead of birthdays, anniversaries
               and check-in cadences, for someone who has passed or is no longer
@@ -270,18 +288,13 @@ export default function PersonAreaDropdown({ person, people, editing, draft, set
               </div>
             )}
             <div className="bg-card rounded-2xl border border-border p-3 space-y-2">
-              <Select value={newDetailCategory} onValueChange={setNewDetailCategory}>
-                <SelectTrigger className="h-10" aria-label="Detail category">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {DETAIL_CATEGORIES.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ResponsiveSelect
+                value={newDetailCategory}
+                onValueChange={setNewDetailCategory}
+                options={DETAIL_CATEGORIES.map((c) => ({ value: c, label: c }))}
+                ariaLabel="Detail category"
+                className="h-10"
+              />
               {newDetailCategory === 'Other' && (
                 <Input
                   value={newDetailCustomLabel}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
+import ResponsiveDateField from '@/components/ui/responsive-date-field';
 import { Button } from '@/components/ui/button';
 import { Trash2, BedDouble } from 'lucide-react';
 
@@ -39,11 +40,11 @@ export default function TripHotels({ trip, onAddHotel, onDeleteHotel }) {
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="text-[10px] text-muted-foreground mb-0.5 block">Check-in</label>
-            <Input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className="h-10" />
+            <ResponsiveDateField value={checkIn} onChange={setCheckIn} className="h-10" ariaLabel="Check-in" />
           </div>
           <div>
             <label className="text-[10px] text-muted-foreground mb-0.5 block">Check-out</label>
-            <Input type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="h-10" />
+            <ResponsiveDateField value={checkOut} onChange={setCheckOut} className="h-10" ariaLabel="Check-out" />
           </div>
         </div>
         <Input value={confirmation} onChange={(e) => setConfirmation(e.target.value)} placeholder="Confirmation code" className="h-10" />

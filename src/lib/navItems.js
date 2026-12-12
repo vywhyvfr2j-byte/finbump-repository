@@ -18,7 +18,7 @@ import {
 } from '@/components/icons/KsIcons';
 import KsPrayer from '@/components/icons/KsPrayer';
 import RemembranceIcon from '@/components/icons/RemembranceIcon';
-import   { HeartHandshake, Heart, TrendingUp, Target, PenLine, Settings, PawPrint, Sparkles, Calendar, CalendarRange, Users, Info, BookOpen, Lightbulb, Bookmark, Mail, Utensils, Cake, Moon } from 'lucide-react';
+import   { HeartHandshake, Heart, TrendingUp, Target, PenLine, Settings, PawPrint, Sparkles, Calendar, CalendarRange, Users, Info, BookOpen, Lightbulb, Bookmark, Mail, Utensils, Cake, Moon, Puzzle } from 'lucide-react';
 
 // Flat list of every destination, in display order.
 export const NAV_ITEMS = [
@@ -44,10 +44,11 @@ export const NAV_ITEMS = [
   { to: '/about-us', label: 'About Us', labelKey: 'nav.aboutUs', Icon: Info },
   { to: '/user-guide', label: 'User Guide', labelKey: 'nav.userGuide', Icon: BookOpen, fbIcon: 'user-guide' },
   { to: '/saved-items', label: 'Saved Items', labelKey: 'nav.savedItems', Icon: Bookmark, fbIcon: 'saved-items' },
-  { to: '/gift-tracker', label: 'Budget & Tracker', labelKey: 'nav.budgetTracker', Icon: KsGiftBudget, fbIcon: 'budget-tracker' },
+  { to: '/gift-tracker', label: 'Gifts', labelKey: 'nav.gifts', Icon: KsGiftBudget, fbIcon: 'budget-tracker', premium: true },
   { to: '/personal-notes', label: 'Personal Notes', labelKey: 'nav.personalNotes', Icon: KsPersonalNotes, fbIcon: 'personal-notes' },
   { to: '/vacation-planner', label: 'Take a Trip', labelKey: 'nav.tripIdeas', Icon: KsVacation, fbIcon: 'take-a-trip', premium: true },
   { to: '/suggest-improvement', label: 'Suggest a Change', labelKey: 'nav.suggestChange', Icon: Lightbulb, fbIcon: 'suggest-a-change' },
+  { to: '/no-ugh', label: 'No Ugh', labelKey: 'nav.echoWords', Icon: Puzzle, premium: true },
 ];
 
 // Bottom-nav primary tabs — always visible in the bar. The Partner label is
@@ -60,10 +61,11 @@ export const PRIMARY_TABS = [
   { to: '/profile', label: 'Partner', labelKey: 'nav.partner', tipKey: 'navTip.partner', icon: KsPeoplePair, fbIcon: 'partner' },
   { to: '/calendar', label: 'Calendar', labelKey: 'nav.calendar', tipKey: 'navTip.calendar', icon: Calendar, fbIcon: 'calendar' },
   { to: '/find-it', label: 'Explore', labelKey: 'nav.explore', tipKey: 'navTip.explore', icon: KsFindIt, fbIcon: 'explore' },
+  { to: '/no-ugh', label: 'No Ugh', labelKey: 'nav.echoWords', tipKey: 'navTip.noUgh', icon: Puzzle },
 ];
 
 // Routes shown as primary tabs — excluded from the More sheet.
-const PRIMARY_ROUTES = new Set(['/', '/acts', '/profile', '/calendar', '/find-it']);
+const PRIMARY_ROUTES = new Set(['/', '/acts', '/profile', '/calendar', '/find-it', '/no-ugh']);
 
 // More sheet groups, derived from NAV_ITEMS so the sheet and grid never drift.
 // Item order within each group follows NAV_ITEMS. Premium destinations are
@@ -72,8 +74,8 @@ export const MORE_GROUPS = [
   { title: 'People & Pets', titleKey: 'navGroup.peoplePets', routes: ['/me', '/profile', '/people', '/occasions', '/groups', '/pets'] },
   { title: 'Connect & Express', titleKey: 'navGroup.connectExpress', routes: ['/cards', '/relationship-notes', '/memory'] },
   { title: 'Relaxation & Wellness', titleKey: 'navGroup.relaxationWellness', routes: ['/prayer', '/personal-notes'] },
-  { title: 'Track & Reflect', titleKey: 'navGroup.trackReflect', routes: ['/progress', '/gift-tracker', '/saved-items'] },
-  { title: 'Premium Items', titleKey: 'navGroup.premiumItems', routes: ['/memory-summary', '/remembering', '/meals', '/message-writer', '/ideas', '/vacation-planner', '/chat'] },
+  { title: 'Track & Reflect', titleKey: 'navGroup.trackReflect', routes: ['/progress', '/saved-items'] },
+  { title: 'Premium Items', titleKey: 'navGroup.premiumItems', routes: ['/no-ugh', '/gift-tracker', '/ideas', '/memory-summary', '/remembering', '/meals', '/message-writer', '/vacation-planner', '/chat'] },
   { title: 'Support & Info', titleKey: 'navGroup.supportInfo', routes: ['/settings', '/about-us', '/user-guide', '/suggest-improvement'] },
 ].map((g) => ({
   title: g.title,

@@ -7,6 +7,7 @@ import TopNav from '@/components/TopNav';
 import TrialProgressHeader from '@/components/trial/TrialProgressHeader';
 import TodayProgressList from '@/components/trial/TodayProgressList';
 import { activeTrialPurchase, trialProgress, planLabel, planPrice } from '@/lib/trialPlans';
+import { paymentAsksPaused } from '@/lib/paymentPause';
 import { Crown } from 'lucide-react';
 
 const dayKey = (d) =>
@@ -83,7 +84,7 @@ export default function TrialDashboard() {
 
   return (
     <div className="min-h-[100dvh] bg-background">
-      <TopNav title="Your trial" subtitle="7-day dashboard" backTo="/" />
+      <TopNav title="Your trial" subtitle="10-day dashboard" backTo="/" />
       <div className="px-4 pt-2 pb-[calc(5.5rem+env(safe-area-inset-bottom))] space-y-4 max-w-2xl mx-auto">
         {loading ? (
           <>
@@ -98,13 +99,15 @@ export default function TrialDashboard() {
             <div>
               <p className="font-display text-base font-semibold">No trial running right now</p>
               <p className="text-xs text-muted-foreground mt-1">
-                Start a 7-day free trial on an annual plan and this page shows your days left and
+                Start a 10-day free trial on an annual plan and this page shows your days left and
                 each day's progress.
               </p>
             </div>
-            <Button asChild className="rounded-xl">
-              <Link to="/paywall">See plans</Link>
-            </Button>
+            {!paymentAsksPaused() && (
+              <Button asChild className="rounded-xl">
+                <Link to="/paywall">See plans</Link>
+              </Button>
+            )}
           </div>
         ) : (
           <>
@@ -114,12 +117,14 @@ export default function TrialDashboard() {
               price={planPrice(trial.productId)}
             />
             <TodayProgressList items={items} />
-            <Link
-              to="/paywall"
-              className="block text-center text-xs text-primary font-medium py-2"
-            >
-              Pay now or choose a plan
-            </Link>
+            {!paymentAsksPaused() && (
+              <Link
+                to="/paywall"
+                className="block text-center text-xs text-primary font-medium py-2"
+              >
+                Pay now or choose a plan
+              </Link>
+            )}
           </>
         )}
       </div>

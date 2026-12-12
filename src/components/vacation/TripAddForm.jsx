@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
+import ResponsiveDateField from '@/components/ui/responsive-date-field';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import TripInvitePicker from '@/components/vacation/TripInvitePicker';
 import TripTypePicker from '@/components/vacation/TripTypePicker';
 
@@ -49,18 +50,21 @@ export default function TripAddForm({ people, onAdd, onCancel }) {
       <Input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Destination (optional)" className="h-11" />
       <TripTypePicker value={tripType} onChange={setTripType} />
       <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" className="min-h-[80px] resize-none" />
-      <Select value={who} onValueChange={setWho}>
-        <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="both">Me & my partner</SelectItem>
-          <SelectItem value="me">Just me</SelectItem>
-          <SelectItem value="partner">My partner</SelectItem>
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={who}
+        onValueChange={setWho}
+        options={[
+          { value: 'both', label: 'Me & my partner' },
+          { value: 'me', label: 'Just me' },
+          { value: 'partner', label: 'My partner' },
+        ]}
+        ariaLabel="Who is this trip for"
+        className="h-11"
+      />
       <TripInvitePicker people={people} invitees={invitees} onChange={setInvitees} />
       <div className="flex gap-2">
-        <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="h-11 flex-1" />
-        <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="h-11 flex-1" />
+        <ResponsiveDateField value={startDate} onChange={setStartDate} className="h-11 flex-1" ariaLabel="Start date" />
+        <ResponsiveDateField value={endDate} onChange={setEndDate} className="h-11 flex-1" ariaLabel="End date" />
       </div>
       {startDate && (
         <div>

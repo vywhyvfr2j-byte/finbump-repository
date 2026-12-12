@@ -102,7 +102,7 @@ function Verify({ session, challenge, returnTo, onDone }) {
         <CodeField id="mfa-code" value={code} onChange={setCode} onComplete={verify} />
         <RememberDevice checked={remember} onChange={setRemember} />
         <Button className="w-full h-12 font-medium" disabled={busy || code.length < 6} onClick={() => verify()}>
-          {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+          {busy && <Loader2 className="w-4 h-4 mr-2 " />}
           {busy ? "Verifying..." : "Verify"}
         </Button>
         {method === "sms" && <ResendLine cooldown={cooldown} disabled={sending} onResend={sendCode} />}

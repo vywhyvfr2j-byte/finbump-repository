@@ -1,6 +1,6 @@
 import React from 'react';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 
 const TRADITIONS = [
   { value: 'christian', label: 'Christian' },
@@ -19,15 +19,17 @@ export default function FaithTraditionPicker({ value, other, onChange, onOtherCh
       <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
         Faith tradition for Scripture
       </label>
-      <Select value={value || 'none'} onValueChange={(v) => onChange(v === 'none' ? '' : v)}>
-        <SelectTrigger className="h-11"><SelectValue placeholder="Choose your tradition" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="none">None / skip</SelectItem>
-          {TRADITIONS.map((t) => (
-            <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={value || 'none'}
+        onValueChange={(v) => onChange(v === 'none' ? '' : v)}
+        options={[
+          { value: 'none', label: 'None / skip' },
+          ...TRADITIONS.map((tr) => ({ value: tr.value, label: tr.label })),
+        ]}
+        placeholder="Choose your tradition"
+        ariaLabel="Faith tradition for Scripture"
+        className="h-11"
+      />
       {value === 'other' && (
         <Input
           value={other || ''}

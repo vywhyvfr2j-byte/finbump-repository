@@ -17,7 +17,7 @@ export default function TimelineFilters({ value, onChange, counts }) {
           key={o.key}
           type="button"
           onClick={() => onChange(o.key)}
-          className={`flex-1 h-10 rounded-xl text-sm font-medium transition-colors ${
+          className={`flex-1 h-10 rounded-xl text-sm font-medium  ${
             value === o.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'
           }`}
         >

@@ -32,9 +32,11 @@ function markNotifiedToday(ids) {
 // of years together (anniversary).
 function yearsAtOccurrence(dateStr, occasionIso) {
   if (!dateStr || !occasionIso) return null;
-  const [by] = dateStr.split('-').map(Number);
+  // No year stored (a birthday known only as month and day) — the age is unknown.
+  const parts = String(dateStr).split('-').map(Number);
+  if (parts.length !== 3) return null;
   const occ = new Date(occasionIso);
-  const years = occ.getFullYear() - by;
+  const years = occ.getFullYear() - parts[0];
   return Number.isFinite(years) ? years : null;
 }
 

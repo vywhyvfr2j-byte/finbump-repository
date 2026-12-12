@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ResponsiveSelect from '@/components/ui/responsive-select';
 import { Pencil, Check } from 'lucide-react';
 import { CATEGORY_OPTIONS } from '@/lib/giftConstants';
 
@@ -36,19 +36,17 @@ export default function GiftCategoryTile({ category, Icon, active, onToggle, per
       <div className="flex items-center gap-2 rounded-xl border border-primary bg-card p-2.5">
         <Icon size={17} className="text-muted-foreground shrink-0" />
         {options.length > 0 ? (
-          <Select value={value || '__none__'} onValueChange={onValueChange}>
-            <SelectTrigger className="h-8 text-xs flex-1">
-              <SelectValue placeholder={category} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__none__">— Clear —</SelectItem>
-              {options.map((o) => (
-                <SelectItem key={o} value={o}>
-                  {o}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ResponsiveSelect
+            value={value || '__none__'}
+            onValueChange={onValueChange}
+            options={[
+              { value: '__none__', label: '— Clear —' },
+              ...options.map((o) => ({ value: o, label: o })),
+            ]}
+            placeholder={category}
+            ariaLabel={category}
+            className="h-8 text-xs flex-1"
+          />
         ) : (
           <Input
             autoFocus
@@ -70,7 +68,7 @@ export default function GiftCategoryTile({ category, Icon, active, onToggle, per
   return (
     <button
       onClick={onToggle}
-      className={`flex items-center gap-2.5 w-full rounded-xl border p-2.5 text-left transition-colors ${
+      className={`flex items-center gap-2.5 w-full rounded-xl border p-2.5 text-left  ${
         active ? 'bg-primary border-primary text-primary-foreground' : 'bg-card border-border'
       }`}
     >

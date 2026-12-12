@@ -24,7 +24,7 @@ export default function FindItHub() {
     <div className="min-h-[100dvh] bg-background max-w-[440px] mx-auto pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]">
       <TopNav title={t('explore.title')} subtitle={t('explore.subtitle')} back={false} />
       <div className="px-5 mt-2 space-y-5">
-        <Link to="/search" className="flex items-center gap-3 rounded-2xl border p-4 hover:bg-secondary/60 transition-colors shadow-card active:scale-[0.98] ks-card-tint">
+        <Link to="/search" className="flex items-center gap-3 rounded-2xl border p-4 hover:bg-secondary/60  shadow-card  ks-card-tint">
           <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary shrink-0">
             <SearchIcon size={20} />
           </div>
@@ -46,7 +46,7 @@ export default function FindItHub() {
                   key={to}
                   type="button"
                   onClick={() => navigate(to)}
-                  className={`relative flex flex-col items-center gap-1.5 py-4 px-1 rounded-2xl border transition-colors active:scale-[0.95] ${
+                  className={`relative flex flex-col items-center gap-1.5 py-4 px-1 rounded-2xl border   ${
                     isActive(location.pathname, to)
                       ? 'border-primary bg-primary/5 text-primary'
                       : 'border-border text-foreground hover:bg-secondary/60'

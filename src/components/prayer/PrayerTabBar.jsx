@@ -17,7 +17,7 @@ export default function PrayerTabBar({ tab, onSwitch }) {
         <button
           key={key}
           onClick={() => onSwitch(key)}
-          className={`flex-1 flex items-center justify-center gap-1.5 h-10 rounded-xl text-sm font-medium transition-colors ${
+          className={`flex-1 flex items-center justify-center gap-1.5 h-10 rounded-xl text-sm font-medium  ${
             tab === key ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'
           }`}
         >

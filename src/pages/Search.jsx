@@ -79,7 +79,7 @@ export default function Search() {
                     <button
                       key={item.id}
                       onClick={() => navigate(group.to)}
-                      className="w-full text-left rounded-xl bg-card border border-border p-3 hover:bg-secondary/60 transition-colors"
+                      className="w-full text-left rounded-xl bg-card border border-border p-3 hover:bg-secondary/60 "
                     >
                       <p className="text-sm font-medium truncate">{title}</p>
                       {subtitle && <p className="text-xs text-muted-foreground mt-0.5 truncate">{subtitle}</p>}

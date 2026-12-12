@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import BrandLogo from '@/components/BrandLogo';
 import { useToast } from '@/components/ui/use-toast';
 import { openCheckoutUrl } from '@/lib/openCheckoutUrl';
+import { paymentAsksPaused } from '@/lib/paymentPause';
 import { Crown, ShieldCheck, Loader2, ChevronRight } from 'lucide-react';
 
 // The recommended plan the trial starts on. Every plan is available one tap
@@ -17,11 +19,31 @@ const TRIAL_PLAN = 'keepsake-premium-yearly';
 // for a plan now. Signing up alone no longer unlocks the app.
 export default function AccessGate() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [starting, setStarting] = useState(false);
   const [showCode, setShowCode] = useState(false);
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
+  // The free trial is offered once per account. A member whose trial already ran
+  // out (or was cancelled) gets the pay-only view, never a second free week.
+  const [trialUsed, setTrialUsed] = useState(false);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    base44.entities.Base44Purchase.filter({ appUserId: user.id, status: 'paid' })
+      .then((rows) => {
+        if (cancelled) return;
+        // `trialIncluded` stays on the row after the trial converts, so this
+        // covers a running trial, a lapsed one, and a converted-then-cancelled one.
+        setTrialUsed((rows || []).some((p) => p.trialIncluded === true || !!p.trialEndDate));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   const startTrial = async () => {
     setStarting(true);
@@ -33,8 +55,11 @@ export default function AccessGate() {
         return;
       }
       toast({ title: 'Could not start checkout', variant: 'destructive' });
-    } catch {
-      toast({ title: 'Checkout failed', variant: 'destructive' });
+    } catch (err) {
+      // The server refuses a second free trial; show that reason rather than a
+      // generic failure, so the member knows to pick a plan.
+      const reason = err?.response?.data?.message || err?.response?.data?.error;
+      toast({ title: 'Checkout failed', description: reason || undefined, variant: 'destructive' });
     } finally {
       setStarting(false);
     }
@@ -66,7 +91,9 @@ export default function AccessGate() {
           <BrandLogo size={56} />
           <h1 className="font-display text-2xl font-semibold">Welcome to FinBump</h1>
           <p className="text-sm text-muted-foreground">
-            Start your 7-day free trial, or pay for a plan now. You are not charged today.
+            {trialUsed
+              ? 'Your free trial has already been used. Choose a plan to keep going.'
+              : 'Start your 10-day free trial, or pay for a plan now. You are not charged today.'}
           </p>
         </div>
 
@@ -76,34 +103,61 @@ export default function AccessGate() {
               <Crown size={18} />
             </div>
             <div>
-              <p className="font-display text-base font-semibold leading-none">7-day free trial</p>
+              <p className="font-display text-base font-semibold leading-none">
+                {trialUsed ? 'Choose your plan' : '10-day free trial'}
+              </p>
               <p className="text-[11px] text-muted-foreground mt-1">Every Premium feature unlocked</p>
             </div>
           </div>
 
-          <Button onClick={startTrial} disabled={starting} className="w-full h-12 rounded-xl">
-            {starting ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Opening secure checkout…
-              </>
-            ) : (
-              'Start my 7-day free trial'
-            )}
-          </Button>
-          <p className="text-[11px] text-muted-foreground text-center leading-snug">
-            A card is required. $18.99/year after your trial, and you can cancel any time before
-            day 8 with no charge.
-          </p>
+          {trialUsed ? (
+            <>
+              {!paymentAsksPaused() ? (
+                <Button
+                  onClick={() => navigate('/paywall?payNow=1')}
+                  className="w-full h-12 rounded-xl"
+                >
+                  See plans and subscribe
+                  <ChevronRight size={14} />
+                </Button>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Plans open again on December 20, 2026.
+                </p>
+              )}
+              <p className="text-[11px] text-muted-foreground text-center leading-snug">
+                Your card is charged today — the free trial is offered once per account.
+              </p>
+            </>
+          ) : (
+            <>
+              <Button onClick={startTrial} disabled={starting} className="w-full h-12 rounded-xl">
+                {starting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 " />
+                    Opening secure checkout…
+                  </>
+                ) : (
+                  'Start my 10-day free trial'
+                )}
+              </Button>
+              <p className="text-[11px] text-muted-foreground text-center leading-snug">
+                A card is required. $18.49/year after your trial, and you can cancel any time before
+                day 11 with no charge.
+              </p>
 
-          <Button
-            variant="outline"
-            onClick={() => navigate('/paywall?payNow=1')}
-            className="w-full h-11 rounded-xl"
-          >
-            Choose a plan and pay now
-            <ChevronRight size={14} />
-          </Button>
+              {!paymentAsksPaused() && (
+                <Button
+                  variant="outline"
+                  onClick={() => navigate('/paywall?payNow=1')}
+                  className="w-full h-11 rounded-xl"
+                >
+                  Choose a plan and pay now
+                  <ChevronRight size={14} />
+                </Button>
+              )}
+            </>
+          )}
         </div>
 
         <div className="flex items-start gap-2 rounded-xl border border-border bg-card p-3">

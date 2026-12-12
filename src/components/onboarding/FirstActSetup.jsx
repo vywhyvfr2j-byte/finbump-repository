@@ -1,27 +1,17 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { HeartHandshake } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { ACT_TEMPLATES } from '@/components/acts/ActTemplates';
 
 // Onboarding's "first act of kindness" step. It teaches the idea in one screen
 // using the same building blocks as the Acts page — a template, who it's for,
 // and how often — pre-filled so the new user can accept it with one tap.
 //
-// A short, curated slice of the real templates keeps the step to a single
-// screen on a phone; every one still comes from ACT_TEMPLATES.
-const FEATURED_ACT_NAMES = [
-  'Ask about their day',
-  'Check in by text',
-  'Give a sincere compliment',
-  'Write a handwritten note',
-  'Cook their favorite meal',
-  'Plan a date night',
+// Only two suggestions are offered: one general act, and one daily one. A menu
+// of six made the step feel like a catalogue; two keeps it a single screen.
+const FEATURED_ACTS = [
+  { name: 'Surprise them with something small', emoji: '🎁', intervalDays: 7 },
+  { name: 'A little smile', emoji: '😊', intervalDays: 1 },
 ];
-
-const FEATURED_ACTS = FEATURED_ACT_NAMES
-  .map((name) => ACT_TEMPLATES.find((t) => t.name === name))
-  .filter(Boolean);
 
 // Cadence choices, in the same shape the Acts page uses (interval in days).
 const CADENCES = [
@@ -42,10 +32,10 @@ const nearestCadence = (days) => {
 // Defaults offered in the step: the first act, for nobody in particular yet
 // (the parent pre-selects the first person named once people exist).
 export const DEFAULT_ACT_SETUP = {
-  templateName: 'Ask about their day',
+  templateName: 'Surprise them with something small',
   customName: '',
   whoName: '',
-  intervalDays: 1,
+  intervalDays: 7,
 };
 
 // Turns the step's choices into the act payload the store creates when setup
@@ -56,7 +46,7 @@ export function buildStarterAct(value, peopleNames = []) {
   const custom = value.customName.trim();
   const name = (custom || value.templateName).trim();
   if (!name) return null;
-  const tpl = ACT_TEMPLATES.find((t) => t.name === value.templateName);
+  const tpl = FEATURED_ACTS.find((t) => t.name === value.templateName);
   const intervalDays = nearestCadence(value.intervalDays);
   const personIndex = value.whoName ? peopleNames.findIndex((n) => n === value.whoName) : -1;
   return {
@@ -73,13 +63,13 @@ export function buildStarterAct(value, peopleNames = []) {
 }
 
 const chipClass = (selected) =>
-  `px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+  `px-3 py-1.5 rounded-full text-sm font-medium  ${
     selected ? 'bg-primary text-primary-foreground' : 'bg-secondary/60 text-muted-foreground'
   }`;
 
 export default function FirstActSetup({ people = [], value, onChange }) {
   const custom = value.customName.trim();
-  const tpl = ACT_TEMPLATES.find((t) => t.name === value.templateName);
+  const tpl = FEATURED_ACTS.find((t) => t.name === value.templateName);
   const actName = custom || value.templateName;
   const emoji = custom ? '✨' : (tpl?.emoji || '✨');
   const intervalDays = nearestCadence(value.intervalDays);
@@ -91,14 +81,9 @@ export default function FirstActSetup({ people = [], value, onChange }) {
 
   return (
     <div className="px-2">
-      <motion.div
-        initial={{ scale: 0.7, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 180, damping: 16 }}
-        className="mx-auto mb-4 w-14 h-14 rounded-full bg-primary/15 flex items-center justify-center"
-      >
+      <div className="mx-auto mb-4 w-14 h-14 rounded-full bg-primary/15 flex items-center justify-center">
         <HeartHandshake size={26} className="text-primary" />
-      </motion.div>
+      </div>
       <h2 className="font-display text-2xl font-semibold mb-2 text-center">
         Set up your first act of kindness
       </h2>

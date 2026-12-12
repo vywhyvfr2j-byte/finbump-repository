@@ -180,6 +180,7 @@ export const FEATURE_GROUPS = [
       {
         Icon: Gift,
         name: 'Gift Budget & Tracker',
+        premium: true,
         what: 'Ideas, prices and what you have already spent.',
         how: 'Keep the name, price, a link to buy it and a note ("he mentioned he needs these"). Mark items purchased, then gifted, so you always know what is still an idea and what is wrapped.',
       },

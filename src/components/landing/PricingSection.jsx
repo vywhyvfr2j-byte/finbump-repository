@@ -11,7 +11,7 @@ export default function PricingSection() {
           Simple pricing, no surprises
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-          Start with 7 days free. Pick Basic or Premium, pay yearly, or own it outright for life.
+          Start with 10 days free. Pick Basic or Premium, pay yearly, or own it outright for life.
           Either way, there are no ads and you can cancel in a tap.
         </p>
       </div>
@@ -52,7 +52,7 @@ export default function PricingSection() {
 
             <Link
               to="/register"
-              className={`mt-5 inline-flex min-h-[46px] items-center justify-center rounded-full px-6 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card ${
+              className={`mt-5 inline-flex min-h-[46px] items-center justify-center rounded-full px-6 text-sm font-medium  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card ${
                 plan.highlight
                   ? 'bg-foreground text-background hover:bg-foreground/90'
                   : 'border border-foreground text-foreground hover:bg-foreground hover:text-background'

@@ -84,7 +84,7 @@ export default function CareCard({ person, tab, onCheckIn, onEdit, onDelete }) {
               onClick={() => onEdit(person)}
               title="Edit"
               aria-label="Edit"
-              className="flex items-center justify-center w-11 h-11 -m-1 rounded-xl border border-border text-muted-foreground hover:bg-secondary/60 transition-colors"
+              className="flex items-center justify-center w-11 h-11 -m-1 rounded-xl border border-border text-muted-foreground hover:bg-secondary/60 "
             >
               <Pencil size={15} />
             </button>
@@ -94,7 +94,7 @@ export default function CareCard({ person, tab, onCheckIn, onEdit, onDelete }) {
               onClick={() => onDelete(person)}
               title="Delete"
               aria-label="Delete"
-              className="flex items-center justify-center w-11 h-11 -m-1 rounded-xl border border-border text-destructive hover:bg-destructive/10 transition-colors"
+              className="flex items-center justify-center w-11 h-11 -m-1 rounded-xl border border-border text-destructive hover:bg-destructive/10 "
             >
               <Trash2 size={15} />
             </button>
@@ -107,13 +107,13 @@ export default function CareCard({ person, tab, onCheckIn, onEdit, onDelete }) {
             }))}
             title={t('careCard.sendCard', { name: person.name })}
             aria-label={t('careCard.sendCard', { name: person.name })}
-            className="flex items-center justify-center w-11 h-11 -m-1 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+            className="flex items-center justify-center w-11 h-11 -m-1 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 "
           >
             <Mail size={15} />
           </button>
           <button
             onClick={() => onCheckIn(person)}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${ended ? 'bg-secondary text-muted-foreground' : overdue ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium  ${ended ? 'bg-secondary text-muted-foreground' : overdue ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}
           >
             <Icon size={15} />
             {cfg.buttonText}

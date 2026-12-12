@@ -4,6 +4,7 @@ import { clearAppCaches } from '@/lib/appCache';
 import { appParams } from '@/lib/app-params';
 import { API_BASE_URL } from '@/lib/apiBaseUrl';
 import { createAxiosClient } from '@base44/sdk/dist/utils/axios-client';
+import { withTimeout, STARTUP_TIMEOUT_MS } from '@/lib/startupTimeout';
 
 const AuthContext = createContext();
 
@@ -39,7 +40,13 @@ export const AuthProvider = ({ children }) => {
       });
       
       try {
-        const publicSettings = await appClient.get(`/prod/public-settings/by-id/${appParams.appId}`);
+        // A ceiling on the launch call: a request that never answers used to
+        // hold the app on its loading skeleton with no way forward.
+        const publicSettings = await withTimeout(
+          appClient.get(`/prod/public-settings/by-id/${appParams.appId}`),
+          STARTUP_TIMEOUT_MS,
+          'App settings'
+        );
         setAppPublicSettings(publicSettings);
         
         // If we got the app public settings successfully, check if user is authenticated
@@ -55,7 +62,12 @@ export const AuthProvider = ({ children }) => {
         console.error('App state check failed:', appError);
         
         // Handle app-level errors
-        if (appError.status === 403 && appError.data?.extra_data?.reason) {
+        if (appError?.isTimeout) {
+          setAuthError({
+            type: 'timeout',
+            message: 'FinBump could not reach its server. Check your connection, then try again.'
+          });
+        } else if (appError.status === 403 && appError.data?.extra_data?.reason) {
           const reason = appError.data.extra_data.reason;
           if (reason === 'auth_required') {
             setAuthError({
@@ -97,7 +109,7 @@ export const AuthProvider = ({ children }) => {
     try {
       // Now check if the user is authenticated
       setIsLoadingAuth(true);
-      const currentUser = await base44.auth.me();
+      const currentUser = await withTimeout(base44.auth.me(), STARTUP_TIMEOUT_MS, 'Sign-in check');
       setUser(currentUser);
       setIsAuthenticated(true);
       setIsLoadingAuth(false);
@@ -112,6 +124,16 @@ export const AuthProvider = ({ children }) => {
       setIsAuthenticated(false);
       setAuthChecked(true);
       
+      // A sign-in check that never answers is a connection problem, not a
+      // signed-out member: say so rather than leaving the launch screen waiting.
+      if (error?.isTimeout) {
+        setAuthError({
+          type: 'timeout',
+          message: 'FinBump could not reach its server. Check your connection, then try again.'
+        });
+        return;
+      }
+
       // If user auth fails, it might be an expired token
       if (error.status === 401 || error.status === 403) {
         setAuthError({

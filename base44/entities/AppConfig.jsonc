@@ -21,7 +21,7 @@
         "critical"
       ],
       "default": "info",
-      "description": "Severity level controlling banner color and icon."
+      "description": "Severity level controlling banner color."
     },
     "minimumVersion": {
       "type": "string",

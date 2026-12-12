@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useKeepsake } from '@/lib/keepsakeStore';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Calendar, Upload, Loader2, Check } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -82,15 +83,19 @@ export default function CalendarImport() {
         </div>
       </div>
       <label className="flex items-center justify-center gap-2 w-full h-11 rounded-xl border border-dashed border-border text-sm font-medium text-muted-foreground hover:text-foreground cursor-pointer">
-        {busy ? <><Loader2 size={16} className="animate-spin" /> Reading…</> : <><Upload size={16} /> Choose .ics file</>}
+        {busy ? <><Loader2 size={16} className="" /> Reading…</> : <><Upload size={16} /> Choose .ics file</>}
         <input type="file" accept=".ics,text/calendar" className="hidden" onChange={(e) => handleFile(e.target.files?.[0])} disabled={busy} />
       </label>
       {candidates.length > 0 && (
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground">{candidates.length} date{candidates.length === 1 ? '' : 's'} found — uncheck any you do not want.</p>
           {candidates.map((c, i) => (
-            <label key={i} className="flex items-center gap-2.5 bg-secondary/50 rounded-xl px-3 py-2">
-              <input type="checkbox" checked={!!selected[i]} onChange={(e) => setSelected((s) => ({ ...s, [i]: e.target.checked }))} className="w-4 h-4 accent-primary" />
+            <label key={i} htmlFor={`import-date-${i}`} className="flex items-center gap-2.5 bg-secondary/50 rounded-xl px-3 py-2">
+              <Checkbox
+                id={`import-date-${i}`}
+                checked={!!selected[i]}
+                onCheckedChange={(v) => setSelected((s) => ({ ...s, [i]: v === true }))}
+              />
               <div className="flex-1 min-w-0">
                 <p className="text-sm truncate">{c.summary}</p>
                 <p className="text-[11px] text-muted-foreground capitalize">{c.type} · {new Date(c.nextDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
@@ -98,7 +103,7 @@ export default function CalendarImport() {
             </label>
           ))}
           <Button onClick={importSelected} disabled={importing} className="w-full h-11 rounded-xl">
-            {importing ? <><Loader2 size={16} className="animate-spin" /> Importing…</> : `Import ${pickedCount} date${pickedCount === 1 ? '' : 's'}`}
+            {importing ? <><Loader2 size={16} className="" /> Importing…</> : `Import ${pickedCount} date${pickedCount === 1 ? '' : 's'}`}
           </Button>
         </div>
       )}

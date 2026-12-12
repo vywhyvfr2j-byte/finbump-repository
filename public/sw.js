@@ -1,9 +1,9 @@
-/// FinBump service worker — silent auto-update.
+/// FinBump service worker — offline shell only.
 // Network-first for navigations so users always get the latest index.html
 // (which references the newest hashed JS/CSS bundles). Stale-while-revalidate
 // for everything else so the app loads instantly offline and refreshes assets
-// in the background. skipWaiting + clients.claim means a new SW activates the
-// moment it's installed, and the client reloads once to pick up the new shell.
+// in the background. It never takes control of an open page and never asks the
+// app to reload: a new shell is simply used the next time the app is opened.
 
 // Bumping this name matters: the activate handler below deletes every cache that
 // isn't the current one, so a rename is also how caches written by an earlier
@@ -17,15 +17,15 @@ self.addEventListener('install', (event) => {
   );
 });
 
+// Activation only clears stale caches. It never claims the open page and never
+// messages the app to reload itself, so nothing refreshes behind the user's
+// back: a new shell is used the next time the app is opened.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
         keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))
       ))
-      .then(() => self.clients.claim())
-      .then(() => self.clients.matchAll({ includeUncontrolled: true }))
-      .then((clients) => clients.forEach((c) => c.postMessage({ type: 'SW_UPDATED' })))
   );
 });
 

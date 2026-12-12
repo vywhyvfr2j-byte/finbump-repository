@@ -55,7 +55,7 @@ export default function QuickCapture() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={ariaLabel}
-        className="w-full flex items-start gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-left text-foreground shadow-card hover:bg-secondary/40 transition-colors"
+        className="w-full flex items-start gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-left text-foreground shadow-card hover:bg-secondary/40 "
       >
         <span className="flex items-center justify-center w-9 h-9 mt-0.5 rounded-full bg-primary text-primary-foreground shrink-0">
           <Plus size={18} />
