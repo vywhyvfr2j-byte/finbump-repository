@@ -18,6 +18,8 @@ export const DEFAULT_APP_CONFIG = {
   minimumVersion: '',
   maintenanceMode: false,
   rolloutPercentage: 100,
+  planGateEnabled: false,
+  gateTesterEmails: [],
 };
 
 // Non-core features that can be remotely disabled via the kill switch.

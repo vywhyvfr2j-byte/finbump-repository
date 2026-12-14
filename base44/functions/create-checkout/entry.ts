@@ -68,10 +68,9 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
 
     // ===== APP-SPECIFIC =====
-    // FinBump Premium — individual plans (annual, quarterly, monthly) plus family
-    // packages that bundle shareable passes. Product + price resolved SERVER-SIDE so
-    // the buyer can only send the product id and never the amount. Wix has no
-    // "QUARTER" frequency — quarterly is MONTH with interval: 3 (per Wix docs).
+    // FinBump — individual annual plans plus family packages that bundle
+    // shareable passes. Product + price resolved SERVER-SIDE so the buyer can
+    // only send the product id and never the amount. There is no quarterly plan.
     // The shared PRODUCTS map is the single source of truth for both this function
     // and the payments webhook (which grants pass credits for family packages).
     //
@@ -79,13 +78,24 @@ Deno.serve(async (req: Request) => {
     // plus a subscription at 15% off with a 365-day free trial so the first renewal
     // charge (at the discounted price) lands at the start of year 2. Individual plans
     // use a single subscription item at full price (with a 7-day free trial).
-    const { PRODUCTS, UPGRADE_WINDOW_DAYS } = await import("../../shared/familyPackages.ts");
+    const { PRODUCTS, UPGRADE_WINDOW_DAYS, FAMILY_PLANS_AVAILABLE } = await import("../../shared/familyPackages.ts");
     const { familyTotal, seatAnnual, clampPeople } = await import("../../shared/familyPricing.ts");
     const productId = String(body.productId ?? "");
     if (!PRODUCTS[productId]) {
       return new Response(JSON.stringify({ error: "Unknown product" }), { status: 400 });
     }
     const product = PRODUCTS[productId];
+    // Family Plans ship in 1.1. Refused server-side, so a stale screen or an old
+    // link can never start a family checkout at the current pricing.
+    if ((product.family || product.seats) && !FAMILY_PLANS_AVAILABLE) {
+      return new Response(
+        JSON.stringify({
+          error: "family_coming_soon",
+          message: "Family Plans open in FinBump 1.1. Individual plans are available now.",
+        }),
+        { status: 409, headers: { "Content-Type": "application/json" } },
+      );
+    }
     const productName = product.name;
     let price = product.price;
     const currency = product.currency;
@@ -215,40 +225,28 @@ Deno.serve(async (req: Request) => {
     let checkoutAmount;
 
     if (family) {
-      // One item priced for the whole family: your own cost (base plan, or $0 once the
-      // family reaches six connections) + the first connection at that same rate + the
-      // per-person price for each one after (annual), or three years of that total + $2
-      // (lifetime). The family is a single checkout, so every seat is on the same tier.
-      const who = familyPeople + 1;
-      const total = familyTotal(family.tier, familyPeople, family.lifetime === true);
-      const familyItem: Record<string, unknown> = {
-        name: `${productName} — ${who} people`,
-        quantity: 1,
-        price: total.toFixed(2),
-      };
-      if (!family.lifetime) {
-        familyItem.subscriptionInfo = {
-          subscriptionSettings: { frequency: product.frequency },
-          title: `${product.title} — ${who} people`,
-          description: `Annual Family Vault for ${who} people — renews each year at the same amount.`,
-        };
-      }
-      cartItems = [familyItem];
+      // ONE flat rate per family member for their FIRST YEAR — no base plan, no
+      // discounted renewal. A one-time charge: after their first year each member
+      // renews at the standard annual price ($19.99 Premium, $9.99 Basic) on their
+      // own subscription, so no subscription is created here.
+      const who = familyPeople;
+      const total = familyTotal(family.tier, familyPeople);
+      cartItems = [
+        {
+          name: `${productName} — ${who} ${who === 1 ? "family member" : "family members"}`,
+          quantity: 1,
+          price: total.toFixed(2),
+        },
+      ];
       checkoutAmount = total;
     } else if (seats) {
-      // Seat pack: people × per-person price, no base plan (the buyer's own seat
-      // is already covered by the pass or subscription they hold).
+      // Seat pack: the same flat per-member price for the first year, charged once.
       const total = seatAnnual(seats.tier, familyPeople);
       cartItems = [
         {
-          name: `${productName} — ${familyPeople} ${familyPeople === 1 ? "person" : "people"}`,
+          name: `${productName} — ${familyPeople} ${familyPeople === 1 ? "family member" : "family members"}`,
           quantity: 1,
           price: total.toFixed(2),
-          subscriptionInfo: {
-            subscriptionSettings: { frequency: product.frequency },
-            title: `${product.title} — ${familyPeople} ${familyPeople === 1 ? "person" : "people"}`,
-            description: `Annual seats for ${familyPeople} ${familyPeople === 1 ? "person" : "people"} — renews each year at the same amount.`,
-          },
         },
       ];
       checkoutAmount = total;
@@ -354,12 +352,12 @@ Deno.serve(async (req: Request) => {
       quantity: family || seats ? familyPeople : quantity,
       // Charged total (unit price × quantity), so the record matches what Wix charged.
       amount: checkoutAmount.toFixed(2),
-      // What the card is charged today: nothing on a 10-day trial, the full price
+      // What the card is charged today: nothing on a 7-day trial, the full price
       // otherwise. The webhook validates the approved order's total against this,
       // because a trial's order is zero while its recurring price is not.
       amountDueNow: product.trial === true && !payNow ? "0.00" : checkoutAmount.toFixed(2),
       currency,
-      // Did this checkout carry the 10-day free trial? Only a trial plan the buyer
+      // Did this checkout carry the 7-day free trial? Only a trial plan the buyer
       // did NOT choose to pay today does. The webhook reads this to decide whether
       // the purchase is a running trial (expires on day 8) or a paid plan, so a
       // member who pays up front is never treated as being on a trial.

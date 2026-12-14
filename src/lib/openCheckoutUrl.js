@@ -5,8 +5,13 @@
 //
 // In a regular browser tab we keep the existing behavior — navigate in the
 // same tab — since the web context is already an allowed checkout surface.
+import { isIosStoreApp } from '@/lib/nativeApp';
+
 export function openCheckoutUrl(url) {
   if (!url) return;
+  // Apple's rule for the iOS app: digital plans are sold through in-app purchase
+  // only, so a web checkout page must never open there.
+  if (isIosStoreApp()) return;
   const isStandalone =
     (typeof window.matchMedia === "function" &&
       window.matchMedia("(display-mode: standalone)").matches) ||

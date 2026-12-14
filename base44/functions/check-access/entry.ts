@@ -32,14 +32,32 @@ export default async function (req) {
       return Response.json({ hasAccess: true, tier: null, accessCode: true });
     }
 
-    // Payment asks are paused until Dec 20, 2026 (src/lib/paymentPause.js), so
-    // nobody can start a trial or buy a plan right now. Holding a signed-in
-    // member at a gate that only offers payment leaves them with no way in at
-    // all, so during the pause the app opens to them. Once the date passes this
-    // check stops matching and the plan gate applies again on its own.
-    const PAYMENTS_PAUSE_END = new Date("2026-12-20T00:00:00-06:00").getTime();
-    if (Date.now() < PAYMENTS_PAUSE_END) {
-      return Response.json({ hasAccess: true, tier: null, paymentsPaused: true });
+    // The plan gate is a switch, not a date (AppConfig.planGateEnabled). It stays
+    // off until Apple in-app purchase ships in the store build, so an iPhone
+    // member is never locked out at a moment when there is no way to pay inside
+    // the app. Turning it on in the ops panel closes the app to members without a
+    // plan and shows the paywall.
+    //
+    // Accounts named in AppConfig.gateTesterEmails see the gate while it is still
+    // off, so a purchase can be tested end to end in TestFlight without closing
+    // the app to everyone.
+    const configs = await base44.asServiceRole.entities.AppConfig.list();
+    const config =
+      [...(configs ?? [])].sort((a, b) =>
+        String(b.updated_date ?? "").localeCompare(String(a.updated_date ?? "")),
+      )[0] ?? {};
+    const testerEmails = (config.gateTesterEmails ?? [])
+      .map((e) => String(e).trim().toLowerCase())
+      .filter(Boolean);
+    // The list itself is admin-readable only (field-level rule), so only an
+    // admin account can act as a tester: a listed non-admin would otherwise be
+    // held at a paywall whose buttons their own client hides.
+    const isTester =
+      user.role === "admin" &&
+      !!user.email &&
+      testerEmails.includes(String(user.email).trim().toLowerCase());
+    if (!config.planGateEnabled && !isTester) {
+      return Response.json({ hasAccess: true, tier: null, gateOpen: true });
     }
 
     return Response.json({ hasAccess: false, tier: null });

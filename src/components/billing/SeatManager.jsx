@@ -7,7 +7,7 @@ import { useConfirm } from '@/components/ui/confirm-dialog';
 import { Link } from 'react-router-dom';
 import { Users, UserPlus, Copy, Crown, Loader2, Ticket, ArrowRight } from 'lucide-react';
 
-// The Family Vault owner's seat manager: how full the plan is, who is on it, an
+// The Family Plan owner's seat manager: how full the plan is, who is on it, an
 // invitation for a free seat, and the way to remove a member.
 //
 // Seats are counted from the server-written ledgers — PassCredit rows are the
@@ -74,7 +74,7 @@ export default function SeatManager() {
     const who = row.usedByName || row.usedByEmail || 'this member';
     const ok = await confirm({
       title: `Remove ${who}?`,
-      description: 'They lose access to your Family Vault right away, and the seat is free to offer to someone else.',
+      description: 'They lose access to your Family Plan right away, and the seat is free to offer to someone else.',
       confirmLabel: 'Remove',
     });
     if (!ok) return;
@@ -104,8 +104,8 @@ export default function SeatManager() {
     toast({ title: 'Copied', description: code });
   };
 
-  // Nothing to manage until the member has Family Vault seats of their own — the
-  // "start your own Family Vault" card covers that case.
+  // Nothing to manage until the member has Family Plan seats of their own — the
+  // "start your own Family Plan" card covers that case.
   if (!state || (state.total === 0 && state.codes.length === 0)) return null;
 
   const members = state.codes.filter((c) => c.usedBy);
@@ -119,7 +119,7 @@ export default function SeatManager() {
       <div className="flex items-start gap-2">
         <Users size={18} className="mt-0.5" />
         <div className="min-w-0">
-          <p className="font-display text-base font-semibold">Family Vault</p>
+          <p className="font-display text-base font-semibold">Family Plan</p>
           <p className="text-xs text-muted-foreground mt-0.5">
             {state.tier} · you own this plan
           </p>
@@ -189,7 +189,7 @@ export default function SeatManager() {
       ) : (
         <p className="text-[11px] text-muted-foreground rounded-lg bg-secondary/40 px-3 py-2 leading-snug">
           {state.total === 0
-            ? 'You have no Family Vault seats yet. Add people to your plan to invite them here.'
+            ? 'You have no Family Plan seats yet. Add people to your plan to invite them here.'
             : 'Every seat is in use. Remove a member to free one up, or add more people to your plan.'}
         </p>
       )}
@@ -257,7 +257,7 @@ export default function SeatManager() {
 
       {members.length === 0 && invites.length === 0 && (
         <p className="text-[11px] text-muted-foreground leading-snug">
-          No one has joined your Family Vault yet.
+          No one has joined your Family Plan yet.
         </p>
       )}
 

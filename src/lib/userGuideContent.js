@@ -764,7 +764,7 @@ export const GUIDE_LESSONS = [
         heading: 'Plan Tab',
         bullets: [
           'Your subscription, upgrading to a Lifetime pass, and cancel requests',
-          'Share a Family Vault pass, or redeem a pass code someone gave you',
+          'Share a Family Plan seat, or redeem a pass code someone gave you',
           'Admins also find access codes, the affiliate buy links, and the ops controls here',
         ],
       },
@@ -841,7 +841,7 @@ export const GUIDE_LESSONS = [
         bullets: [
           'Tap No Ugh at the bottom of the app, or open Explore and tap No Ugh',
           'Two fresh words land each day — one at midnight Eastern and one at noon Eastern',
-          'No Ugh is part of Premium, and it is included in the 10-day free trial, so you can play every word of the trial',
+          'No Ugh is part of Premium, and it is included in the 7-day free trial, so you can play every word of the trial',
           'When the trial ends without a plan, opening the game shows a Premium card — your scores and streaks stay saved',
           'Two more games share the screen: Ugh Mode (one word against the clock — Fun Level 90 seconds, Really Good 60, Master 45, with a 10-second get-ready countdown) and Ugh Unplugged! (45 seconds to list every word that fits two shown letters)',
         ],

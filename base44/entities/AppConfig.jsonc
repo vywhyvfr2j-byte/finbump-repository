@@ -36,6 +36,32 @@
       "type": "number",
       "default": 100,
       "description": "Percentage of users who can access non-core features (staged rollout)."
+    },
+    "planGateEnabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "The plan gate as a switch, not a date. Off = the app stays open to every signed-in member. On = a member with no paid plan and no redeemed code sees the paywall. Stays off until Apple in-app purchase ships in the store build, so an iPhone member is never locked out at a moment when there is no way to pay inside the app."
+    },
+    "gateTesterEmails": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Admin accounts that see the plan gate and the paywall even while the gate is off, so a purchase can be tested end to end in TestFlight with a sandbox account without closing the app to everyone.",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     }
   },
   "required": [],

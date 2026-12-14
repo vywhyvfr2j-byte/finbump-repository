@@ -4,10 +4,12 @@ import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/lib/AuthContext';
 import { startCheckout } from '@/lib/checkout';
+import StorePurchaseTerms from '@/components/billing/StorePurchaseTerms';
 import { openCheckoutUrl } from '@/lib/openCheckoutUrl';
+import { isIosStoreApp } from '@/lib/nativeApp';
 import { Button } from '@/components/ui/button';
 import FamilyPlanBuilder from '@/components/billing/FamilyPlanBuilder';
-import { familyTotal, LIFETIME_PEOPLE_THRESHOLD, money } from '@/lib/familyPlans';
+import { FAMILY_PLANS_AVAILABLE, LIFETIME_PEOPLE_THRESHOLD } from '@/lib/familyPlans';
 import { activeTrialPurchase } from '@/lib/trialPlans';
 import BrandLogo from '@/components/BrandLogo';
 import NoAdsNote from '@/components/NoAdsNote';
@@ -25,7 +27,7 @@ const PREMIUM_FEATURES = [
   { icon: Plane, label: 'Vacation Planner' },
   { icon: Heart, label: 'Remembrance' },
   { icon: CalendarRange, label: 'Year in Moments' },
-  { icon: Users, label: 'Family Vault sharing' },
+  { icon: Users, label: 'Family Plan sharing' },
 ];
 
 // Two ways in, never a hidden toggle: every plan carries its own "Pay now"
@@ -104,6 +106,10 @@ export default function Paywall() {
   // A family checkout carries the number of people added as `seats`; the server
   // prices it from that count, never from anything the browser sends as an amount.
   const startFamily = async (productId, people) => {
+    if (isIosStoreApp()) {
+      toast({ title: "Purchases aren't available in the app yet" });
+      return;
+    }
     setLoading(`${productId}:family`);
     try {
       const res = await base44.functions.invoke('create-checkout', {
@@ -144,7 +150,7 @@ export default function Paywall() {
       ? 'Your free trial has ended'
       : 'Choose your plan';
   const subline = trialState.running
-    ? 'Your trial is free until day 11. Pick a plan to pay today instead — it starts right away and the trial is stopped, so you are never charged twice.'
+    ? 'Your trial is free until day 8. Pick a plan to pay today instead — it starts right away and the trial is stopped, so you are never charged twice.'
     : trialEnded
       ? 'Keep every moment close. Pick a plan to turn everything back on.'
       : 'Start with 7 free days, or pay now and it is yours today. A card is required either way.';
@@ -177,35 +183,41 @@ export default function Paywall() {
         </section>
 
         <section className="space-y-2">
-          {/* Family Vault leads the plans: a circle of six is the cheapest way in
-              per person, and filling it makes the member's own membership free
-              for life — the strongest reason to choose it at this moment. */}
+          {/* Family Plan leads the plans: it pays a family member's first year,
+              and adding six earns the buyer lifetime membership at their tier. */}
           <div className="rounded-2xl border-2 border-accent/40 bg-gradient-to-br from-accent/10 to-primary/5 p-4 space-y-2">
             <div className="flex items-center gap-2">
               <Users size={20} className="text-accent shrink-0" />
               <p className="font-display text-base font-semibold leading-tight">
-                Family Vault — one membership, six people
+                Family Plan — give a year to the people you love
               </p>
             </div>
             <p className="text-xs text-muted-foreground leading-snug">
-              Six people on Basic is {money(familyTotal('basic', LIFETIME_PEOPLE_THRESHOLD, false))} a year —
-              about ${(familyTotal('basic', LIFETIME_PEOPLE_THRESHOLD, false) / LIFETIME_PEOPLE_THRESHOLD / 12).toFixed(2)} per
-              person, per month, against $9.49 for one. Fill all {LIFETIME_PEOPLE_THRESHOLD} and your own
-              membership is free for life.
+              $12.99 pays one family member's first year of Premium ($7.99 on Basic). After that
+              year they renew at $19.99/year ($9.99 on Basic) on their own subscription. Add{' '}
+              {LIFETIME_PEOPLE_THRESHOLD} members and your own membership becomes lifetime.
             </p>
-            <Button
-              variant={showFamily ? 'outline' : 'default'}
-              className="w-full h-11 rounded-xl"
-              onClick={() => setShowFamily((v) => !v)}
-            >
-              {showFamily ? 'Hide the family builder' : 'Build your Family Vault'}
-            </Button>
-            {showFamily && (
-              <FamilyPlanBuilder
-                mode="both"
-                onCheckout={(productId, lifetime, people) => startFamily(productId, people)}
-                loading={loading !== null}
-              />
+            {FAMILY_PLANS_AVAILABLE ? (
+              <>
+                <Button
+                  variant={showFamily ? 'outline' : 'default'}
+                  className="w-full h-11 rounded-xl"
+                  onClick={() => setShowFamily((v) => !v)}
+                >
+                  {showFamily ? 'Hide the family builder' : 'Build your Family Plan'}
+                </Button>
+                {showFamily && (
+                  <FamilyPlanBuilder
+                    mode="both"
+                    onCheckout={(productId, lifetime, people) => startFamily(productId, people)}
+                    loading={loading !== null}
+                  />
+                )}
+              </>
+            ) : (
+              <p className="text-[11px] font-medium rounded-lg bg-card border border-border px-2.5 py-2">
+                Family Plans open in FinBump 1.1.
+              </p>
             )}
           </div>
           <PlanOptionList payOnly={payOnly} loading={loading} onStart={start} />
@@ -225,6 +237,8 @@ export default function Paywall() {
             ))}
           </div>
         </section>
+
+        <StorePurchaseTerms />
 
         <button
           onClick={dismiss}

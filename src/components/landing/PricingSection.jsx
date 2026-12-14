@@ -11,7 +11,7 @@ export default function PricingSection() {
           Simple pricing, no surprises
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-          Start with 10 days free. Pick Basic or Premium, pay yearly, or own it outright for life.
+          Start with 7 days free. Pick Basic or Premium, pay yearly, or own it outright for life.
           Either way, there are no ads and you can cancel in a tap.
         </p>
       </div>

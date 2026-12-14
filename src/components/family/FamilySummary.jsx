@@ -36,7 +36,7 @@ export default function FamilySummary({ model }) {
       <div className="flex items-start gap-2">
         <Users size={18} className="mt-0.5" />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-base font-semibold">Family Vault</p>
+          <p className="font-display text-base font-semibold">Family Plan</p>
           <p className="text-xs text-muted-foreground mt-0.5">{tierLabel} · you own this plan</p>
         </div>
         {lifetime && (

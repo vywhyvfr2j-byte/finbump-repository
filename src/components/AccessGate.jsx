@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import BrandLogo from '@/components/BrandLogo';
 import { useToast } from '@/components/ui/use-toast';
 import { openCheckoutUrl } from '@/lib/openCheckoutUrl';
+import { isIosStoreApp } from '@/lib/nativeApp';
 import { paymentAsksPaused } from '@/lib/paymentPause';
 import { Crown, ShieldCheck, Loader2, ChevronRight } from 'lucide-react';
 
@@ -46,6 +47,21 @@ export default function AccessGate() {
   }, [user?.id]);
 
   const startTrial = async () => {
+    // The store build buys through Apple (App Review 3.1.1); the store's own
+    // introductory offer carries the free week.
+    if (isIosStoreApp()) {
+      setStarting(true);
+      try {
+        const { purchaseOnAppStore } = await import('@/lib/iapPurchase');
+        const result = await purchaseOnAppStore(TRIAL_PLAN);
+        if (!result?.cancelled) window.location.href = '/';
+      } catch (err) {
+        toast({ title: 'Purchase failed', description: err?.message, variant: 'destructive' });
+      } finally {
+        setStarting(false);
+      }
+      return;
+    }
     setStarting(true);
     try {
       const res = await base44.functions.invoke('create-checkout', { productId: TRIAL_PLAN });
@@ -68,17 +84,28 @@ export default function AccessGate() {
   const submitCode = async (e) => {
     e.preventDefault();
     if (!code.trim()) return;
+    const value = code.trim();
     setLoading(true);
     try {
-      const res = await base44.functions.invoke('validate-access-code', { code: code.trim() });
-      if (res?.data?.error) {
-        toast({ title: 'Access denied', description: res.data.error, variant: 'destructive' });
+      // One box takes either kind of code: an admin access code, or a Premium
+      // pass code (a tester's 90-day pass, a family pass). Trying the pass code
+      // as well means the person who was handed a code never has to get past
+      // this gate before they can redeem it.
+      const attempt = async (fn) => {
+        try {
+          const res = await base44.functions.invoke(fn, { code: value });
+          return res?.data?.error || null;
+        } catch (err) {
+          return err?.response?.data?.error || 'Could not validate code.';
+        }
+      };
+      let error = await attempt('validate-access-code');
+      if (error) error = await attempt('redeem-pass-code');
+      if (error) {
+        toast({ title: 'Access denied', description: error, variant: 'destructive' });
         return;
       }
       window.location.reload();
-    } catch (err) {
-      const msg = err?.response?.data?.error || err?.message || 'Could not validate code.';
-      toast({ title: 'Access denied', description: msg, variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -93,7 +120,7 @@ export default function AccessGate() {
           <p className="text-sm text-muted-foreground">
             {trialUsed
               ? 'Your free trial has already been used. Choose a plan to keep going.'
-              : 'Start your 10-day free trial, or pay for a plan now. You are not charged today.'}
+              : 'Start your 7-day free trial, or pay for a plan now. You are not charged today.'}
           </p>
         </div>
 
@@ -104,7 +131,7 @@ export default function AccessGate() {
             </div>
             <div>
               <p className="font-display text-base font-semibold leading-none">
-                {trialUsed ? 'Choose your plan' : '10-day free trial'}
+                {trialUsed ? 'Choose your plan' : '7-day free trial'}
               </p>
               <p className="text-[11px] text-muted-foreground mt-1">Every Premium feature unlocked</p>
             </div>
@@ -122,7 +149,7 @@ export default function AccessGate() {
                 </Button>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  Plans open again on December 20, 2026.
+                  Subscriptions aren't available in the app right now.
                 </p>
               )}
               <p className="text-[11px] text-muted-foreground text-center leading-snug">
@@ -138,12 +165,12 @@ export default function AccessGate() {
                     Opening secure checkout…
                   </>
                 ) : (
-                  'Start my 10-day free trial'
+                  'Start my 7-day free trial'
                 )}
               </Button>
               <p className="text-[11px] text-muted-foreground text-center leading-snug">
-                A card is required. $18.49/year after your trial, and you can cancel any time before
-                day 11 with no charge.
+                A card is required. $19.99/year after your trial. Your subscription renews
+                automatically unless you cancel at least 24 hours before the trial ends.
               </p>
 
               {!paymentAsksPaused() && (

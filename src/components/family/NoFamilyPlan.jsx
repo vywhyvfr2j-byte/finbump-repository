@@ -9,11 +9,11 @@ export default function NoFamilyPlan() {
   return (
     <div className="rounded-2xl bg-card border border-border p-5 space-y-3 text-center">
       <Users size={26} className="mx-auto text-primary" />
-      <p className="font-display text-lg font-semibold">You don't own a Family Vault yet</p>
+      <p className="font-display text-lg font-semibold">You don't have a Family Plan yet</p>
       <p className="text-xs text-muted-foreground leading-relaxed">
-        A Family Vault covers the people you love at one yearly price: your own seat, the first
-        connection at your plan's rate, and a lower rate for each person after that. Everyone you add
-        is covered for a year.
+        A Family Plan pays one family member's first year of FinBump — $12.99 on Premium, $7.99 on
+        Basic. Each member you add pays that same flat rate, and after their first year they renew at
+        the standard annual price on their own subscription.
       </p>
       <Button asChild className="w-full">
         <Link to="/settings?tab=plan">

@@ -14,6 +14,10 @@
       ],
       "description": "Whether this code grants a 1-year or 1-month pass"
     },
+    "durationDays": {
+      "type": "number",
+      "description": "Optional exact length of the pass in days, used instead of the pass type's default (365 for annual, 30 for monthly). An admin-issued tester pass uses this, e.g. 90 for a 90-day Premium pass."
+    },
     "tier": {
       "type": "string",
       "enum": [

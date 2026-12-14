@@ -2,17 +2,14 @@
 // subscription row that carries a trialEndDate (only trial products get one —
 // lifetime and family purchases never do), so the card can show real progress
 // instead of guessing from the account's plan.
-// Ten days, mirrored server-side in base44/shared/trial.ts — the length the
+// Seven days, mirrored server-side in base44/shared/trial.ts — the length the
 // checkout sells and the length the ledger records must stay the same number.
-export const TRIAL_DAYS = 10;
+export const TRIAL_DAYS = 7;
 const DAY = 24 * 60 * 60 * 1000;
 
 export const TRIAL_PLANS = {
-  'keepsake-basic-yearly': { name: 'Basic · Annual', price: '$9.49' },
-  'keepsake-basic-monthly': { name: 'Basic · Quarterly', price: '$2.99' },
-  'keepsake-premium-yearly': { name: 'Premium · Annual', price: '$18.49' },
-  'keepsake-premium-monthly': { name: 'Premium · Quarterly', price: '$5.99' },
-  'keepsake-premium-quarterly': { name: 'Premium · Quarterly', price: '$6.99' },
+  'keepsake-basic-yearly': { name: 'Basic · Annual', price: '$9.99' },
+  'keepsake-premium-yearly': { name: 'Premium · Annual', price: '$19.99' },
 };
 
 export function planLabel(productId) {

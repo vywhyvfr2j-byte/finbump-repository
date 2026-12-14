@@ -8,6 +8,8 @@ import {
   isClientInRollout,
 } from '@/lib/appConfig';
 import { flushQueue } from '@/lib/writeQueue';
+import { setPlanGateState } from '@/lib/paymentPause';
+import { useAuth } from '@/lib/AuthContext';
 
 const AppHealthContext = createContext(null);
 
@@ -22,8 +24,20 @@ function loadCachedConfig() {
 }
 
 export function AppHealthProvider({ children }) {
+  const { user } = useAuth();
   const [config, setConfig] = useState(loadCachedConfig);
   const [isOffline, setIsOffline] = useState(false);
+
+  // Hands the plan gate to the payment-ask helpers: while the gate is off,
+  // nothing leads to the plans page, except for the testers named in AppConfig.
+  useEffect(() => {
+    const emails = (config.gateTesterEmails || []).map((e) => String(e).trim().toLowerCase());
+    const email = String(user?.email || '').trim().toLowerCase();
+    setPlanGateState({
+      enabled: config.planGateEnabled === true,
+      tester: !!email && emails.includes(email),
+    });
+  }, [config.planGateEnabled, config.gateTesterEmails, user?.email]);
 
   const fetchConfig = useCallback(async () => {
     try {

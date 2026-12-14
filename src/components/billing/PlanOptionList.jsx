@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
+import { isNativeApp } from '@/lib/nativeApp';
 
 // The four ways in, in one compact list: every plan shows its price and only the
 // actions that apply to this member — "Free 7 days" disappears once they are on a
@@ -10,7 +11,7 @@ const PLANS = [
     id: 'keepsake-basic-yearly',
     tier: 'Basic',
     cycle: 'Annual',
-    price: '$9.49',
+    price: '$9.99',
     note: 'per year, renews',
     trial: true,
   },
@@ -18,7 +19,7 @@ const PLANS = [
     id: 'keepsake-basic-lifetime',
     tier: 'Basic',
     cycle: 'Lifetime',
-    price: '$28.49',
+    price: '$29.99',
     note: 'one time, never renews',
     trial: false,
   },
@@ -26,7 +27,7 @@ const PLANS = [
     id: 'keepsake-premium-yearly',
     tier: 'Premium',
     cycle: 'Annual',
-    price: '$18.49',
+    price: '$19.99',
     note: 'per year, renews',
     trial: true,
   },
@@ -34,7 +35,7 @@ const PLANS = [
     id: 'keepsake-premium-lifetime',
     tier: 'Premium',
     cycle: 'Lifetime',
-    price: '$57.59',
+    price: '$59.99',
     note: 'one time, never renews',
     trial: false,
   },
@@ -71,7 +72,15 @@ export default function PlanOptionList({ payOnly = false, loading = null, onStar
                       disabled={busy}
                       onClick={() => onStart(plan.id, false)}
                     >
-                      {busyTrial ? <Loader2 className="w-3.5 h-3.5 " /> : 'Free 10 days'}
+                      {busyTrial ? (
+                        <Loader2 className="w-3.5 h-3.5 " />
+                      ) : isNativeApp() ? (
+                        // The store's introductory offer is one week, so the store
+                        // build words it exactly as Apple bills it.
+                        '1-week free trial'
+                      ) : (
+                        'Free 7 days'
+                      )}
                     </Button>
                   )}
                   <Button

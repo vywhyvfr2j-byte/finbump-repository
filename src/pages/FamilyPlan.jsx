@@ -12,7 +12,7 @@ import NoFamilyPlan from '@/components/family/NoFamilyPlan';
 import { buildFamilyModel } from '@/lib/familyDashboard';
 import { ArrowRight } from 'lucide-react';
 
-// The Family Vault dashboard: one screen that answers who is on the plan, what
+// The Family Plan dashboard: one screen that answers who is on the plan, what
 // each seat costs, and how to add the next person.
 export default function FamilyPlan() {
   const [model, setModel] = useState(null);
@@ -37,7 +37,7 @@ export default function FamilyPlan() {
     const ok = await confirm({
       title: `Remove ${member.name}?`,
       description:
-        'They lose access to your Family Vault right away, and the seat is free to offer to someone else.',
+        'They lose access to your Family Plan right away, and the seat is free to offer to someone else.',
       confirmLabel: 'Remove',
     });
     if (!ok) return;
@@ -67,7 +67,7 @@ export default function FamilyPlan() {
 
   return (
     <div className="min-h-[100dvh] bg-background max-w-[440px] mx-auto pb-[calc(5.5rem_+_env(safe-area-inset-bottom))]">
-      <TopNav title="Family Vault" subtitle="Everyone on your plan" />
+      <TopNav title="Family Plan" subtitle="Everyone on your plan" />
 
       <div className="px-5 mt-3 space-y-4">
         {!model.hasPlan ? (

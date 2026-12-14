@@ -87,6 +87,19 @@ export default function Analytics() {
           <span className="text-xs font-medium text-primary">{t('analytics.openArrow')}</span>
         </Link>
         <Link
+          to="/members"
+          className="flex items-center justify-between rounded-xl border p-4 hover:bg-secondary/40  shadow-card"
+        >
+          <div className="flex items-center gap-2">
+            <Users className="w-5 h-5" />
+            <div>
+              <p className="text-sm font-medium">Members</p>
+              <p className="text-xs text-muted-foreground">Every app user with a Premium badge at a glance</p>
+            </div>
+          </div>
+          <span className="text-xs font-medium text-primary">{t('analytics.openArrow')}</span>
+        </Link>
+        <Link
           to="/referral-report"
           className="flex items-center justify-between rounded-xl border p-4 hover:bg-secondary/40  shadow-card"
         >

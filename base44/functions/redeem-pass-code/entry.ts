@@ -90,7 +90,12 @@ export default async function (req) {
     // Grant the tier this code was issued for. Monthly passes set an expiry timestamp.
     const grantedTier = passCode.tier === 'basic' ? 'basic' : 'premium';
     const userUpdate = { plan: grantedTier };
-    if (passCode.passType === 'monthly') {
+    // A code can carry its own length (a 90-day tester pass); otherwise a
+    // monthly pass runs 30 days and an annual pass sets no expiry.
+    const passDays = Number(passCode.durationDays) > 0 ? Number(passCode.durationDays) : null;
+    if (passDays) {
+      userUpdate.passExpiresAt = new Date(now.getTime() + passDays * 24 * 60 * 60 * 1000).toISOString();
+    } else if (passCode.passType === 'monthly') {
       userUpdate.passExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
     }
     await base44.asServiceRole.entities.User.update(user.id, userUpdate);

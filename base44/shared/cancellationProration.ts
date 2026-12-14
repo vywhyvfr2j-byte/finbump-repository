@@ -10,11 +10,8 @@
 // and the admin cancellation screen still line up.
 
 export const PLAN_CONFIGS: Record<string, { price: number; cycleMonths: number; label: string }> = {
-  "keepsake-basic-monthly": { price: 2.99, cycleMonths: 3, label: "Basic Quarterly" },
-  "keepsake-basic-yearly": { price: 9.49, cycleMonths: 12, label: "Basic Annual" },
-  "keepsake-premium-monthly": { price: 5.99, cycleMonths: 3, label: "Premium Quarterly" },
-  "keepsake-premium-yearly": { price: 18.49, cycleMonths: 12, label: "Premium Annual" },
-  "keepsake-premium-quarterly": { price: 6.99, cycleMonths: 3, label: "Premium Quarterly" },
+  "keepsake-basic-yearly": { price: 9.99, cycleMonths: 12, label: "Basic Annual" },
+  "keepsake-premium-yearly": { price: 19.99, cycleMonths: 12, label: "Premium Annual" },
 };
 
 export const DEFAULT_PLAN = PLAN_CONFIGS["keepsake-premium-yearly"];

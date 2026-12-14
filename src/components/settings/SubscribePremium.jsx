@@ -11,6 +11,7 @@ import { activeTrialPurchase } from '@/lib/trialPlans';
 import { paymentAsksPaused } from '@/lib/paymentPause';
 import NoAdsNote from '@/components/NoAdsNote';
 import { openCheckoutUrl } from '@/lib/openCheckoutUrl';
+import { isIosStoreApp } from '@/lib/nativeApp';
 import { Crown, Sparkles, Check } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
@@ -32,17 +33,17 @@ const PREMIUM_FEATURES = [
   '__AI_CHAT__',
   'AI card art generation',
   'Vacation planner with AI itinerary',
-  'Family Vault sharing',
+  'Family Plan sharing',
 ];
 
 const TIER_PLANS = {
   basic: [
-    { id: 'keepsake-basic-yearly', label: 'Annual', price: '$9.49', period: '/yr', save: 'Save 21%', isLifetime: false },
-    { id: 'keepsake-basic-lifetime', label: 'Lifetime', price: '$28.49', period: '', isLifetime: true },
+    { id: 'keepsake-basic-yearly', label: 'Annual', price: '$9.99', period: '/yr', isLifetime: false },
+    { id: 'keepsake-basic-lifetime', label: 'Lifetime', price: '$29.99', period: '', isLifetime: true },
   ],
   premium: [
-    { id: 'keepsake-premium-yearly', label: 'Annual', price: '$18.49', period: '/yr', save: 'Save 21%', isLifetime: false },
-    { id: 'keepsake-premium-lifetime', label: 'Lifetime', price: '$57.59', period: '', isLifetime: true },
+    { id: 'keepsake-premium-yearly', label: 'Annual', price: '$19.99', period: '/yr', isLifetime: false },
+    { id: 'keepsake-premium-lifetime', label: 'Lifetime', price: '$59.99', period: '', isLifetime: true },
   ],
 };
 
@@ -51,7 +52,7 @@ const LIFETIME_LABELS = {
   'lifetime-premium-individual': 'Lifetime Premium',
   'lifetime-essential': 'Lifetime Essential',
   'lifetime-plus': 'Lifetime Plus',
-  'lifetime-premium': 'Lifetime Family Vault',
+  'lifetime-premium': 'Lifetime Premium Family',
 };
 
 function TierCard({ tier, features, isPremium, selectedCycle, onSelectCycle, onSubscribe, loading }) {
@@ -119,7 +120,7 @@ function TierCard({ tier, features, isPremium, selectedCycle, onSelectCycle, onS
       >
         {loading ? 'Starting checkout…' : selectedPlan.isLifetime
           ? `Get ${isPremium ? 'Premium' : 'Basic'} Lifetime`
-          : `Start 10-day free trial`}
+          : `Start 7-day free trial`}
       </Button>
     </div>
   );
@@ -176,6 +177,20 @@ export default function SubscribePremium() {
   // `people` is only sent for a family plan: how many additional people the buyer
   // added. The price itself is computed server-side from that count.
   const subscribe = async (productId, isLifetime = false, people = 0) => {
+    // The store build buys through Apple (App Review 3.1.1), never a web checkout.
+    if (isIosStoreApp()) {
+      setLoadingTier(productId);
+      try {
+        const { purchaseOnAppStore } = await import('@/lib/iapPurchase');
+        const result = await purchaseOnAppStore(productId);
+        if (!result?.cancelled) window.location.href = '/';
+      } catch (err) {
+        toast({ title: 'Purchase failed', description: err?.message, variant: 'destructive' });
+      } finally {
+        setLoadingTier(null);
+      }
+      return;
+    }
     setLoadingTier(productId);
     try {
       const res = await base44.functions.invoke('create-checkout', {
@@ -283,34 +298,7 @@ export default function SubscribePremium() {
               disabled={loadingTier !== null}
               className="w-full h-11 rounded-xl"
             >
-              {loadingTier !== null ? 'Starting checkout…' : 'Premium Lifetime for you — $57.59'}
-            </Button>
-            <FamilyPlanBuilder
-              mode="lifetime"
-              onCheckout={(productId, lifetime, people) => subscribe(productId, lifetime, people)}
-              loading={loadingTier !== null}
-            />
-          </div>
-        )}
-
-        {/* The $10 add-a-person option belonged to the retired family packages.
-            Only holders of those legacy tiers still see it — a new lifetime family
-            plan already covers everyone chosen at checkout. */}
-        {isLifetime && ['lifetime-essential', 'lifetime-plus', 'lifetime-premium', 'lifetime-family'].includes(lifetimeTier) && (
-          <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
-            <div>
-              <p className="font-display text-base font-semibold">Add a person</p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Add more people to your lifetime plan for $10 each — no limit. Each adds a shareable lifetime pass.
-              </p>
-            </div>
-            <Button
-              onClick={() => subscribe('keepsake-extra-person', true)}
-              disabled={loadingTier !== null}
-              variant="outline"
-              className="w-full h-11 rounded-xl"
-            >
-              {loadingTier !== null ? 'Starting checkout…' : 'Add a person — $10'}
+              {loadingTier !== null ? 'Starting checkout…' : 'Premium Lifetime for you — $59.99'}
             </Button>
           </div>
         )}
@@ -458,7 +446,7 @@ export default function SubscribePremium() {
       <div>
         <p className="font-display text-base font-semibold mb-1">Choose your plan</p>
         <p className="text-xs text-muted-foreground">
-          10-day free trial on annual plans. A card is required to start — you are not charged until day 11, and canceling before then is free.
+          A 1-week free trial on annual plans. A card is required to start — you are not charged during the trial, and canceling at least 24 hours before it ends is free.
         </p>
       </div>
 

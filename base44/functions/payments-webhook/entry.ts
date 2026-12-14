@@ -346,7 +346,7 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
     grantUpdate.lifetimeTier =
       groupTier === "premium" ? "lifetime-premium-individual" : "lifetime-basic";
   }
-  // Trial subscriptions: set a pass-style expiry (the same 10-day window the
+  // Trial subscriptions: set a pass-style expiry (the same 7-day window the
   // checkout sold and trialEndDate records) so the auto-expiry check in
   // redeem-pass-code reverts the plan to "free" if the trial ends without
   // conversion. Cleared when the first renewal order arrives above.

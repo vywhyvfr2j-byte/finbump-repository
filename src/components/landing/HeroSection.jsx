@@ -7,7 +7,7 @@ import './landing.css';
 // app has no partners to name, but these four are what a cautious first-time
 // visitor actually wants to know before signing up.
 const TRUST = [
-  { Icon: Check, label: '10-day free trial' },
+  { Icon: Check, label: '7-day free trial' },
   { Icon: Ban, label: 'No ads, ever' },
   { Icon: ShieldCheck, label: 'Private by default' },
   { Icon: Smartphone, label: 'iPhone · Android · Web' },

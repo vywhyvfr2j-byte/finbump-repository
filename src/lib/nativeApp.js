@@ -18,3 +18,17 @@ export function isNativeApp() {
   }
   return false;
 }
+
+// True only inside the native iOS build. Apple requires digital plans to be sold
+// through in-app purchase there (App Review 3.1.1), so no web checkout may open
+// from the iOS app at all — and the app never points an iOS member at the web to
+// buy, which Apple treats as steering.
+export function isIosStoreApp() {
+  if (!isNativeApp()) return false;
+  try {
+    const ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/i.test(ua) || window.base44App?.platform === 'ios';
+  } catch {
+    return false;
+  }
+}

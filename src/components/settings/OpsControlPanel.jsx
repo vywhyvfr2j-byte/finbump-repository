@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { FEATURE_FLAGS, APP_VERSION } from '@/lib/appConfig';
 import { Button } from '@/components/ui/button';
@@ -6,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import ResponsiveSelect from '@/components/ui/responsive-select';
 import { useToast } from '@/components/ui/use-toast';
-import { Shield, Flag, Bell, Tag, Wrench, RefreshCw, Save } from 'lucide-react';
+import { Shield, Flag, Bell, Tag, Wrench, RefreshCw, Save, Lock, Users, FlaskConical } from 'lucide-react';
 
 // Admin-only panel for managing the live AppConfig record: feature flags
 // (kill switches), server status banner, minimum-version gate, maintenance
@@ -20,6 +21,8 @@ export default function OpsControlPanel() {
   const [statusLevel, setStatusLevel] = useState('info');
   const [minimumVersion, setMinimumVersion] = useState('');
   const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [planGateEnabled, setPlanGateEnabled] = useState(false);
+  const [gateTesterEmails, setGateTesterEmails] = useState('');
   const [rolloutPercentage, setRolloutPercentage] = useState(100);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -36,6 +39,8 @@ export default function OpsControlPanel() {
         setStatusLevel(c.statusLevel || 'info');
         setMinimumVersion(c.minimumVersion || '');
         setMaintenanceMode(!!c.maintenanceMode);
+        setPlanGateEnabled(!!c.planGateEnabled);
+        setGateTesterEmails((c.gateTesterEmails || []).join(', '));
         setRolloutPercentage(c.rolloutPercentage != null ? c.rolloutPercentage : 100);
       }
     } catch {
@@ -55,6 +60,11 @@ export default function OpsControlPanel() {
         statusLevel,
         minimumVersion,
         maintenanceMode,
+        planGateEnabled,
+        gateTesterEmails: gateTesterEmails
+          .split(',')
+          .map((e) => e.trim())
+          .filter(Boolean),
         rolloutPercentage,
       };
       if (configId) {
@@ -102,6 +112,40 @@ export default function OpsControlPanel() {
                 </div>
               </div>
               <Switch checked={maintenanceMode} onCheckedChange={setMaintenanceMode} />
+            </div>
+
+            {/* Plan gate */}
+            <div className="flex items-center justify-between py-3 border-t border-border">
+              <div className="flex items-center gap-2">
+                <Lock size={15} className="text-muted-foreground" />
+                <div>
+                  <p className="text-sm font-medium">Plan gate</p>
+                  <p className="text-xs text-muted-foreground">
+                    On = members without a plan see the paywall. Off = the app stays open to everyone.
+                  </p>
+                </div>
+              </div>
+              <Switch checked={planGateEnabled} onCheckedChange={setPlanGateEnabled} />
+            </div>
+
+            {/* Gate testers */}
+            <div className="py-3 border-t border-border space-y-2">
+              <div className="flex items-center gap-2">
+                <Users size={15} className="text-muted-foreground" />
+                <div>
+                  <p className="text-sm font-medium">Gate testers</p>
+                  <p className="text-xs text-muted-foreground">
+                    Emails that see the paywall even while the gate is off, so a purchase can be tested.
+                    Only admins can read this list, so add admin accounts.
+                  </p>
+                </div>
+              </div>
+              <Input
+                value={gateTesterEmails}
+                onChange={(e) => setGateTesterEmails(e.target.value)}
+                placeholder="tester@example.com, tester2@example.com"
+                className="h-10"
+              />
             </div>
 
             {/* Status banner */}
@@ -173,6 +217,22 @@ export default function OpsControlPanel() {
               <Save size={15} />
               {saving ? 'Saving…' : 'Save config'}
             </Button>
+
+            <Link
+              to="/iap-probe"
+              className="mt-3 flex items-center justify-between rounded-xl border border-border bg-card p-3 hover:bg-accent/5"
+            >
+              <div className="flex items-center gap-2">
+                <FlaskConical size={15} className="text-primary" />
+                <div>
+                  <p className="text-sm font-medium">IAP probe</p>
+                  <p className="text-xs text-muted-foreground">
+                    Store bridge inventory and sandbox purchases, in the iOS build
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs text-muted-foreground">Open</span>
+            </Link>
           </>
         )}
       </div>

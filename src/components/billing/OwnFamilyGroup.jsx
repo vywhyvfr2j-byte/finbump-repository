@@ -4,7 +4,8 @@ import { Users, Loader2 } from 'lucide-react';
 import PeopleCountStepper from '@/components/billing/PeopleCountStepper';
 import PriceBreakdown from '@/components/billing/PriceBreakdown';
 import {
-  FAMILY_PER_PERSON,
+  FAMILY_PER_MEMBER,
+  FAMILY_PLANS_AVAILABLE,
   LIFETIME_PEOPLE_THRESHOLD,
   STEPPER_MAX_PEOPLE,
   SEAT_PRODUCT,
@@ -12,29 +13,32 @@ import {
   seatAnnual,
 } from '@/lib/familyPlans';
 
-// Shown to someone who already has access of their own — a family pass they
+// Shown to someone who already has access of their own — a Family Plan they
 // redeemed, or a plan they pay for — and wants to host a group of their own.
-// Their own seat is already covered, so they pay only for the connections they
-// add, and filling all six seats earns them lifetime membership for themselves.
+// Their own seat is already covered, so they pay only the flat per-member price
+// for each member they add, and filling all six earns them lifetime membership.
 export default function OwnFamilyGroup({ tier = 'premium', onCheckout, loading = false }) {
   const [people, setPeople] = useState(1);
 
+  // Family Plans open in 1.1: no seats can be bought until then.
+  if (!FAMILY_PLANS_AVAILABLE) return null;
+
   const total = seatAnnual(tier, people);
   const earnsLifetime = people >= LIFETIME_PEOPLE_THRESHOLD;
-  const perPerson = money(FAMILY_PER_PERSON[tier]);
+  const perPerson = money(FAMILY_PER_MEMBER[tier]);
   const label = tier === 'premium' ? 'Premium' : 'Basic';
-  const connectionLabel = `${people} ${people === 1 ? 'connection' : 'connections'}`;
+  const memberLabel = `${people} ${people === 1 ? 'family member' : 'family members'}`;
+  const renewal = tier === 'premium' ? '$19.99' : '$9.99';
 
   return (
     <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
       <div className="flex items-center gap-2">
         <Users size={18} />
         <div>
-          <p className="font-display text-base font-semibold">Start your own Family Vault</p>
+          <p className="font-display text-base font-semibold">Start your own Family Plan</p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Share {label} with your own people at the same per-person rate a Family Vault charges for
-            each person after the first. Your own seat is already covered, so you pay only for the
-            connections you add — each for one year.
+            Give {label} to your own people at {perPerson} per family member for their first year.
+            Your own seat is already covered, so you pay only for the members you add.
           </p>
         </div>
       </div>
@@ -42,9 +46,9 @@ export default function OwnFamilyGroup({ tier = 'premium', onCheckout, loading =
       <div className="rounded-xl border border-border p-3">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-medium">Connections you add</p>
+            <p className="text-sm font-medium">Family members you add</p>
             <p className="text-[11px] text-muted-foreground">
-              {connectionLabel} · {perPerson} each per year
+              {memberLabel} · {perPerson} each for the first year
             </p>
           </div>
           <PeopleCountStepper value={people} onChange={setPeople} />
@@ -56,28 +60,33 @@ export default function OwnFamilyGroup({ tier = 'premium', onCheckout, loading =
       </div>
 
       <PriceBreakdown
-        lines={[{ label: `${connectionLabel} × ${perPerson}`, amount: total }]}
+        lines={[{ label: `${memberLabel} × ${perPerson}`, amount: total }]}
         total={total}
-        totalLabel="Total per year"
+        totalLabel="Total for the first year"
       />
 
       {earnsLifetime && (
         <p className="text-[11px] rounded-lg bg-accent/10 border border-accent/30 px-2.5 py-2 leading-snug">
-          With {LIFETIME_PEOPLE_THRESHOLD} connections your own membership becomes lifetime — for
-          you, the purchaser, only. The group stays on a yearly plan that renews.
+          With {LIFETIME_PEOPLE_THRESHOLD} family members your own membership becomes lifetime — for
+          you, the buyer, only.
         </p>
       )}
+
+      <p className="text-[11px] text-muted-foreground leading-snug">
+        After their first year, each member renews at {renewal}/year unless they cancel.
+      </p>
 
       <Button
         onClick={() => onCheckout?.(SEAT_PRODUCT[tier], false, people)}
         disabled={loading}
         className="w-full h-11 rounded-xl"
       >
-        {loading ? <Loader2 className="w-4 h-4 " /> : `Add ${people} ${people === 1 ? 'connection' : 'connections'} — ${money(total)}/year`}
+        {loading ? (
+          <Loader2 className="w-4 h-4 " />
+        ) : (
+          `Give ${memberLabel} a year — ${money(total)}`
+        )}
       </Button>
-      <p className="text-[11px] text-muted-foreground text-center leading-snug">
-        A card is saved at checkout, so the group renews each year without you doing anything.
-      </p>
     </div>
   );
 }

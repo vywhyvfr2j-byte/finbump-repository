@@ -28,7 +28,7 @@ export default function CircleNudgePanel() {
   if (!report || report.error) return null;
 
   const stats = [
-    { icon: Users, label: 'On a shared vault', value: report.members || 0 },
+    { icon: Users, label: 'On a shared plan', value: report.members || 0 },
     { icon: Send, label: 'Nudged', value: report.nudged || 0 },
     { icon: Sparkles, label: 'Started their own', value: report.startedOwnCircle || 0 },
   ];

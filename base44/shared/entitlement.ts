@@ -131,10 +131,15 @@ export async function checkPremiumEntitlement(
   for (const pc of passCodes ?? []) {
     if (!pc.usedAt) continue;
     const redeemedAt = new Date(pc.usedAt).getTime();
-    const durationMs =
-      pc.passType === "annual"
-        ? 365 * 24 * 60 * 60 * 1000
-        : 30 * 24 * 60 * 60 * 1000;
+    // A code can carry its own length (an admin-issued tester pass, e.g. 90
+    // days); otherwise the pass type decides: annual = 365 days, monthly = 30.
+    const passDays =
+      Number(pc.durationDays) > 0
+        ? Number(pc.durationDays)
+        : pc.passType === "annual"
+          ? 365
+          : 30;
+    const durationMs = passDays * 24 * 60 * 60 * 1000;
     if (now < redeemedAt + durationMs) {
       // A Basic family's passes grant Basic; everything else (and every code
       // issued before tiers existed) grants Premium.

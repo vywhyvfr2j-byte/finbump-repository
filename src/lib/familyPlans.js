@@ -1,21 +1,18 @@
-// Family Vault pricing shown in the app. Mirrors base44/shared/familyPricing.ts,
+// Family Plan pricing shown in the app. Mirrors base44/shared/familyPricing.ts,
 // which is what checkout actually charges — update both together.
 //
-//   annual   = your own cost
-//            + the first connection at the same rate as you
-//            + the discounted per-person price × each connection after it
-//   lifetime = three years of that annual total, plus $2
-//
-// Your own cost is the base plan price — until the family reaches six
-// connections, where filling all six earns the purchaser a lifetime membership
-// for free and that line drops to $0. The lifetime membership is always the
-// purchaser's alone; each connection added is covered for one year.
+// OFFICIAL MODEL: a Family Plan pays ONE family member's first year, at one flat
+// rate per member — $7.99 on Basic, $12.99 on Premium. The buyer keeps their own
+// annual subscription, so there is no base-plan line and no family lifetime.
+// After their first year each member renews at the standard annual price on their
+// own subscription. Adding six members earns the buyer lifetime membership.
 
-export const FAMILY_BASE = { basic: 9.49, premium: 18.49 };
-export const FAMILY_PER_PERSON = { basic: 7.49, premium: 12.49 };
-// Lifetime is three years of the yearly family total, plus $2.
-export const FAMILY_LIFETIME_MULTIPLIER = 3;
-export const FAMILY_LIFETIME_ADD = 2;
+// Family Plans open in FinBump 1.1, after 1.0.2 ships: until then the app shows
+// them as coming soon and the server refuses every family checkout. One purchase
+// will cover one family member — one invite, one gift code.
+export const FAMILY_PLANS_AVAILABLE = false;
+
+export const FAMILY_PER_MEMBER = { basic: 7.99, premium: 12.99 };
 export const MAX_FAMILY_PEOPLE = 100;
 // The stepper's quick range; a larger group is typed in directly.
 export const STEPPER_MAX_PEOPLE = 10;
@@ -23,46 +20,33 @@ export const LIFETIME_PEOPLE_THRESHOLD = 6;
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
-// The purchaser's own line. At six connections it is $0: filling the family
-// earns the purchaser a lifetime membership for themselves.
-export function familyYourCost(tier, people) {
-  const n = Math.min(MAX_FAMILY_PEOPLE, Math.max(1, Number(people) || 1));
-  return n >= LIFETIME_PEOPLE_THRESHOLD ? 0 : FAMILY_BASE[tier];
-}
+const clamp = (people) => Math.min(MAX_FAMILY_PEOPLE, Math.max(1, Number(people) || 1));
 
-// The connections' line: the first person added pays the same rate as the
-// purchaser (the base plan price); each person after that pays the discounted
-// per-person price.
-export function familyConnections(tier, people) {
-  const n = Math.min(MAX_FAMILY_PEOPLE, Math.max(1, Number(people) || 1));
-  return round2(FAMILY_BASE[tier] + FAMILY_PER_PERSON[tier] * (n - 1));
-}
-
+// One flat rate per family member for their first year.
 export function familyAnnual(tier, people) {
-  return round2(familyYourCost(tier, people) + familyConnections(tier, people));
+  return round2(FAMILY_PER_MEMBER[tier] * clamp(people));
 }
 
-export function familyTotal(tier, people, lifetime) {
-  const annual = familyAnnual(tier, people);
-  if (!lifetime) return annual;
-  return round2(annual * FAMILY_LIFETIME_MULTIPLIER + FAMILY_LIFETIME_ADD);
+// There is no family lifetime any more: every Family Plan covers one year for
+// each member added. The signature is kept so callers stay unchanged.
+export function familyTotal(tier, people, _lifetime) {
+  return familyAnnual(tier, people);
 }
 
-export function familyProductId(tier, lifetime) {
-  return lifetime ? `keepsake-family-${tier}-lifetime` : `keepsake-family-${tier}`;
+export function familyProductId(tier, _lifetime) {
+  return `keepsake-family-${tier}`;
 }
 
-// Someone who already has access (a redeemed family pass, or a subscription of
-// their own) can host a group of their own. Their own seat is already covered,
-// so they pay only the per-person price for each person they add.
+// Someone who already has access (a redeemed Family Plan, or a subscription of
+// their own) can host a group of their own. Their own seat is already covered, so
+// they pay only the per-member price for each member they add.
 export const SEAT_PRODUCT = {
   basic: 'keepsake-seats-basic',
   premium: 'keepsake-seats-premium',
 };
 
 export function seatAnnual(tier, people) {
-  const n = Math.min(MAX_FAMILY_PEOPLE, Math.max(1, Number(people) || 1));
-  return round2(FAMILY_PER_PERSON[tier] * n);
+  return familyAnnual(tier, people);
 }
 
 export const money = (n) => `$${Number(n).toFixed(2)}`;

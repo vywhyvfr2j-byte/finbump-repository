@@ -2,11 +2,8 @@
 // PassCredit rows are the seats bought, PassCode rows are the invitations issued
 // and the members who redeemed them. Nothing here trusts the browser.
 import {
-  FAMILY_BASE,
-  FAMILY_PER_PERSON,
-  familyYourCost,
+  FAMILY_PER_MEMBER,
   familyAnnual,
-  seatAnnual,
   money,
 } from '@/lib/familyPlans';
 
@@ -43,9 +40,8 @@ export function buildFamilyModel({ me, credits = [], codes = [] } = {}) {
   const available = credits.filter((c) => c.status === 'available').length;
   const joined = codes.filter((c) => c.usedBy).sort(order);
 
-  // The first connection pays the base rate, every one after it the lower
-  // per-person rate. A seat pack charges every connection the per-person rate.
-  const rateAt = (index) => (seatPack || index > 0 ? FAMILY_PER_PERSON[tier] : FAMILY_BASE[tier]);
+  // Every family member pays the same flat rate for their first year.
+  const rateAt = () => FAMILY_PER_MEMBER[tier];
 
   const members = joined.map((row, index) => {
     const ends = coversFrom(row);
@@ -71,9 +67,10 @@ export function buildFamilyModel({ me, credits = [], codes = [] } = {}) {
       created: fmtDate(parse(row.created_date)),
     }));
 
-  const ownerRate = seatPack ? 0 : familyYourCost(tier, totalSeats);
-  const annual =
-    totalSeats > 0 ? (seatPack ? seatAnnual(tier, totalSeats) : familyAnnual(tier, totalSeats)) : 0;
+  // The buyer's own seat is covered by their own subscription, never by the
+  // Family Plan purchase.
+  const ownerRate = 0;
+  const annual = totalSeats > 0 ? familyAnnual(tier, totalSeats) : 0;
 
   return {
     hasPlan: totalSeats > 0 || codes.length > 0,
@@ -93,8 +90,8 @@ export function buildFamilyModel({ me, credits = [], codes = [] } = {}) {
       covered: ownerRate === 0,
     },
     annual: money(annual),
-    baseRate: `${money(FAMILY_BASE[tier])}/yr`,
-    perPerson: `${money(FAMILY_PER_PERSON[tier])}/yr`,
+    baseRate: `${money(FAMILY_PER_MEMBER[tier])}/yr`,
+    perPerson: `${money(FAMILY_PER_MEMBER[tier])}/yr`,
   };
 }
 
@@ -111,7 +108,7 @@ export function inviteLink(code, fromName) {
 export function inviteText(code, fromName) {
   return `Hi — it's ${firstNameOf(
     fromName
-  )}. I've covered your FinBump Family Vault seat so we can keep each other's important dates close. Tap to join: ${inviteLink(
+  )}. I've covered your FinBump Family Plan seat so we can keep each other's important dates close. Tap to join: ${inviteLink(
     code,
     fromName
   )}`;

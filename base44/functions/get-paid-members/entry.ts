@@ -5,7 +5,7 @@ import { PRODUCTS } from '../../shared/familyPackages.ts';
 // renews. Reads the immutable purchase ledger rather than the client-writable
 // User.plan field, so the answer cannot be faked from a browser.
 
-// Months between two charges of this product (quarterly products carry interval 3).
+// Months between two charges of this product (annual plans charge once a year).
 function cycleMonths(productDef: any): number | null {
   if (!productDef) return null;
   const n = Number(productDef.interval) || 1;

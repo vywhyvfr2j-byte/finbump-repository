@@ -32,7 +32,7 @@ export const CHAT_SCRIPT = [
     id: 'cancel-subscription',
     keywords: ['cancel', 'subscription', 'refund', 'trial', 'billing', 'premium cancel'],
     question: 'How do I cancel my subscription?',
-    answer: `Go to Settings → Plan tab and tap "Cancel Subscription." This creates a cancellation request for review. During your free trial, there's no refund needed — access simply ends when the trial expires. After the trial, canceling stops the next renewal — you keep access to the end of the period you already paid for, and no refund is issued for unused time. FinBump has two paid tiers: Basic ($9.49/year, or $28.49 one-time for Lifetime Basic) covers core relationship tracking, and Premium ($18.49/year, or $57.59 one-time for Lifetime Premium) adds the AI features, Grab a Meal group planning, and Family Vault sharing. Annual plans include a 10-day free trial. You can also move to a Lifetime pass (one-time payment, never renews) from the Plan tab.`,
+    answer: `Go to Settings → Plan tab and tap "Cancel Subscription." This creates a cancellation request for review. During your free trial, there's no refund needed — access simply ends when the trial expires. After the trial, canceling stops the next renewal — you keep access to the end of the period you already paid for, and purchases made through the App Store are refunded by Apple. FinBump has two paid tiers: Basic ($9.99/year, or $29.99 one-time for Lifetime Basic) covers core relationship tracking, and Premium ($19.99/year, or $59.99 one-time for Lifetime Premium) adds the AI features, Grab a Meal group planning, and Family Plan sharing. Annual plans include a 7-day free trial. You can also move to a Lifetime pass (one-time payment, never renews) from the Plan tab.`,
   },
   {
     id: 'what-to-track',
@@ -171,15 +171,15 @@ Step 3 — Other people: Go to Explore → All People and tap the add (+) button
   {
     id: 'family-package',
     keywords: ['family vault', 'vault', 'family package', 'family pass', 'super family', 'family starter', 'share pass', 'share premium', 'give pass', 'gift pass', 'family plan', 'family subscription'],
-    question: 'What is the Family Vault and how do I share passes?',
-    answer: `The Family Vault covers you and the people you add, all on the same tier:
+    question: 'What is the Family Plan and how do I share passes?',
+    answer: `A Family Plan gives one family member their first year of FinBump:
 
-• Basic family: you and the first person you add pay $9.49/year each; every person after them pays $7.49/year.
-• Premium family: you and the first person you add pay $18.49/year each; every person after them pays $12.49/year.
+• Premium: $12.99 for one family member's first year.
+• Basic: $7.99 for one family member's first year.
 
-You choose how many people to add at checkout — 1 to 10 with the buttons, or type any larger number — and the whole Family Vault is one plan, never a mix of Basic and Premium. Lifetime Family Vault is three years of the yearly family total plus $2, paid once.
+You choose how many family members to add at checkout — 1 to 10 with the buttons, or type any larger number. Every member pays the same flat rate, and the buyer keeps their own annual subscription.
 
-At six connections your own cost drops to $0, and filling the Family Vault earns you a lifetime membership for yourself. The Family Vault itself stays on a yearly plan that renews each year with the card saved at checkout.
+After their first year, each member renews at the standard annual price — $19.99 Premium, $9.99 Basic — on their own subscription unless they cancel. Add six family members and you earn a free lifetime membership at your own tier, once.
 
 To share access: Go to Settings → Plan tab → "Share your passes." Generate an annual code, optionally add who it's for, and a unique code is created. Copy or share the code via text. The recipient enters it in their FinBump app under Settings → Plan → "Redeem a pass" to unlock their seat for 1 year.`,
   },
@@ -189,11 +189,10 @@ To share access: Go to Settings → Plan tab → "Share your passes." Generate a
     question: 'What are Lifetime passes and how do they work?',
     answer: `Lifetime passes are one-time payments for permanent access — Basic or Premium — and they never renew and never expire. Available from Settings → Plan tab:
 
-• Lifetime Basic ($28.49): permanent Basic for you.
-• Lifetime Premium ($57.59): permanent Premium for you.
-• Lifetime Family Vault: your lifetime price once plus one year for each person you add — you are covered for life, and the people you add join for one year.
+• Lifetime Basic ($29.99): permanent Basic for you.
+• Lifetime Premium ($59.99): permanent Premium for you.
 
-If you're currently on a monthly subscription, you can upgrade to a lifetime pass within 60 days of your most recent payment and pay only the difference between the lifetime price and what you've already paid. Lifetime passes are a one-time charge — no subscription, no renewal, no cancellation needed.`,
+Lifetime passes are a one-time charge at the full price — no subscription, no renewal, no cancellation needed. Time already paid on an annual plan is not credited against it.`,
   },
   {
     id: 'redeem-pass',
@@ -220,7 +219,7 @@ An annual pass lasts 1 year. Each code is single-use, so once it's redeemed it c
     question: 'How do I add a person using a free pass?',
     answer: `To add a person and give them a free Premium pass:
 
-1. First, make sure you have a Family Vault (Settings → Plan tab). Your remaining passes show as "Annual passes" in the "Share your passes" section.
+1. First, make sure you have a Family Plan (Settings → Plan tab). Your remaining passes show as "Annual passes" in the "Share your passes" section.
 2. Go to Settings → Plan → "Share your passes" and generate an annual code. Optionally add their name in the "who is this pass for?" field so you can track it.
 3. Share the code with them via text or copy it.
 4. They download FinBump, create their account, and go to Settings → Plan → "Redeem a pass" to enter the code. They'll get Premium access linked to their own account.
@@ -530,19 +529,19 @@ answer: `Yes — sign in with the same account and everything you've saved is th
 id: 'access-code-screen',
 keywords: ['access code', 'invite only', 'sign up', 'signup', 'create an account', 'unlock', 'locked out', 'approval'],
 question: 'How do I create an account?',
-answer: `Anyone can join — no invite and no waiting for approval. Tap Get started on the welcome page, enter your email and a password (or continue with Google or Apple), then type the 6-digit code we email you. You're in straight away and can start adding the people you care about. Choose Basic or Premium whenever you're ready; annual plans come with a 10-day free trial.`,
+answer: `Anyone can join — no invite and no waiting for approval. Tap Get started on the welcome page, enter your email and a password (or continue with Google or Apple), then type the 6-digit code we email you. You're in straight away and can start adding the people you care about. Choose Basic or Premium whenever you're ready; annual plans come with a 7-day free trial.`,
 },
 {
 id: 'basic-vs-premium',
 keywords: ['basic vs premium', 'difference between basic and premium', 'which plan', 'what is premium', 'tiers', 'what do i get', 'plans'],
 question: 'What is the difference between Basic and Premium?',
-answer: `Basic ($9.49/year, or $28.49 once for Lifetime Basic) covers core relationship tracking: unlimited people, pets and groups; acts with reminders; the calendar and countdowns; personal notes and the appreciation journal; prayer and care reminders; standard cards; and Progress & History. Premium ($18.49/year, or $57.59 once for Lifetime Premium) adds the gift tracker, the AI features — the AI gift finder, Message Writer, Help & Chat assistant, and AI card art, plus the AI trip and meal plans — along with Grab a Meal and Family Vault sharing.`,
+answer: `Basic ($9.99/year, or $29.99 once for Lifetime Basic) covers core relationship tracking: unlimited people, pets and groups; acts with reminders; the calendar and countdowns; personal notes and the appreciation journal; prayer and care reminders; standard cards; and Progress & History. Premium ($19.99/year, or $59.99 once for Lifetime Premium) adds the gift tracker, the AI features — the AI gift finder, Message Writer, Help & Chat assistant, and AI card art, plus the AI trip and meal plans — along with Grab a Meal and Family Plan sharing.`,
 },
 {
 id: 'trial-and-refunds',
 keywords: ['trial end', 'free trial', 'refund', 'my trial', 'charged after', 'money back', 'trial has ended', 'when does my trial'],
 question: 'What happens when my free trial ends, and how do refunds work?',
-answer: `Annual plans include a 10-day free trial and nothing is charged during it. When the trial ends FinBump shows your plan options once ("Your free trial has ended") — pick a plan to keep going, or dismiss and decide later. To cancel, use Settings → Plan tab → "Cancel Subscription", which creates a request the team reviews: during the trial access simply ends when the trial does, and after the trial you keep access to the end of the period you already paid for, with no refund for unused time.`,
+answer: `Annual plans include a 7-day free trial and nothing is charged during it. When the trial ends FinBump shows your plan options once ("Your free trial has ended") — pick a plan to keep going, or dismiss and decide later. To cancel, use Settings → Plan tab → "Cancel Subscription", which creates a request the team reviews: during the trial access simply ends when the trial does, and after the trial you keep access to the end of the period you already paid for, and purchases made through the App Store are refunded by Apple.`,
 },
 {
 id: 'statement-and-card',
@@ -553,14 +552,14 @@ answer: `Charges are processed by our payment provider, Base44 Payments, and app
 {
 id: 'extra-person-addon',
 keywords: ['extra person', 'add another person', 'add more people', 'add more family', 'one more pass', 'ten dollars', 'extra pass'],
-question: 'How does the Family Vault handle adding more people?',
-    answer: `The Family Vault is priced when you buy it: you choose how many people to add — 1 to 10 with the buttons, or type any larger number — and pay your own rate, your first connection at that same rate, and the discounted per-person price for each one after — all in one plan. A Lifetime Family Vault is three years of that yearly total plus $2, paid once. There is no separate per-person add-on — everyone is on the same plan from the start, and at six connections your own cost drops to $0.`,
+question: 'How does the Family Plan handle adding more people?',
+    answer: `A Family Plan is priced per family member: $12.99 for one member's first year of Premium, $7.99 on Basic. You choose how many family members to add — 1 to 10 with the buttons, or type any larger number — and every member pays that same flat rate. There is no separate add-on and no family lifetime plan. After their first year each member renews at $19.99/year on Premium or $9.99/year on Basic, on their own subscription. Add six members and you earn a free lifetime membership at your own tier.`,
 },
 {
 id: 'upgrade-to-lifetime',
-keywords: ['upgrade to lifetime', 'switch to lifetime', 'difference between', 'credit my payments', '60 days', 'monthly to lifetime', 'pay the difference'],
+keywords: ['upgrade to lifetime', 'switch to lifetime', 'move to lifetime', 'lifetime from annual'],
 question: 'Can I upgrade my subscription to a lifetime pass?',
-answer: `Yes. If you're on an annual plan, you can move to a lifetime pass within 60 days of your most recent payment and pay only the difference between the lifetime price and what you've already paid. Open Settings → Plan tab and choose the lifetime option — the one-time price is shown before you confirm, and it never renews.`,
+answer: `Yes. A lifetime pass is a one-time charge at the full price shown in Settings → Plan tab — time already paid on an annual plan is not credited against it. It never renews, and no cancellation is ever needed.`,
 },
 {
 id: 'ai-daily-limits',

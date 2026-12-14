@@ -185,8 +185,8 @@ export default function PersonInviteSheet({ person, open, onOpenChange }) {
             ) : (
               <div className="rounded-2xl border border-accent/40 bg-accent/10 p-3.5 space-y-2">
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  You have no family seat to share yet. A Family Vault covers up to six people — and
-                  filling all six makes your own membership free for life.
+                  You have no family seat to share yet. A Family Plan pays a family member's first
+                  year — add six members and your own membership becomes lifetime.
                 </p>
                 <Button
                   variant="outline"
@@ -196,7 +196,7 @@ export default function PersonInviteSheet({ person, open, onOpenChange }) {
                     navigate('/paywall?payNow=1');
                   }}
                 >
-                  See Family Vault plans
+                  See Family Plan pricing
                 </Button>
               </div>
             )}

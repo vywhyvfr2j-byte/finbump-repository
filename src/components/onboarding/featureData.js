@@ -149,11 +149,11 @@ export const PREMIUM_GROUPS = [
     ],
   },
   {
-    // A little fun: the daily word game. It is Premium, and the 10-day free
+    // A little fun: the daily word game. It is Premium, and the 7-day free
     // trial includes it, so a new member can try it during the tour.
     title: 'A little fun',
     subtitle: 'A daily word game to look forward to.',
-    hint: 'No Ugh is part of Premium — and it comes with your 10-day free trial, so you can play every word of the trial.',
+    hint: 'No Ugh is part of Premium — and it comes with your 7-day free trial, so you can play every word of the trial.',
     items: [
       {
         name: 'No Ugh',

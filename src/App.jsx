@@ -65,6 +65,8 @@ const Analytics = lazy(() => import('@/pages/Analytics'));
 const ReferralReport = lazy(() => import('@/pages/ReferralReport'));
 const GrowthDashboard = lazy(() => import('@/pages/GrowthDashboard'));
 const WhoPaid = lazy(() => import('@/pages/WhoPaid'));
+const Members = lazy(() => import('@/pages/Members'));
+const IapProbe = lazy(() => import('@/pages/IapProbe'));
 const FutureUpgrades = lazy(() => import('@/pages/FutureUpgrades'));
 const Reviews = lazy(() => import('@/pages/Reviews'));
 const AboutUsPage = lazy(() => import('@/pages/AboutUs'));
@@ -461,7 +463,7 @@ function App() {
             <Route path="/appreciation-calendar" element={<AppreciationCalendar />} />
             {/* Echo Words: a daily word game, kept self-contained so it never
                 reaches into the care features around it. Premium, and included
-                in the 10-day free trial (NoUghGate decides who is in). */}
+                in the 7-day free trial (NoUghGate decides who is in). */}
             <Route path="/no-ugh" element={<FeatureGate feature="noUgh"><NoUghGate><EchoWords /></NoUghGate></FeatureGate>} />
             {/* A player's own record: wins, streaks and every word played. */}
             <Route path="/no-ugh/profile" element={<FeatureGate feature="noUgh"><NoUghGate><EchoProfile /></NoUghGate></FeatureGate>} />
@@ -482,6 +484,11 @@ function App() {
               <Route path="/growth" element={<GrowthDashboard />} />
               {/* Admin-only roster of paying members and their renewal dates. */}
               <Route path="/who-paid" element={<WhoPaid />} />
+              {/* Admin roster of every app user with a Premium badge. */}
+              <Route path="/members" element={<Members />} />
+              {/* Admin-only probe for the iOS purchase bridge: what it exposes,
+                  and what one sandbox subscription and one consumable return. */}
+              <Route path="/iap-probe" element={<IapProbe />} />
               <Route path="/admin-insights" element={<AdminInsights />} />
               <Route path="/paywall" element={<Paywall />} />
               {/* The 7-day trial at a glance: days left, today's small wins. */}

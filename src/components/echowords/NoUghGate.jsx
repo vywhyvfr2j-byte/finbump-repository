@@ -6,7 +6,7 @@ import { isPremiumUser } from '@/lib/isPremium';
 import { useActiveTrial } from '@/hooks/useActiveTrial';
 import { paymentAsksPaused } from '@/lib/paymentPause';
 
-// No Ugh is a Premium feature, and the 10-day free trial that every plan is
+// No Ugh is a Premium feature, and the 7-day free trial that every plan is
 // sold with includes it — so a trial member plays every day of the trial, and
 // the gate only closes once the trial has ended without a plan. Admins and paid
 // Premium members pass straight through; a Basic subscriber does not, matching
@@ -34,7 +34,7 @@ export default function NoUghGate({ children }) {
       </div>
       <p className="font-display text-lg font-semibold mb-1">No Ugh is a Premium game</p>
       <p className="text-sm text-muted-foreground max-w-xs mb-2">
-        The daily word game is part of Premium, and it comes with the 10-day free
+        The daily word game is part of Premium, and it comes with the 7-day free
         trial — so you can play every day of the trial.
       </p>
       <p className="text-xs text-muted-foreground max-w-xs mb-5">

@@ -46,7 +46,7 @@ export default function TrialSection({ showUpsell = true }) {
             <div>
               <p className="font-display text-base font-semibold leading-none">No active trial</p>
               <p className="text-[11px] text-muted-foreground mt-1">
-                Start a 10-day free trial or pay now to unlock Premium.
+                Start a 7-day free trial or pay now to unlock Premium.
               </p>
             </div>
           </div>

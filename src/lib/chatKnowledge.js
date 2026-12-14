@@ -148,28 +148,25 @@ Settings is organized into five tabs: Account, Alerts, Your Needs, Sync, and Pla
 
 == SUBSCRIPTION & BILLING ==
 - FinBump has two paid tiers, both managed from Settings → Plan tab:
-  - Basic ($9.49/year, or $28.49 one-time for Lifetime Basic) — core relationship tracking: unlimited people, pets and groups; acts of support with reminders; calendar, special dates and countdowns; personal notes and the appreciation journal; prayer and care check-in reminders; standard cards; progress charts; partner pairing and sync.
-  - Premium ($18.49/year, or $57.59 one-time for Lifetime Premium) — everything in Basic, plus the gift tracker with budgets and buy links, the No Ugh daily word game, the AI features and Family Vault sharing: AI gift finder, AI message and card writer, the Help & Chat assistant, AI card art, the Vacation planner with AI itinerary, Grab a Meal group planning, and Family Vault sharing.
+  - Basic ($9.99/year, or $29.99 one-time for Lifetime Basic) — core relationship tracking: unlimited people, pets and groups; acts of support with reminders; calendar, special dates and countdowns; personal notes and the appreciation journal; prayer and care check-in reminders; standard cards; progress charts; partner pairing and sync.
+  - Premium ($19.99/year, or $59.99 one-time for Lifetime Premium) — everything in Basic, plus the gift tracker with budgets and buy links, the No Ugh daily word game, the AI features and Family Plan sharing: AI gift finder, AI message and card writer, the Help & Chat assistant, AI card art, the Vacation planner with AI itinerary, Grab a Meal group planning, and Family Plan sharing.
 - When a Premium-only feature is opened without Premium, the app shows a Premium card with an "Explore Premium" button instead of the feature.
-- Annual plans in both tiers include a 10-day free trial. Nothing is charged during the trial.
-- Cancel from Settings → Plan tab (creates a request for admin approval). During the trial: nothing was charged, access ends at trial end. After the trial: no refund on any plan, the Family Vault included — the member keeps access to the end of the period already paid for, and nothing is returned for unused time.
+- Annual plans in both tiers include a 7-day free trial. Nothing is charged during the trial.
+- Cancel from Settings → Plan tab (creates a request for admin approval). During the trial: nothing was charged, access ends at trial end. After the trial: the member keeps access to the end of the period already paid for. Purchases made through the App Store are refunded by Apple.
 
 == LIFETIME PASSES ==
 - Lifetime passes are one-time payments for permanent access — never renew, no subscription. They sit on the same Settings → Plan tab.
-  - Lifetime Basic ($28.49): permanent Basic for you.
-  - Lifetime Premium ($57.59): permanent Premium for you.
-  - Lifetime Family Vault: three years of your yearly family total plus $2, paid once — the lifetime membership is yours (the purchaser) only, and each connection you add is covered for one year.
-- Monthly subscribers can upgrade to a lifetime pass within 60 days of their most recent payment and pay only the difference.
+  - Lifetime Basic ($29.99): permanent Basic for you.
+  - Lifetime Premium ($59.99): permanent Premium for you.
+- A lifetime pass is a one-time charge at the full price; time already paid on an annual plan is not credited against it.
 
-== FAMILY VAULT & SHAREABLE PASSES ==
-- The Family Vault covers the purchaser and the people they add, all on the same tier:
-  - Basic family: you and the first person you add pay $9.49/year each; every person after them pays $7.49/year.
-  - Premium family: you and the first person you add pay $18.49/year each; every person after them pays $12.49/year.
-- You choose how many connections to add at checkout (1–10 with the buttons, or any larger number typed in) and the whole Family Vault is one plan, so a Family Vault is never a mix of Basic and Premium.
-- At six connections your own cost drops to $0 — filling the Family Vault earns you a lifetime membership for yourself, the purchaser only.
-- Lifetime Family Vault is three years of the yearly family total plus $2, paid once — the lifetime membership is the purchaser's only, and each connection you add is covered for one year.
-- Someone who received a pass code can start their own Family Vault at the same per-person rates, because their own seat is already paid for by the pass.
-- The Family Vault does not include a free trial (individual plans do).
+== FAMILY PLAN ==
+- A Family Plan pays ONE family member's first year at a flat rate: $12.99 on Premium, $7.99 on Basic. The buyer keeps their own annual subscription, so the Family Plan covers only the members added.
+- You choose how many family members to add at checkout (1–10 with the buttons, or any larger number typed in); every member pays the same flat rate.
+- After their first year, each member renews at the standard annual price — $19.99 Premium, $9.99 Basic — on their own subscription unless they cancel.
+- Add six family members and you earn a free lifetime membership at your own tier, once. FinBump records the reward and never removes it.
+- Someone who received a Family Plan can host their own group at the same per-member rate, because their own seat is already paid for.
+- Family Plans do not include a free trial (individual plans do).
 - To share a pass: Settings → Plan → "Share your passes" → generate an annual code → optionally label who it's for → a unique code (e.g. KS-XXXXXX) is generated. Copy or share via text.
 - To redeem a pass: Settings → Plan → "Redeem a pass" → enter the code. Premium is granted for 1 year. Each code is single-use.
 - Purchasers can see their issued codes and whether each has been used in the "Issued passes" list.
@@ -310,7 +307,7 @@ Settings is organized into five tabs: Account, Alerts, Your Needs, Sync, and Pla
 
 == NO UGH (THE DAILY WORD GAME) ==
 - No Ugh is FinBump's daily word game — a lighthearted break, not a contest. Open it from the No Ugh tab at the bottom of the app, or Explore → No Ugh (under Relaxation & Wellness). The person icon at the top right of the game opens your player profile.
-- No Ugh is part of Premium, and it is included in the 10-day free trial: during the trial you can play every word, because the trial includes the Premium features. When the trial ends without a plan, opening the game shows a Premium card with a "Start your free trial" button, and your scores and streaks stay saved.
+- No Ugh is part of Premium, and it is included in the 7-day free trial: during the trial you can play every word, because the trial includes the Premium features. When the trial ends without a plan, opening the game shows a Premium card with a "Start your free trial" button, and your scores and streaks stay saved.
 - Two fresh words a day: one at midnight Eastern and one at noon Eastern. The word is 4, 5, or 6 letters long.
 - The clue is shape, not letters: every slot is either round (a vowel) or square (a consonant), and Y can fill either. Every guess must be a real word that fits that pattern — a word the game does not know, or one that does not fit the shape, does not use up a try.
 - You get six tries for each word. Tiles answer like a word game: green = right letter in the right slot, yellow = the letter is in the word but in another slot, gray = the letter is not in the word at all.
@@ -349,16 +346,16 @@ Settings is organized into five tabs: Account, Alerts, Your Needs, Sync, and Pla
 
 == ACCESS & INVITES ==
 - Anyone can create an account. From the welcome page tap Get started, enter an email and password (or continue with Google or Apple), then enter the 6-digit code emailed to you. There is no invite and no approval step.
-- Creating an account and getting into the app are two steps. After signing up, FinBump asks you to start the 10-day free trial (card on file, first charge on day 11) or choose a plan, and only then does the app open.
+- Creating an account and getting into the app are two steps. After signing up, FinBump asks you to start the 7-day free trial (card on file, first charge on day 8) or choose a plan, and only then does the app open.
 - Access codes are an admin tool (Settings → Plan tab) for handing out complimentary access. If you were given one, enter it on that access screen instead of starting the trial.
 
 == PLANS: TRIAL, REFUNDS, STATEMENT & CARD ==
-- When the trial ends: annual plans include a 10-day free trial and nothing is charged during it. Once the trial ends, FinBump shows your plan options once ("Your free trial has ended") — pick a plan to keep going, or dismiss and decide later.
-- Refunds: FinBump does not issue prorated refunds on any plan, the Family Vault included. Cancelling from Settings → Plan tab creates a request the team reviews. During the trial nothing was charged, so access simply ends when the trial does. After the trial, the member keeps access to the end of the period already paid for, and no money is returned for unused time.
+- When the trial ends: annual plans include a 7-day free trial and nothing is charged during it. Once the trial ends, FinBump shows your plan options once ("Your free trial has ended") — pick a plan to keep going, or dismiss and decide later.
+- Refunds: FinBump does not issue prorated refunds on any plan, the Family Plan included. Cancelling from Settings → Plan tab creates a request the team reviews. During the trial nothing was charged, so access simply ends when the trial does. After the trial, the member keeps access to the end of the period already paid for, and no money is returned for unused time.
 - On your statement: charges are processed by our payment provider, Base44 Payments, and appear with their descriptor alongside your FinBump plan. If you don't recognize a charge, contact support from Settings → Account tab → Contact us and we'll help trace it.
 - Updating your payment card: there is no card screen inside the app yet — contact support from Settings → Account tab → Contact us and we'll help you switch the payment method.
-- The Family Vault is priced at checkout from the number of people added, so everyone is covered by the one plan — there is no separate per-person add-on any more.
-- Annual to Lifetime: if you already have an annual plan, you can move to a lifetime pass within 60 days of your most recent payment and pay only the difference between the lifetime price and what you've already paid. Choose the lifetime option in Settings → Plan tab.
+- The Family Plan is priced at checkout from the number of people added, so everyone is covered by the one plan — there is no separate per-person add-on any more.
+- Annual to Lifetime: a lifetime pass is a one-time charge at the full price. Time already paid on an annual plan is not credited against it. Choose the lifetime option in Settings → Plan tab.
 
 == AI LIMITS ==
 - AI features have a daily allowance so costs stay sustainable. The AI message and card writer allows 2 generations a day on free/Basic and 4 a day on Premium.
@@ -399,7 +396,7 @@ export const SUGGESTED_QUESTIONS = [
   'How do I add bible verse specifics, like certain books or subjects?',
   'Walk me through the setup process to add myself, partner, and other people.',
   'How do I cancel my subscription?',
-  'What is the Family Vault and how do I share passes?',
+  'What is the Family Plan and how do I share passes?',
   'What are Lifetime passes and how do they work?',
   'How do I redeem a pass code I received?',
   'How do I add a person using a free pass?',
@@ -502,7 +499,7 @@ export const SUGGESTED_QUESTION_GROUPS = [
       'Who can see my data in FinBump?',
       'How do I cancel my subscription?',
       'What are Lifetime passes and how do they work?',
-      'What is the Family Vault and how do I share passes?',
+      'What is the Family Plan and how do I share passes?',
       'How do I redeem a pass code I received?',
       'How do I add a person using a free pass?',
       'What is the difference between Basic and Premium?',

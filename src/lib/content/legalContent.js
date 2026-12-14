@@ -190,12 +190,12 @@ export const legalContent = {
         {
           h: '9. Subscriptions, trials, and payments',
           list: [
-            'FinBump offers a free tier and paid plans (such as a free trial followed by a monthly or annual subscription, or a one-time lifetime purchase). The plan, price, billing period, and any trial length are always shown on the checkout page before you pay, and that is the offer you are accepting.',
+            'FinBump offers a free tier and paid plans (such as a free trial followed by an annual subscription, or a one-time lifetime purchase). The plan, price, billing period, and any trial length are always shown on the checkout page before you pay, and that is the offer you are accepting.',
             'A free trial converts to a paid subscription automatically at the end of the trial unless you cancel before it ends. We show the date of the first charge at checkout and in Settings.',
             'Subscriptions renew automatically for the same period until you cancel. You can cancel at any time in Settings (Premium); you keep access until the end of the period you have already paid for, and you will not be charged again.',
             'Payments are processed by Base44 Payments (Wix). We never receive your full card details. Prices are in the currency shown at checkout and may include applicable taxes.',
             'If a payment fails, we may retry it and may suspend paid features until it succeeds.',
-            'FinBump does not offer prorated refunds — not on the Family Vault, and not on any other plan. When you cancel, you keep access until the end of the period you have already paid for, and no money is returned for unused time. Where a statutory cancellation right applies, contact us and we will honour it.',
+            'FinBump does not offer prorated refunds. When you cancel, you keep access until the end of the period you have already paid for. Purchases made through the App Store or Google Play are refunded by that store under its own terms. Where a statutory cancellation right applies, contact us and we will honour it.',
             'If you buy through a third-party store (for example the Apple App Store or Google Play), that store\'s payment, billing, and refund terms apply, and cancellations are managed in that store.',
             'We may change plan prices. We will give you reasonable notice before a change affects a subscription you already hold, and you can cancel before it takes effect.',
           ],

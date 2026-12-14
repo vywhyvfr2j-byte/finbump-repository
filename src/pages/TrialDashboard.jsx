@@ -84,7 +84,7 @@ export default function TrialDashboard() {
 
   return (
     <div className="min-h-[100dvh] bg-background">
-      <TopNav title="Your trial" subtitle="10-day dashboard" backTo="/" />
+      <TopNav title="Your trial" subtitle="7-day dashboard" backTo="/" />
       <div className="px-4 pt-2 pb-[calc(5.5rem+env(safe-area-inset-bottom))] space-y-4 max-w-2xl mx-auto">
         {loading ? (
           <>
@@ -99,7 +99,7 @@ export default function TrialDashboard() {
             <div>
               <p className="font-display text-base font-semibold">No trial running right now</p>
               <p className="text-xs text-muted-foreground mt-1">
-                Start a 10-day free trial on an annual plan and this page shows your days left and
+                Start a 7-day free trial on an annual plan and this page shows your days left and
                 each day's progress.
               </p>
             </div>
