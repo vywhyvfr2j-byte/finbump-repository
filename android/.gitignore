@@ -103,3 +103,6 @@ app/src/main/res/xml/config.xml
 # Protect Android signing keys
 *.jks
 *.keystore
+
+# Local source backups
+*.bak
