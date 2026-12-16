@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FinBump</string>
+    <string name="title_activity_main">FinBump</string>
+    <string name="package_name">com.finbump.app</string>
+    <string name="custom_url_scheme">com.finbump.app</string>
+</resources>
