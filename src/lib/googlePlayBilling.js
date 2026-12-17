@@ -15,4 +15,13 @@ export async function googlePlayBillingStatus() {
   }
 }
 
+export async function queryGooglePlayProducts(products) {
+  if (!Array.isArray(products) || products.length === 0) {
+    throw new Error('No Google Play products requested.');
+  }
+
+  return await GooglePlayBilling.queryProducts({ products });
+}
+
+
 export { GooglePlayBilling };

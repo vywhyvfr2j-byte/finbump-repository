@@ -6,13 +6,15 @@ import com.android.billingclient.api.BillingResult;
 import com.android.billingclient.api.PendingPurchasesParams;
 import com.android.billingclient.api.Purchase;
 import com.android.billingclient.api.PurchasesUpdatedListener;
-
+import com.android.billingclient.api.ProductDetails;
+import com.android.billingclient.api.QueryProductDetailsParams;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-
+import java.util.ArrayList;
 import java.util.List;
 
 @CapacitorPlugin(name = "GooglePlayBilling")
@@ -91,7 +93,73 @@ public class GooglePlayBillingPlugin extends Plugin
 
         call.resolve(result);
     }
+    @PluginMethod
+    public void queryProducts(PluginCall call) {
+        if (billingClient == null || !billingClient.isReady()) {
+            call.reject("Google Play Billing is not connected.");
+            return;
+        }
+            JSArray requested = call.getArray("products");
 
+        if (requested == null || requested.length() == 0) {
+            call.reject("No products requested.");
+            return;
+        }
+                List<QueryProductDetailsParams.Product> products =
+            new ArrayList<>();
+                 try {
+            for (int i = 0; i < requested.length(); i++) {
+                JSObject item = JSObject.fromJSONObject(
+                    requested.getJSONObject(i)
+                );
+
+                String id = item.getString("id");
+                String type = item.getString("type");
+                                if (id == null || id.isEmpty() ||
+                    (!BillingClient.ProductType.SUBS.equals(type) &&
+                     !BillingClient.ProductType.INAPP.equals(type))) {
+                    call.reject("Invalid product ID or type.");
+                    return;
+                }
+                                products.add(
+                    QueryProductDetailsParams.Product.newBuilder()
+                        .setProductId(id)
+                        .setProductType(type)
+                        .build()
+                );
+            }
+        } catch (Exception e) {
+            call.reject("Invalid product request.", e);
+            return;
+        }   
+                QueryProductDetailsParams params =
+            QueryProductDetailsParams.newBuilder()
+                .setProductList(products)
+                .build();
+                    billingClient.queryProductDetailsAsync(params,
+            (billingResult, queryResult) -> {
+                lastResponseCode = billingResult.getResponseCode();
+                lastDebugMessage = billingResult.getDebugMessage();
+
+                if (lastResponseCode != BillingClient.BillingResponseCode.OK) {
+                    call.reject("Product lookup failed: " + lastDebugMessage);
+                    return;
+                }
+                                JSArray found = new JSArray();
+                             for (ProductDetails details : queryResult.getProductDetailsList()) {
+                    JSObject product = new JSObject();
+                    product.put("id", details.getProductId());
+                    product.put("type", details.getProductType());
+                    product.put("title", details.getTitle());
+                    product.put("description", details.getDescription());
+                    found.put(product);
+                }         
+                              JSObject response = new JSObject();
+                response.put("products", found);
+                call.resolve(response);            
+            }
+        );    
+    }
     @Override
     public void onPurchasesUpdated(
             BillingResult billingResult,
