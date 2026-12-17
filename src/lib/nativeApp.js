@@ -32,3 +32,12 @@ export function isIosStoreApp() {
     return false;
   }
 }
+export function isAndroidStoreApp() {
+  if (typeof window === 'undefined') return false;
+
+  try {
+    return window.Capacitor?.getPlatform?.() === 'android';
+  } catch {
+    return false;
+  }
+}

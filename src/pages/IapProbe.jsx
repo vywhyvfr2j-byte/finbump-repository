@@ -1,6 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { useAuth } from '@/lib/AuthContext';
-import { isNativeApp } from '@/lib/nativeApp';
+import { isNativeApp, isAndroidStoreApp } from '@/lib/nativeApp';
+import {
+  googlePlayBillingStatus,
+  queryGooglePlayProducts,
+} from '@/lib/googlePlayBilling';
+
 import TopNav from '@/components/TopNav';
 import BridgeInventory from '@/components/iap/BridgeInventory';
 import ProbeLog from '@/components/iap/ProbeLog';
@@ -16,6 +21,8 @@ export default function IapProbe() {
   const { user } = useAuth();
   const [log, setLog] = useState([]);
   const [busy, setBusy] = useState(false);
+    const [googleStatus, setGoogleStatus] = useState(null);
+  const [googleProducts, setGoogleProducts] = useState(null);
   const [withToken, setWithToken] = useState(true);
   const [token] = useState(() => {
     try {
@@ -32,6 +39,21 @@ export default function IapProbe() {
   const iapLines = useMemo(() => describeObject(iap), [iap]);
 
   const add = (entry) => setLog((l) => [{ at: new Date().toLocaleTimeString(), ...entry }, ...l]);
+    const checkGoogleBilling = async () => {
+    setBusy(true);
+    try {
+      const result = await googlePlayBillingStatus();
+      setGoogleStatus(result);
+      add({ label: 'Google Play Billing Status', result });
+    } catch (error) {
+      add({
+        label: 'Google Play Billing Status',
+        error: errorInfo(error),
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (user?.role !== 'admin') {
     return (
@@ -143,7 +165,30 @@ export default function IapProbe() {
           </p>
         </div>
 
-        <ProbeLog log={log} />
+                {isAndroidStoreApp() && (
+          <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
+            <p className="text-sm font-semibold">
+              Google Play Billing Diagnostics
+            </p>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={checkGoogleBilling}
+              disabled={busy}
+              className="w-full h-11 rounded-xl"
+            >
+              Check Google Play Billing Connection
+            </Button>
+
+            {googleStatus && (
+              <pre className="text-xs whitespace-pre-wrap break-all bg-muted/40 rounded-xl p-3">
+                {JSON.stringify(googleStatus, null, 2)}
+              </pre>
+            )}
+          </div>
+              )}
+      <ProbeLog log={log} />
       </div>
     </div>
   );
