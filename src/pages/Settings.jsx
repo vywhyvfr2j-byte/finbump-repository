@@ -476,6 +476,24 @@ export default function Settings() {
                 <span className="text-xs text-muted-foreground">{t('settings.viewArrow')}</span>
               </Link>
             )}
+                        {userRole === 'admin' && (
+              <Link
+                to="/iap-probe"
+                className="flex items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-accent/5"
+              >
+                <div>
+                  <p className="font-heading text-sm font-semibold">
+                    Store Billing Diagnostics
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Test Google Play Billing connection
+                  </p>
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  Open
+                </span>
+              </Link>
+            )}
             {userRole === 'admin' && (
               <a
                 href="https://base44.com"
