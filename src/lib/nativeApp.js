@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+
 // Store-app detection.
 //
 // The app ships two ways from one codebase: as a website (desktop and phone
@@ -36,7 +38,7 @@ export function isAndroidStoreApp() {
   if (typeof window === 'undefined') return false;
 
   try {
-    return window.Capacitor?.getPlatform?.() === 'android';
+    return Capacitor.getPlatform() === 'android';
   } catch {
     return false;
   }
