@@ -96,6 +96,10 @@ export default function IapProbe() {
   }
 
   const purchase = async (productId, label) => {
+     if (isAndroidStoreApp()) {
+      add({ label, error: 'Purchases are disabled in the Android access-only app.' });
+      return;
+    }
     if (!iap?.purchase) {
       add({ label, error: 'iap.purchase is not on the bridge in this build.' });
       return;
