@@ -6,8 +6,12 @@
 // In a regular browser tab we keep the existing behavior — navigate in the
 // same tab — since the web context is already an allowed checkout surface.
 import { isIosStoreApp } from '@/lib/nativeApp';
-
+import { canInitiatePurchase } from '@/lib/purchasePolicy';
 export function openCheckoutUrl(url) {
+   // Android is access-only. Never open hosted payment pages.
+  if (!canInitiatePurchase()) {
+    return;
+  } 
   if (!url) return;
   // Apple's rule for the iOS app: digital plans are sold through in-app purchase
   // only, so a web checkout page must never open there.

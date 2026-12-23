@@ -12,6 +12,7 @@ import { paymentAsksPaused } from '@/lib/paymentPause';
 import NoAdsNote from '@/components/NoAdsNote';
 import { openCheckoutUrl } from '@/lib/openCheckoutUrl';
 import { isIosStoreApp } from '@/lib/nativeApp';
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
 import { Crown, Sparkles, Check } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
@@ -127,6 +128,7 @@ function TierCard({ tier, features, isPremium, selectedCycle, onSelectCycle, onS
 }
 
 export default function SubscribePremium() {
+  const androidAccessOnly = isAndroidAccessOnly();
   const { t } = useI18n();
   const [plan, setPlan] = useState(null);
   const [lifetimeTier, setLifetimeTier] = useState(null);
@@ -177,6 +179,10 @@ export default function SubscribePremium() {
   // `people` is only sent for a family plan: how many additional people the buyer
   // added. The price itself is computed server-side from that count.
   const subscribe = async (productId, isLifetime = false, people = 0) => {
+        // Android is access-only. Do not initiate purchases.
+    if (androidAccessOnly) {
+      return;
+    }
     // The store build buys through Apple (App Review 3.1.1), never a web checkout.
     if (isIosStoreApp()) {
       setLoadingTier(productId);
@@ -282,7 +288,7 @@ export default function SubscribePremium() {
 
         <SeatManager />
 
-        {!isLifetime && !paymentAsksPaused() && (
+        {!androidAccessOnly && !isLifetime && !paymentAsksPaused() && (
           <div className="rounded-2xl bg-gradient-to-br from-accent/10 to-primary/5 border border-accent/30 p-4 space-y-3">
             <div className="flex items-center gap-2">
               <Crown size={18} className="text-accent" />
@@ -352,7 +358,7 @@ export default function SubscribePremium() {
         <SeatManager />
 
         {/* Upgrade to Premium — hidden while payment asks are paused */}
-        {!paymentAsksPaused() && (
+        {!androidAccessOnly && !paymentAsksPaused() && (
         <div className="rounded-2xl bg-gradient-to-br from-accent/10 to-primary/5 border border-accent/30 p-4 space-y-3">
           <div className="flex items-center gap-2">
             <Crown size={18} className="text-accent" />
@@ -438,7 +444,21 @@ export default function SubscribePremium() {
       </div>
     );
   }
-
+  // Android access-only: existing memberships work,
+  // but new purchases are unavailable inside the Android app.
+  if (androidAccessOnly) {
+    return (
+      <div className="rounded-2xl bg-card border border-border p-4 space-y-2">
+        <p className="font-display text-base font-semibold">
+          Membership required
+        </p>
+        <p className="text-sm text-muted-foreground">
+          A qualifying membership is required to access paid FinBump features.
+          Existing members can sign in to use their membership.
+        </p>
+      </div>
+    );
+  }
   // ---- Free user: show tier selection ----
 
   return (

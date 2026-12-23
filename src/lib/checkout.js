@@ -1,6 +1,6 @@
 import { base44 } from '@/api/base44Client';
 import { isIosStoreApp } from '@/lib/nativeApp';
-
+import { canInitiatePurchase } from '@/lib/purchasePolicy';
 // True when the app is inside a native wrapper, an installed PWA or the builder
 // preview frame. Checkout must then end up in a top-level tab: the provider
 // refuses to be framed (that surfaces as "refused to connect").
@@ -25,6 +25,11 @@ function needsTopLevelTab() {
 // a "Pay now" click could otherwise appear to do nothing at all. Once the
 // session URL comes back, that same tab is pointed at it.
 export async function startCheckout(productId, { payNow = false, quantity } = {}) {
+// Android is access-only. Existing memberships remain available,
+  // but purchases cannot be initiated inside the Android application.
+  if (!canInitiatePurchase()) {
+    return false;
+  }
   // The iOS app sells digital plans through in-app purchase only (App Review
   // 3.1.1), so no web checkout session is ever started there: the store sheet
   // opens instead and the server verifies the transaction before access is given.

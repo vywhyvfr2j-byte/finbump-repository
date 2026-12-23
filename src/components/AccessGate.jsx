@@ -8,6 +8,8 @@ import BrandLogo from '@/components/BrandLogo';
 import { useToast } from '@/components/ui/use-toast';
 import { openCheckoutUrl } from '@/lib/openCheckoutUrl';
 import { isIosStoreApp } from '@/lib/nativeApp';
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
+
 import { paymentAsksPaused } from '@/lib/paymentPause';
 import { Crown, ShieldCheck, Loader2, ChevronRight } from 'lucide-react';
 
@@ -19,6 +21,8 @@ const TRIAL_PLAN = 'keepsake-premium-yearly';
 // Two ways in: the 7-day free trial (card on file, no charge today) or paying
 // for a plan now. Signing up alone no longer unlocks the app.
 export default function AccessGate() {
+ 
+   const androidAccessOnly = isAndroidAccessOnly();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -117,11 +121,13 @@ export default function AccessGate() {
         <div className="flex flex-col items-center gap-3 text-center">
           <BrandLogo size={56} />
           <h1 className="font-display text-2xl font-semibold">Welcome to FinBump</h1>
-          <p className="text-sm text-muted-foreground">
-            {trialUsed
-              ? 'Your free trial has already been used. Choose a plan to keep going.'
-              : 'Start your 7-day free trial, or pay for a plan now. You are not charged today.'}
-          </p>
+         <p className="text-sm text-muted-foreground">
+  {androidAccessOnly
+    ? 'A qualifying membership is required to access FinBump. Sign in with an account that has an active membership, or enter an access code if you have one.'
+    : trialUsed
+      ? 'Your free trial has already been used. Choose a plan to keep going.'
+      : 'Start your 7-day free trial, or pay for a plan now. You are not charged today.'}
+</p>
         </div>
 
         <div className="rounded-2xl bg-gradient-to-br from-accent/10 to-primary/5 border border-accent/30 p-4 space-y-3">
@@ -139,7 +145,7 @@ export default function AccessGate() {
 
           {trialUsed ? (
             <>
-              {!paymentAsksPaused() ? (
+              {!androidAccessOnly && !paymentAsksPaused() ? (
                 <Button
                   onClick={() => navigate('/paywall?payNow=1')}
                   className="w-full h-12 rounded-xl"
@@ -158,6 +164,8 @@ export default function AccessGate() {
             </>
           ) : (
             <>
+              {!androidAccessOnly && (
+               <> 
               <Button onClick={startTrial} disabled={starting} className="w-full h-12 rounded-xl">
                 {starting ? (
                   <>
@@ -172,8 +180,11 @@ export default function AccessGate() {
                 A card is required. $19.99/year after your trial. Your subscription renews
                 automatically unless you cancel at least 24 hours before the trial ends.
               </p>
+              </>
+              )}
 
-              {!paymentAsksPaused() && (
+
+              {!androidAccessOnly && !paymentAsksPaused() && (
                 <Button
                   variant="outline"
                   onClick={() => navigate('/paywall?payNow=1')}

@@ -7,6 +7,7 @@ import { startCheckout } from '@/lib/checkout';
 import StorePurchaseTerms from '@/components/billing/StorePurchaseTerms';
 import { openCheckoutUrl } from '@/lib/openCheckoutUrl';
 import { isIosStoreApp } from '@/lib/nativeApp';
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
 import { Button } from '@/components/ui/button';
 import FamilyPlanBuilder from '@/components/billing/FamilyPlanBuilder';
 import { FAMILY_PLANS_AVAILABLE, LIFETIME_PEOPLE_THRESHOLD } from '@/lib/familyPlans';
@@ -35,6 +36,7 @@ const PREMIUM_FEATURES = [
 // sees "Free 7 days". During a trial the page is pay-only, so the same trial is
 // never offered twice.
 export default function Paywall() {
+  const androidAccessOnly = isAndroidAccessOnly();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -106,6 +108,10 @@ export default function Paywall() {
   // A family checkout carries the number of people added as `seats`; the server
   // prices it from that count, never from anything the browser sends as an amount.
   const startFamily = async (productId, people) => {
+        // Android is access-only. Family purchases cannot start here.
+    if (androidAccessOnly) {
+      return;
+    }
     if (isIosStoreApp()) {
       toast({ title: "Purchases aren't available in the app yet" });
       return;
@@ -154,7 +160,26 @@ export default function Paywall() {
     : trialEnded
       ? 'Keep every moment close. Pick a plan to turn everything back on.'
       : 'Start with 7 free days, or pay now and it is yours today. A card is required either way.';
-
+  // Android access-only: no purchase initiation or external checkout links.
+  if (androidAccessOnly) {
+    return (
+      <div className="min-h-[100dvh] bg-background flex items-center justify-center px-6">
+        <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 space-y-4 text-center">
+          <BrandLogo size={56} />
+          <h1 className="font-display text-2xl font-semibold">
+            Membership required
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            A qualifying membership is required to access paid FinBump features.
+            Existing members can sign in to use their membership.
+          </p>
+          <Button variant="outline" onClick={() => navigate('/')}>
+            Return to FinBump
+          </Button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="min-h-[100dvh] bg-background">
       <header className="bg-background pt-[calc(14px+env(safe-area-inset-top))]">

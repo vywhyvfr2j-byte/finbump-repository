@@ -7,7 +7,7 @@ import { Gift, Ticket, Copy, Share2, Calendar, Wand2 } from 'lucide-react';
 import FamilyPassWizard from './FamilyPassWizard';
 import OwnFamilyGroup from '@/components/billing/OwnFamilyGroup';
 import { useI18n } from '@/lib/i18n/I18nContext';
-
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
 // Shown to purchasers who bought a family package. Lets them generate
 // shareable annual pass codes and see their remaining credits.
 // Also includes a redemption field for recipients who received a code, and —
@@ -225,7 +225,7 @@ export default function FamilyPassManager({ user, canHost = false, seatsManaged 
 
       {/* Someone who has access of their own but no passes to hand out can host
           a group of their own — they pay only for the people they add. */}
-      {!hasCredits && canHost && (
+      {!isAndroidAccessOnly() && !hasCredits && canHost && (
         <OwnFamilyGroup tier={tier} onCheckout={onCheckout} loading={loading} />
       )}
     </div>
