@@ -1,6 +1,6 @@
 import { base44 } from '@/api/base44Client';
 import { appStoreProductId } from '@/lib/appStoreProducts';
-
+import { canInitiatePurchase } from '@/lib/purchasePolicy';
 // The native build owns the StoreKit purchase; this side only asks for it and
 // hands the result to the server. Nothing here trusts the store's answer —
 // access is granted only by verify-app-store-purchase, after Apple confirms the
@@ -17,6 +17,10 @@ export function appStorePurchaseReady() {
 }
 
 export async function purchaseOnAppStore(productId) {
+  if (!canInitiatePurchase()) {
+    throw new Error('Purchases are disabled in the Android access-only app.');
+  }
+
   const storeProductId = appStoreProductId(productId);
   if (!storeProductId) throw new Error('That plan is not available in the app.');
 
