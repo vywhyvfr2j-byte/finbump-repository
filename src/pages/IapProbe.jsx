@@ -54,6 +54,37 @@ export default function IapProbe() {
       setBusy(false);
     }
   };
+  const checkGoogleProducts = async () => {
+    if (!isAndroidStoreApp()) return;
+
+    const products = [
+      { id: 'finbump.basic.annual', type: 'subs' },
+      { id: 'finbump.premium.annual', type: 'subs' },
+      { id: 'finbump.basic.lifetime', type: 'inapp' },
+      { id: 'finbump.premium.lifetime', type: 'inapp' },
+      { id: 'finbump.pass.basic', type: 'inapp' },
+      { id: 'finbump.pass.premium', type: 'inapp' },
+    ];
+
+    setBusy(true);
+    setGoogleProducts(null);
+
+    try {
+      const result = await queryGooglePlayProducts(products);
+      setGoogleProducts(result);
+      add({
+        label: 'Google Play Product Query',
+        result,
+      });
+    } catch (error) {
+      add({
+        label: 'Google Play Product Query',
+        error: errorInfo(error),
+      });
+        } finally {
+      setBusy(false);
+    }
+  };
 
   if (user?.role !== 'admin') {
     return (
@@ -180,10 +211,23 @@ export default function IapProbe() {
             >
               Check Google Play Billing Connection
             </Button>
-
+            <Button
+              type="button"
+              variant="outline"
+              onClick={checkGoogleProducts}
+              disabled={busy}
+              className="w-full h-11 rounded-xl"
+            >
+              Query All Six Google Play Products
+            </Button>
             {googleStatus && (
               <pre className="text-xs whitespace-pre-wrap break-all bg-muted/40 rounded-xl p-3">
                 {JSON.stringify(googleStatus, null, 2)}
+              </pre>
+            )}
+                     {googleProducts && (
+              <pre className="text-xs whitespace-pre-wrap break-all bg-muted/40 rounded-xl p-3">
+                {JSON.stringify(googleProducts, null, 2)}
               </pre>
             )}
           </div>
