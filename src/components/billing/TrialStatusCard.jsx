@@ -17,6 +17,7 @@ import {
 import { startCheckout } from '@/lib/checkout';
 import { trialProgress, planLabel, planPrice, TRIAL_DAYS } from '@/lib/trialPlans';
 import { paymentAsksPaused } from '@/lib/paymentPause';
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
 import { Crown, CalendarClock, CreditCard, ShieldCheck, Loader2, ChevronRight } from 'lucide-react';
 
 const fmtDate = (d) =>
@@ -28,7 +29,7 @@ export default function TrialStatusCard({ purchase, onChanged }) {
   const { toast } = useToast();
   const [paying, setPaying] = useState(false);
   const [canceling, setCanceling] = useState(false);
-
+  const androidAccessOnly = isAndroidAccessOnly();
   const progress = trialProgress(purchase);
   const price = planPrice(purchase?.productId);
   const label = planLabel(purchase?.productId);
@@ -133,7 +134,7 @@ export default function TrialStatusCard({ purchase, onChanged }) {
 
         {!canceled && (
           <div className="space-y-2">
-            {!paymentAsksPaused() && (
+            {!androidAccessOnly && !paymentAsksPaused() && (
               <Button onClick={payNow} disabled={paying || canceling} className="w-full h-11 rounded-xl">
                 {paying ? (
                   <>
@@ -174,8 +175,9 @@ export default function TrialStatusCard({ purchase, onChanged }) {
           <div className="flex items-start gap-2 rounded-xl bg-card border border-border p-3">
             <ShieldCheck size={14} className="mt-0.5 shrink-0 text-primary" />
             <p className="text-[11px] text-muted-foreground leading-snug">
-              Trial canceled. You won't be charged, and you can subscribe any time to keep your
-              features.
+              {androidAccessOnly
+  ? "Trial canceled. You won't be charged. Your trial access remains available until its scheduled end."
+  : "Trial canceled. You won't be charged, and you can subscribe any time to keep your features."}
             </p>
           </div>
         )}
@@ -188,7 +190,7 @@ export default function TrialStatusCard({ purchase, onChanged }) {
             See your trial dashboard
             <ChevronRight size={12} />
           </Link>
-          {!paymentAsksPaused() && (
+          {!androidAccessOnly && !paymentAsksPaused() && (
             <Link
               to="/paywall"
               className="flex items-center gap-1 text-[11px] font-medium text-primary py-1"
