@@ -8,6 +8,7 @@ import TrialProgressHeader from '@/components/trial/TrialProgressHeader';
 import TodayProgressList from '@/components/trial/TodayProgressList';
 import { activeTrialPurchase, trialProgress, planLabel, planPrice } from '@/lib/trialPlans';
 import { paymentAsksPaused } from '@/lib/paymentPause';
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
 import { Crown } from 'lucide-react';
 
 const dayKey = (d) =>
@@ -17,6 +18,8 @@ const dayKey = (d) =>
 // small things that make a day feel kept — a memory moment, an act of care, a
 // note. Each is read from what the member actually did today.
 export default function TrialDashboard() {
+  const androidAccessOnly = isAndroidAccessOnly();
+
   const [state, setState] = useState({ loading: true, trial: null, counts: null });
 
   useEffect(() => {
@@ -99,11 +102,12 @@ export default function TrialDashboard() {
             <div>
               <p className="font-display text-base font-semibold">No trial running right now</p>
               <p className="text-xs text-muted-foreground mt-1">
-                Start a 7-day free trial on an annual plan and this page shows your days left and
-                each day's progress.
+                  {androidAccessOnly
+                  ? 'Your trial activity and progress will appear here when an eligible trial is active.'
+                  : "Start a 7-day free trial on an annual plan and this page shows your days left and each day's progress."}
               </p>
             </div>
-            {!paymentAsksPaused() && (
+            {!androidAccessOnly && !paymentAsksPaused() && (
               <Button asChild className="rounded-xl">
                 <Link to="/paywall">See plans</Link>
               </Button>
@@ -117,7 +121,7 @@ export default function TrialDashboard() {
               price={planPrice(trial.productId)}
             />
             <TodayProgressList items={items} />
-            {!paymentAsksPaused() && (
+            {!androidAccessOnly && !paymentAsksPaused() && (
               <Link
                 to="/paywall"
                 className="block text-center text-xs text-primary font-medium py-2"
