@@ -159,11 +159,11 @@ export default function IapProbe() {
               Buy Family Plan
             </Button>
           </div>
-
           <p className="text-[11px] text-muted-foreground">
             Products: {PROBE_PRODUCTS.subscription} · {PROBE_PRODUCTS.consumable}
           </p>
         </div>
+<p>Android detected: {String(isAndroidStoreApp())}</p>
 
                 {isAndroidStoreApp() && (
           <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
