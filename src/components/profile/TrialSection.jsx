@@ -4,6 +4,7 @@ import { base44 } from '@/api/base44Client';
 import TrialStatusCard from '@/components/billing/TrialStatusCard';
 import { activeTrialPurchase } from '@/lib/trialPlans';
 import { paymentAsksPaused } from '@/lib/paymentPause';
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
 import { Crown, ChevronRight } from 'lucide-react';
 
 // The plan block on the profile: a running trial shows its days left, the charge
@@ -30,8 +31,7 @@ export default function TrialSection({ showUpsell = true }) {
 
   // While payment asks are paused (until Dec 20, 2026) the "see plans" way in is
   // hidden; a running trial still shows its own card.
-  if (!trial && (isSubscriber || !showUpsell || paymentAsksPaused())) return null;
-
+  if (!trial && (isSubscriber || !showUpsell || paymentAsksPaused() || isAndroidAccessOnly())) return null;
   return (
     <div className="space-y-2">
       <label className="text-xs font-medium text-muted-foreground">Your plan</label>
