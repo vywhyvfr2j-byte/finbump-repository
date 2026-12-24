@@ -10,6 +10,7 @@ import TabStacksSync from '@/components/TabStacksSync';
 import SkipToContent from '@/components/SkipToContent';
 import { KeepsakeProvider, useKeepsake } from '@/lib/keepsakeStore';
 import { isNativeApp } from '@/lib/nativeApp';
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
 import PullToRefresh from '@/components/native/PullToRefresh';
 import { setQuietHoursPrefs } from '@/lib/quietHours';
 import { useInAppNotifications } from '@/hooks/useInAppNotifications';
@@ -186,6 +187,7 @@ const FinBumpGate = () => {
   // per expiry until they subscribe or dismiss — never for admins, lifetime
   // holders, or active paid subscribers.
   useEffect(() => {
+    if (isAndroidAccessOnly()) return;
     if (!user || user.role === 'admin') return;
     const pe = user.passExpiresAt;
     if (!pe || user.lifetimeTier) return;
