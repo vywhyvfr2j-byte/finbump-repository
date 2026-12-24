@@ -6,7 +6,7 @@ import { Wrench, Crown } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import { isPremiumUser } from '@/lib/isPremium';
 import { paymentAsksPaused } from '@/lib/paymentPause';
-
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
 // Wraps a non-core feature. Two independent gates:
 // 1. Kill switch — when the feature flag is off (or the client is outside the
 //    rollout bucket), shows a "temporarily unavailable" message. No app release
@@ -49,7 +49,7 @@ export default function FeatureGate({ feature, premium, children, fallback }) {
           <p className="text-sm text-muted-foreground max-w-xs mb-5">
             {t('app.premiumFeatureDesc')}
           </p>
-          {!paymentAsksPaused() && (
+          {!isAndroidAccessOnly() && !paymentAsksPaused() && (
             <Link
               to="/settings"
               className="inline-flex items-center justify-center rounded-xl bg-primary text-primary-foreground px-6 h-11 text-sm font-medium shadow hover:bg-primary/90 "
