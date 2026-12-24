@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { isPremiumUser } from '@/lib/isPremium';
 import { useActiveTrial } from '@/hooks/useActiveTrial';
 import { paymentAsksPaused } from '@/lib/paymentPause';
-
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
 // No Ugh is a Premium feature, and the 7-day free trial that every plan is
 // sold with includes it — so a trial member plays every day of the trial, and
 // the gate only closes once the trial has ended without a plan. Admins and paid
@@ -34,13 +34,14 @@ export default function NoUghGate({ children }) {
       </div>
       <p className="font-display text-lg font-semibold mb-1">No Ugh is a Premium game</p>
       <p className="text-sm text-muted-foreground max-w-xs mb-2">
-        The daily word game is part of Premium, and it comes with the 7-day free
-        trial — so you can play every day of the trial.
+                {isAndroidAccessOnly()
+          ? 'No Ugh is included with qualifying Premium memberships and eligible active trials.'
+          : 'The daily word game is part of Premium, and it comes with the 7-day free trial — so you can play every day of the trial.'}
       </p>
       <p className="text-xs text-muted-foreground max-w-xs mb-5">
         Your streaks, hints and scores stay saved for when you join.
       </p>
-      {!paymentAsksPaused() && (
+      {!isAndroidAccessOnly() && !paymentAsksPaused() && (
         <Link
           to="/paywall"
           className="inline-flex items-center justify-center rounded-xl bg-primary text-primary-foreground px-6 h-11 text-sm font-medium shadow hover:bg-primary/90 "
