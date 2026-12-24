@@ -201,7 +201,9 @@ export default function AccessGate() {
         <div className="flex items-start gap-2 rounded-xl border border-border bg-card p-3">
           <ShieldCheck size={14} className="mt-0.5 shrink-0 text-primary" />
           <p className="text-[11px] text-muted-foreground leading-snug">
-            Payment is handled by Base44 Payments. Your card details never touch FinBump.
+            {androidAccessOnly
+  ? 'Existing memberships and access codes can be used to unlock FinBump.'
+  : 'Payment is handled by Base44 Payments. Your card details never touch FinBump.'}
           </p>
         </div>
 
