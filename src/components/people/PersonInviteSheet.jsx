@@ -7,7 +7,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Loader2, MessageSquare, Copy, Link2, Users, Mail, Share2, Download } from 'lucide-react';
 import { downloadInviteCard } from '@/lib/inviteCard';
-
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
 const firstNameOf = (name) => (name || '').trim().split(/\s+/)[0] || 'there';
 
 // "Invite Mom" — a personal text from the member, with one of their family
@@ -188,6 +188,7 @@ export default function PersonInviteSheet({ person, open, onOpenChange }) {
                   You have no family seat to share yet. A Family Plan pays a family member's first
                   year — add six members and your own membership becomes lifetime.
                 </p>
+                {!isAndroidAccessOnly() && (
                 <Button
                   variant="outline"
                   className="w-full h-11 rounded-xl"
@@ -198,6 +199,7 @@ export default function PersonInviteSheet({ person, open, onOpenChange }) {
                 >
                   See Family Plan pricing
                 </Button>
+                )}
               </div>
             )}
 
