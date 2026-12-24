@@ -22,7 +22,7 @@ import KeepsakeUserBadge from '@/components/people/KeepsakeUserBadge';
 import { RELATIONS, classifyRelation, sortPeopleForPicker, defaultPersonId } from '@/lib/peopleConstants';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import { paymentAsksPaused } from '@/lib/paymentPause';
-
+import { isAndroidAccessOnly } from '@/lib/purchasePolicy';
 const OCCASION_LABELS = {
   birthday: 'birthday card message',
   anniversary: 'anniversary card message',
@@ -276,7 +276,7 @@ export default function CardBuilder() {
                   <p className="text-xs font-semibold">{t('cardBuilder.uniqueBg')}</p>
                   <p className="text-[11px] text-muted-foreground">{t('cardBuilder.premiumFeature')}</p>
                 </div>
-                {!paymentAsksPaused() && (
+                {!isAndroidAccessOnly() && !paymentAsksPaused() && (
                   <Link to="/settings" className="text-xs font-medium text-primary shrink-0">{t('cardBuilder.upgrade')}</Link>
                 )}
               </div>
