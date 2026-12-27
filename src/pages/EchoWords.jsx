@@ -285,11 +285,29 @@ export default function EchoWords() {
   // The slots a hint has not filled are the ones the player types into.
   const openSlots = length - Object.keys(revealed).length;
 
+  // The typed letters fill the slots a hint has not already filled, left to
+  // right, so this is the slot the next letter would land in.
+  const openIndexes = Array.from({ length }, (_, i) => i).filter((i) => !revealed[i]);
+  const nextSlot = openIndexes[current.length];
+
   const handleKey = (key) => {
     if (status !== 'playing') return;
     if (key === 'enter') submit();
     else if (key === 'back') setCurrent((c) => c.slice(0, -1));
-    else if (/^[a-z]$/.test(key)) setCurrent((c) => (c.length < openSlots ? c + key : c));
+    else if (/^[a-z]$/.test(key)) {
+      if (current.length >= openSlots || nextSlot === undefined) return;
+      // Vowels go in the round slots and consonants in the square ones. Y is the
+      // one letter that fits either, so it is never refused.
+      const wantsVowel = shape[nextSlot] === 'V';
+      if (key !== 'y' && wantsVowel !== VOWELS.includes(key)) {
+        setMessage(
+          wantsVowel ? 'A round slot takes a vowel.' : 'A square slot takes a consonant.'
+        );
+        return;
+      }
+      setMessage('');
+      setCurrent((c) => c + key);
+    }
   };
 
   // Physical keyboard too, so it plays naturally on a laptop.
@@ -491,10 +509,14 @@ export default function EchoWords() {
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            Any real word is a guess. The pattern is your clue: round slots hold vowels, square slots hold consonants, and Y can fill either.
+            Every guess must be a real word, with a vowel in each round slot and a consonant in each square one. Y can fill either.
           </p>
         </div>
 
+        {/* The board and the keyboard are one block, so the keyboard's pinned
+            place ends with the board instead of running on under the rules and
+            the chart below. */}
+        <div className="space-y-4">
         <EchoBoard guesses={guesses} results={results} current={current} shape={shape} revealed={revealed} />
 
         {message && !finished && (
@@ -516,7 +538,6 @@ export default function EchoWords() {
           />
         ) : (
           <>
-            <EchoKeyboard keyStates={keyStates} onKey={handleKey} disabled={finished} />
             <div className="grid grid-cols-2 gap-2">
               <Button
                 variant="outline"
@@ -549,8 +570,15 @@ export default function EchoWords() {
                 ))}
               </div>
             )}
+            {/* The keyboard stays in view while the next word is chosen: it rides
+                at the foot of the screen, clear of the tab bar, and stops at the
+                end of the board so the leaderboard below scrolls past it. */}
+            <div className="sticky bottom-[calc(5.5rem_+_env(safe-area-inset-bottom))] z-20 -mx-5 px-5 pt-2 pb-1 bg-background border-t border-border">
+              <EchoKeyboard keyStates={keyStates} onKey={handleKey} disabled={finished} />
+            </div>
           </>
         )}
+        </div>
 
         {testMode && (
           <div className="space-y-1.5">
