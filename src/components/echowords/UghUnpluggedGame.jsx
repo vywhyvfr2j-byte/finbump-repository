@@ -6,7 +6,12 @@ import GameRules from '@/components/echowords/GameRules';
 import GameShareButton from '@/components/echowords/GameShareButton';
 import { base44 } from '@/api/base44Client';
 import { eligibleAnswers, puzzleSlot } from '@/lib/echoWords/logic';
-import { isKnownWord, knownWordsOfLength, loadGuessWords } from '@/lib/echoWords/words';
+import {
+  ANSWERS_BY_LENGTH,
+  isKnownWord,
+  knownWordsOfLength,
+  loadGuessWords,
+} from '@/lib/echoWords/words';
 import { Check, RotateCcw, Search, Timer, Trophy } from 'lucide-react';
 
 // Two letters are shown in their places; the player lists as many real words as
@@ -17,9 +22,24 @@ const POINTS_PER_WORD = 5;
 const BEST_KEY = 'no-ugh:unplugged-best';
 const VOWELS = 'AEIOU';
 
-// A layout is only fair when plenty of real words fit it, so no pattern with
-// fewer than this many answers is ever shown.
+// A layout is only fair when plenty of real words fit it, and only readable when
+// the list of them is short enough to show once the clock runs out. Both bounds
+// are checked before a pattern is ever put on screen.
 const MIN_MATCHES = 5;
+const MAX_MATCHES = 16;
+
+const shuffle = (list) => {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
+// The everyday words the other two games answer with: a layout that holds a few
+// of these is the one a round should be built on.
+const FAMILIAR = new Set([...ANSWERS_BY_LENGTH[5], ...ANSWERS_BY_LENGTH[6]]);
 
 const matchesPattern = (word, puzzle) =>
   word.length === puzzle.length &&
@@ -44,24 +64,37 @@ const puzzleFrom = (base) => {
 async function makePuzzle() {
   // The layout is cut from a real 5 or 6 letter word — one of the same answer
   // words the other two games play — so the two shown letters always belong to
-  // a word that length. The answers themselves are counted from the full word
-  // list, so every word that fits is accepted.
-  const bases = [...eligibleAnswers(5), ...eligibleAnswers(6)];
-  const words = (await Promise.all([5, 6].map((n) => knownWordsOfLength(n)))).flat();
+  // a word that length. Its answers are every real word of that length that
+  // fits, read from the same list the guesses are checked against: that list is
+  // what the round is scored out of and what is shown once time is up.
+  const bases = shuffle([...eligibleAnswers(5), ...eligibleAnswers(6)]);
+  const [five, six] = await Promise.all([5, 6].map((n) => knownWordsOfLength(n)));
+  const wordsOf = { 5: five, 6: six };
+  let widest = null;
   let best = null;
-  let bestCount = 0;
-  // Draw candidates until one clears the floor. Every accepted layout has at
-  // least MIN_MATCHES real words to hunt, so no round is ever a dead end.
-  for (let attempt = 0; attempt < 120; attempt += 1) {
-    const puzzle = puzzleFrom(bases[Math.floor(Math.random() * bases.length)]);
-    const count = words.filter((word) => matchesPattern(word, puzzle)).length;
-    if (count >= MIN_MATCHES) return puzzle;
-    if (count > bestCount) {
-      bestCount = count;
-      best = puzzle;
+  let bestCommon = -1;
+  // Candidates are drawn until one lands between the two bounds, so every round
+  // has at least five real words to hunt and never more than a screenful to
+  // list at the end. Among those, a layout holding a few everyday words is
+  // preferred, so the list a round ends on reads like a family word game rather
+  // than a dictionary page.
+  for (const base of bases.slice(0, 40)) {
+    const puzzle = puzzleFrom(base);
+    const answers = wordsOf[base.length]
+      .filter((word) => matchesPattern(word, puzzle))
+      .sort();
+    if (!widest || answers.length > widest.answers.length) {
+      widest = { ...puzzle, answers };
+    }
+    if (answers.length < MIN_MATCHES || answers.length > MAX_MATCHES) continue;
+    const common = answers.filter((word) => FAMILIAR.has(word)).length;
+    if (common >= 3) return { ...puzzle, answers };
+    if (common > bestCommon) {
+      bestCommon = common;
+      best = { ...puzzle, answers };
     }
   }
-  return best;
+  return best || widest;
 }
 
 export default function UghUnpluggedGame() {
@@ -141,6 +174,11 @@ export default function UghUnpluggedGame() {
   };
 
   const score = found.length * POINTS_PER_WORD;
+  // How many real words the layout allowed, and the ones still unlisted when the
+  // clock ran out — the fraction and the list the round ends on.
+  const total = puzzle?.answers?.length || 0;
+  const hits = Math.min(found.length, total);
+  const remaining = puzzle ? puzzle.answers.filter((word) => !found.includes(word)) : [];
 
   const fitsPattern = (guess) => !!puzzle && matchesPattern(guess, puzzle);
 
@@ -216,8 +254,9 @@ export default function UghUnpluggedGame() {
           <p className="font-display text-lg font-semibold">Two letters, 45 seconds</p>
           <p className="text-xs text-muted-foreground leading-relaxed">
             Two letters are shown in their places. Type as many real words as you can that fit the
-            same pattern — same length, same letters in the same spots. Every word is worth{' '}
-            {POINTS_PER_WORD} points, so list as many as the clock allows.
+            same pattern — same length, same letters in the same spots. Every layout has at least
+            five real words, and whatever is left unlisted is shown when time runs out. Every word
+            is worth {POINTS_PER_WORD} points, so list as many as the clock allows.
           </p>
           {best.words > 0 && (
             <p className="text-xs font-medium text-foreground">
@@ -292,9 +331,20 @@ export default function UghUnpluggedGame() {
           <Trophy size={26} className="mx-auto text-accent" aria-hidden="true" />
           <p className="font-display text-lg font-semibold">Time&apos;s up</p>
           <p className="text-sm text-muted-foreground">
-            You found <span className="font-semibold text-foreground">{found.length}</span>{' '}
-            {found.length === 1 ? 'word' : 'words'} for{' '}
+            You found{' '}
+            <span className="font-semibold text-foreground">
+              {hits} of {total}
+            </span>{' '}
+            {total === 1 ? 'word' : 'words'} for{' '}
             <span className="font-semibold text-foreground">{score}</span> points.
+          </p>
+          {/* The word the layout was cut from shows as soon as the round ends,
+              whether or not it was found. */}
+          <p className="text-sm text-muted-foreground">
+            The word was{' '}
+            <span className="font-display text-lg font-semibold uppercase tracking-wider text-foreground">
+              {puzzle.word}
+            </span>
           </p>
           <p className="text-xs text-muted-foreground">
             {found.length >= best.words && found.length > 0
@@ -314,10 +364,29 @@ export default function UghUnpluggedGame() {
               ))}
             </div>
           )}
+          {remaining.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
+                Words left on the board
+              </p>
+              <div className="flex flex-wrap justify-center gap-1.5">
+                {remaining.map((w) => (
+                  <span
+                    key={w}
+                    className="rounded-full border border-border px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+                  >
+                    {w}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          {/* The share carries the whole list, so the "X of Y" means something
+              to whoever reads it. */}
           <GameShareButton
-            text={`No Ugh · Ugh Unplugged! — I found ${found.length} ${
-              found.length === 1 ? 'word' : 'words'
-            } for ${score} points in 45 seconds.`}
+            text={`No Ugh · Ugh Unplugged! — I found ${hits} of ${total} words for ${score} points in 45 seconds.\nThe word was ${puzzle.word.toUpperCase()}.\nAll ${total} words: ${puzzle.answers
+              .map((w) => w.toUpperCase())
+              .join(', ')}`}
           />
           <Button onClick={start} className="w-full">
             <RotateCcw size={14} /> Play again
