@@ -8,44 +8,18 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 
-// Each game explains itself: how a round runs and exactly what earns points.
+// Each game explains itself in three plain sentences: enough to start playing,
+// and nothing else.
 const RULES = {
   daily: {
     title: 'No Ugh rules',
     sections: [
       {
-        heading: 'The word',
+        heading: 'How to play',
         items: [
-          'A new word arrives at midnight and again at noon Eastern.',
-          'Every guess must be a real word. Today’s shape is your clue: it shows which slots hold vowels and which hold consonants, and Y can fill either.',
-          'You get 6 tries per word.',
-        ],
-      },
-      {
-        heading: 'Reading your guess',
-        items: [
-          'Green: the right letter in the right spot.',
-          'Yellow: the letter is in the word, somewhere else.',
-          'Gray: the letter is not in the word.',
-          'A repeated letter is only marked as many times as it really appears.',
-        ],
-      },
-      {
-        heading: 'Scoring',
-        items: [
-          'A solve is worth up to 60 points: 60 on the first try, 50 on the second, 40 on the third, and so on down to 10 on the sixth.',
-          'A vowel hint costs 10 points, and a consonant hint costs 15.',
-          'Each hint fills one letter of that kind into its slot on the board.',
-          'You may take one vowel hint and one consonant hint per word. Hints come off the solve after the try cost.',
-          'An unsolved word scores 0.',
-          'Both of the day’s words add together on the daily leaderboard.',
-        ],
-      },
-      {
-        heading: 'Your rating',
-        items: [
-          '2 tries or fewer: Genius. 3: Sharp. 4: Solid. 5 or 6: Phew.',
-          'Taking a hint moves you down one step.',
+          'Guess the hidden word in six tries; a new word arrives at midnight and again at noon Eastern.',
+          'After each guess, green means the right letter in the right spot, yellow means the letter is in the word somewhere else, and gray means it is not in the word.',
+          'A solve is worth up to 60 points — fewer tries score more, and hints come off your score.',
         ],
       },
     ],
@@ -54,28 +28,12 @@ const RULES = {
     title: 'Ugh Mode rules',
     sections: [
       {
-        heading: 'How it plays',
+        heading: 'How to play',
         items: [
-          'One word per round. Before it starts you pick the word length — four, five or six letters — and the level, which sets the clock.',
-          'Fun Level gives 90 seconds, Really Good 60 and Master 45. Length and level are chosen separately, so any of the three lengths can be played on any level.',
-          'Pressing Start runs a 10-second get-ready countdown, then the round begins. The clock starts when you type your second letter.',
-          'Every guess must be a real word. A wrong word gets the same green, yellow and gray marks as the daily board.',
-          'A vowel hint or a consonant hint fills one letter into its slot on the board — one of each per round.',
-          'If the clock runs out, the round is over and you can reveal the word.',
+          'Pick a word length and a level, then solve one word before the clock runs out: 90 seconds on Fun Level, 60 on Really Good, 45 on Master.',
+          'Guesses get the same green, yellow and gray marks as the daily board.',
+          'A solve is worth 10 points, or 15 if you beat the faster speed window, and you get three rounds a day.',
         ],
-      },
-      {
-        heading: 'Scoring',
-        items: [
-          'Solve the word: 10 points.',
-          'The speed window is shorter than the clock: 60 seconds on Fun Level, 40 on Really Good, 30 on Master. Solve inside it and the round is worth 15 points instead of 10.',
-          'An unsolved round scores 0.',
-          'Every point adds straight onto today’s leaderboard total.',
-        ],
-      },
-      {
-        heading: 'Rounds',
-        items: ['3 rounds a day, resetting with the midnight Eastern word.'],
       },
     ],
   },
@@ -83,22 +41,11 @@ const RULES = {
     title: 'Ugh Unplugged! rules',
     sections: [
       {
-        heading: 'How it plays',
+        heading: 'How to play',
         items: [
-          'Two letters are shown in their places, in a five or six letter word.',
-          'Type as many real words as you can that fit the same pattern: same length, with the shown letters in the same spots.',
-          'Every real word that fits counts — the same word list the other two games use.',
-          'Each pattern is only shown when at least five real words fit it, so there is always more than one answer to find.',
-          'Repeats and words that don’t fit the pattern don’t count.',
-          '45 seconds per round.',
-        ],
-      },
-      {
-        heading: 'Scoring',
-        items: [
-          '5 points for every word you find.',
-          'Your best round is kept on this device.',
-          'Ugh Unplugged! points count toward your own best score, not the leaderboard.',
+          'Two letters are shown in their places inside a five or six letter word.',
+          'Type as many real words as you can that fit the same pattern — same length, same letters in the same spots — before the 45 seconds run out.',
+          'Every word you find is worth 5 points.',
         ],
       },
     ],
