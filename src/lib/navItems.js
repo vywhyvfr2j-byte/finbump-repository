@@ -51,21 +51,21 @@ export const NAV_ITEMS = [
   { to: '/no-ugh', label: 'No Ugh', labelKey: 'nav.echoWords', Icon: Puzzle, premium: true },
 ];
 
-// Bottom-nav primary tabs — always visible in the bar. The Partner label is
-// overridden at runtime in BottomNav from settings.partnerLabel.
+// Bottom-nav primary tabs — always visible in the bar. Partner is not a tab:
+// it lives on the Explore page with the rest of the people destinations.
 // `tipKey` is the hover tooltip on each tab — plain-language purpose, shown
 // when a user hovers (or keyboard-focuses) the icon in the bottom bar.
 export const PRIMARY_TABS = [
   { to: '/', label: 'Home', labelKey: 'nav.home', tipKey: 'navTip.home', icon: KsHome, fbIcon: 'home' },
   { to: '/acts', label: 'Acts', labelKey: 'nav.acts', tipKey: 'navTip.acts', icon: HeartHandshake, fbIcon: 'acts-of-kindness' },
-  { to: '/profile', label: 'Partner', labelKey: 'nav.partner', tipKey: 'navTip.partner', icon: KsPeoplePair, fbIcon: 'partner' },
   { to: '/calendar', label: 'Calendar', labelKey: 'nav.calendar', tipKey: 'navTip.calendar', icon: Calendar, fbIcon: 'calendar' },
-  { to: '/find-it', label: 'Explore', labelKey: 'nav.explore', tipKey: 'navTip.explore', icon: KsFindIt, fbIcon: 'explore' },
   { to: '/no-ugh', label: 'No Ugh', labelKey: 'nav.echoWords', tipKey: 'navTip.noUgh', icon: Puzzle },
+  // Explore sits last: it is the way into everything that is not a daily tab.
+  { to: '/find-it', label: 'Explore', labelKey: 'nav.explore', tipKey: 'navTip.explore', icon: KsFindIt, fbIcon: 'explore' },
 ];
 
 // Routes shown as primary tabs — excluded from the More sheet.
-const PRIMARY_ROUTES = new Set(['/', '/acts', '/profile', '/calendar', '/find-it', '/no-ugh']);
+const PRIMARY_ROUTES = new Set(['/', '/acts', '/calendar', '/find-it', '/no-ugh']);
 
 // More sheet groups, derived from NAV_ITEMS so the sheet and grid never drift.
 // Item order within each group follows NAV_ITEMS. Premium destinations are

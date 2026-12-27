@@ -2,19 +2,11 @@ import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { PRIMARY_TABS } from '@/lib/navItems';
 import { tabForPath } from '@/lib/tabStacks';
-import { useKeepsake } from '@/lib/keepsakeStore';
 import { useI18n } from '@/lib/i18n/I18nContext';
 import FbIcon from '@/components/icons/FbIcon';
 import useTabNavigation from '@/hooks/useTabNavigation';
 import { isNativeApp } from '@/lib/nativeApp';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-
-const PARTNER_RELATION_KEYS = {
-  partner: 'relation.partnerCap',
-  spouse: 'relation.spouseCap',
-  husband: 'relation.husbandCap',
-  wife: 'relation.wifeCap',
-};
 
 const NAV_LABEL_KEYS = {
   'Home': 'nav.home',
@@ -57,15 +49,9 @@ function activeTabFor(pathname) {
 
 export default function BottomNav() {
   const location = useLocation();
-  const { people } = useKeepsake();
   const { t } = useI18n();
 
-  const partnerPerson = people.find((p) =>
-    ['partner', 'spouse', 'husband', 'wife'].includes((p.relation || '').toLowerCase())
-  );
-  const partnerLabel = (partnerPerson && PARTNER_RELATION_KEYS[partnerPerson.relation] && t(PARTNER_RELATION_KEYS[partnerPerson.relation])) || t('relation.partnerCap');
   const tabs = PRIMARY_TABS.map((tab) => {
-    if (tab.to === '/profile') return { ...tab, label: partnerLabel };
     const key = NAV_LABEL_KEYS[tab.label] || NAV_LABEL_KEYS[tab.label.replace(/&/g, '&amp;')];
     return key ? { ...tab, label: t(key) } : tab;
   });
