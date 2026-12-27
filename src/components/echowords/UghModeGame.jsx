@@ -66,8 +66,6 @@ export default function UghModeGame() {
   const [roundsPlayed, setRoundsPlayed] = useState(0);
   const [roundsLoaded, setRoundsLoaded] = useState(false);
   const [message, setMessage] = useState('');
-  // The word stays hidden after a timeout until the player asks for it.
-  const [revealAnswer, setRevealAnswer] = useState(false);
   // Words the clock ran out on, newest last.
   const [missedWords, setMissedWords] = useState([]);
   const savedRef = useRef(false);
@@ -148,7 +146,6 @@ export default function UghModeGame() {
     setHints([]);
     setRevealed({});
     setMessage('');
-    setRevealAnswer(false);
     setTimeLeft(level.seconds);
     setWord(pickWord(length));
     setCountdown(PRE_ROUND_SECONDS);
@@ -482,21 +479,13 @@ export default function UghModeGame() {
                 You earned <span className="font-semibold text-foreground">+{points}</span> bonus
                 points this round.
               </p>
-              {revealAnswer ? (
-                <p className="text-sm text-muted-foreground">
-                  The word was{' '}
-                  <span className="font-display text-lg font-semibold uppercase tracking-wider text-foreground">
-                    {word}
-                  </span>
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  <p className="text-xs text-muted-foreground">Want to see the word you were on?</p>
-                  <Button variant="outline" className="w-full" onClick={() => setRevealAnswer(true)}>
-                    Show the answer
-                  </Button>
-                </div>
-              )}
+              {/* The word shows the moment the round ends, solved or not. */}
+              <p className="text-sm text-muted-foreground">
+                The word was{' '}
+                <span className="font-display text-lg font-semibold uppercase tracking-wider text-foreground">
+                  {word}
+                </span>
+              </p>
             </>
           )}
           <div className="flex flex-col gap-2">
