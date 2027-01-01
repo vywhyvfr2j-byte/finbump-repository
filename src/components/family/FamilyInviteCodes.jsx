@@ -165,7 +165,6 @@ export default function FamilyInviteCodes({
               email={invite.code}
               statusLabel="Pending"
               tone="invited"
-              rate={invite.rate}
               meta={invite.created ? `created ${invite.created}` : ''}
             >
               <Button size="sm" onClick={() => share(invite.code)} className="flex-1">

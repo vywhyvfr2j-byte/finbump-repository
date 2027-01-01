@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import BrandLogo from '@/components/BrandLogo';
 import HeroSection from '@/components/landing/HeroSection';
+import InviteCodeEntry from '@/components/landing/InviteCodeEntry';
 import AudienceSection from '@/components/landing/AudienceSection';
 import ValueSection from '@/components/landing/ValueSection';
 import HowItWorks from '@/components/landing/HowItWorks';
@@ -58,6 +59,8 @@ export default function Welcome() {
 
       <main id="main-content">
         <HeroSection />
+        {/* The invited person's way in, ahead of the marketing sections. */}
+        <InviteCodeEntry />
         {/* Recognition first: the three reasons people arrive, before features. */}
         <AudienceSection />
         <ValueSection />

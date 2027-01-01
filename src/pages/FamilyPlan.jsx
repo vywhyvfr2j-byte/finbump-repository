@@ -6,6 +6,7 @@ import PageSkeleton from '@/components/PageSkeleton';
 import { useToast } from '@/components/ui/use-toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import FamilySummary from '@/components/family/FamilySummary';
+import FamilyNextSteps from '@/components/family/FamilyNextSteps';
 import FamilyInviteCodes from '@/components/family/FamilyInviteCodes';
 import FamilyMemberList from '@/components/family/FamilyMemberList';
 import NoFamilyPlan from '@/components/family/NoFamilyPlan';
@@ -75,6 +76,7 @@ export default function FamilyPlan() {
         ) : (
           <>
             <FamilySummary model={model} />
+            <FamilyNextSteps available={model.available} tierLabel={model.tierLabel} />
             <FamilyInviteCodes
               available={model.available}
               totalSeats={model.totalSeats}

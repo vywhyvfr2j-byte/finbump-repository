@@ -4,19 +4,22 @@ import { Users, Loader2 } from 'lucide-react';
 import PeopleCountStepper from '@/components/billing/PeopleCountStepper';
 import PriceBreakdown from '@/components/billing/PriceBreakdown';
 import {
-  FAMILY_PER_MEMBER,
+  FAMILY_ADDITIONAL_MEMBER,
+  FAMILY_FIRST_MEMBER,
   FAMILY_PLANS_AVAILABLE,
   LIFETIME_PEOPLE_THRESHOLD,
   STEPPER_MAX_PEOPLE,
   SEAT_PRODUCT,
+  familyLines,
   money,
   seatAnnual,
 } from '@/lib/familyPlans';
 
 // Shown to someone who already has access of their own — a Family Plan they
 // redeemed, or a plan they pay for — and wants to host a group of their own.
-// Their own seat is already covered, so they pay only the flat per-member price
-// for each member they add, and filling all six earns them lifetime membership.
+// Their own seat is already covered, so they pay only for the members they add:
+// the first at the standard annual rate, each one after that at the discounted
+// first-year rate. Filling all six earns them lifetime membership.
 export default function OwnFamilyGroup({ tier = 'premium', onCheckout, loading = false }) {
   const [people, setPeople] = useState(1);
 
@@ -25,7 +28,9 @@ export default function OwnFamilyGroup({ tier = 'premium', onCheckout, loading =
 
   const total = seatAnnual(tier, people);
   const earnsLifetime = people >= LIFETIME_PEOPLE_THRESHOLD;
-  const perPerson = money(FAMILY_PER_MEMBER[tier]);
+  const firstPrice = money(FAMILY_FIRST_MEMBER[tier]);
+  const extraPrice = money(FAMILY_ADDITIONAL_MEMBER[tier]);
+  const lines = familyLines(tier, people);
   const label = tier === 'premium' ? 'Premium' : 'Basic';
   const memberLabel = `${people} ${people === 1 ? 'family member' : 'family members'}`;
   const renewal = tier === 'premium' ? '$19.99' : '$9.99';
@@ -37,8 +42,9 @@ export default function OwnFamilyGroup({ tier = 'premium', onCheckout, loading =
         <div>
           <p className="font-display text-base font-semibold">Start your own Family Plan</p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Give {label} to your own people at {perPerson} per family member for their first year.
-            Your own seat is already covered, so you pay only for the members you add.
+            Give {label} to your own people — {firstPrice} for the first member's year, then{' '}
+            {extraPrice} each after that. Your own seat is already covered, so you pay only for the
+            members you add.
           </p>
         </div>
       </div>
@@ -48,7 +54,7 @@ export default function OwnFamilyGroup({ tier = 'premium', onCheckout, loading =
           <div className="min-w-0">
             <p className="text-sm font-medium">Family members you add</p>
             <p className="text-[11px] text-muted-foreground">
-              {memberLabel} · {perPerson} each for the first year
+              {memberLabel} · first {firstPrice}, then {extraPrice} each
             </p>
           </div>
           <PeopleCountStepper value={people} onChange={setPeople} />
@@ -60,7 +66,7 @@ export default function OwnFamilyGroup({ tier = 'premium', onCheckout, loading =
       </div>
 
       <PriceBreakdown
-        lines={[{ label: `${memberLabel} × ${perPerson}`, amount: total }]}
+        lines={lines}
         total={total}
         totalLabel="Total for the first year"
       />

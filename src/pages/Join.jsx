@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { signInWithProvider } from '@/lib/authMfaFlow';
 import BrandLogo from '@/components/BrandLogo';
-import GoogleIcon from '@/components/GoogleIcon';
-import AppleIcon from '@/components/AppleIcon';
+import JoinClaimActions from '@/components/join/JoinClaimActions';
+import JoinMembership from '@/components/join/JoinMembership';
+import JoinSteps from '@/components/join/JoinSteps';
+import JoinPurchaserLink from '@/components/join/JoinPurchaserLink';
+import JoinFaq from '@/components/join/JoinFaq';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Check, Gift, Loader2, RefreshCw } from 'lucide-react';
@@ -22,6 +24,10 @@ export default function Join() {
   const [from] = useState((params.get('from') || '').trim());
   const [typed, setTyped] = useState('');
   const [phase, setPhase] = useState('checking'); // checking | signedOut | claiming | done | failed
+  // The tier the code actually grants ('basic' | 'premium'), reported by the
+  // server when the seat is claimed — a Basic family seat must never read
+  // "Premium".
+  const [tier, setTier] = useState('');
   const [error, setError] = useState('');
   const claimStarted = useRef(false);
 
@@ -41,6 +47,7 @@ export default function Join() {
         setPhase('failed');
         return;
       }
+      setTier(data?.tier === 'basic' ? 'basic' : data?.tier === 'premium' ? 'premium' : '');
       setPhase('done');
       setTimeout(() => {
         window.location.href = '/';
@@ -92,8 +99,8 @@ export default function Join() {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-6 py-10 bg-background">
-      <div className="w-full max-w-sm space-y-6 text-center">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-start px-6 py-10 bg-background">
+      <div className="w-full max-w-md space-y-5 text-center">
         <BrandLogo size={56} />
 
         {!code ? (
@@ -118,19 +125,26 @@ export default function Join() {
             <Button asChild variant="ghost" className="w-full h-11 rounded-xl">
               <Link to="/welcome">See what FinBump is</Link>
             </Button>
+            <JoinPurchaserLink />
           </form>
         ) : phase === 'done' ? (
           <div className="space-y-3">
             <div className="mx-auto w-16 h-16 rounded-full bg-primary/15 flex items-center justify-center">
               <Check size={30} className="text-primary" />
             </div>
-            <h1 className="font-display text-2xl font-semibold">Your Premium is on</h1>
+            <h1 className="font-display text-2xl font-semibold">
+              {tier === 'basic'
+                ? 'Your Basic membership is on'
+                : tier === 'premium'
+                  ? 'Your Premium membership is on'
+                  : 'Your seat is on'}
+            </h1>
             <p className="text-sm text-muted-foreground">Taking you into FinBump…</p>
           </div>
         ) : phase === 'claiming' ? (
           <div className="space-y-3">
             <Loader2 size={24} className="mx-auto text-muted-foreground" />
-            <h1 className="font-display text-2xl font-semibold">Turning on your Premium…</h1>
+            <h1 className="font-display text-2xl font-semibold">Turning on your membership…</h1>
             <p className="text-sm text-muted-foreground">One moment. Nothing to pay.</p>
           </div>
         ) : phase === 'failed' ? (
@@ -141,8 +155,22 @@ export default function Join() {
               <RefreshCw size={16} />
               Try again
             </Button>
-            <Button asChild variant="outline" className="w-full h-11 rounded-xl">
-              <Link to="/join">Use a different code</Link>
+            {/* Clearing the code in place: navigating to the same route never
+                re-mounts the page, so the old code stayed on screen and the
+                button looked dead. */}
+            <Button
+              variant="outline"
+              className="w-full h-11 rounded-xl"
+              onClick={() => {
+                window.history.replaceState({}, document.title, '/join');
+                claimStarted.current = false;
+                setError('');
+                setTyped('');
+                setPhase('checking');
+                setCode('');
+              }}
+            >
+              Use a different code
             </Button>
           </div>
         ) : phase === 'checking' ? (
@@ -159,51 +187,28 @@ export default function Join() {
                 {fromName ? `${fromName} saved you a seat` : "You've been invited"}
               </h1>
               <p className="text-sm text-muted-foreground">
-                Your FinBump Premium is already covered. Nothing to pay, no card needed.
+                Your FinBump membership is already covered. Nothing to pay, no card needed.
               </p>
             </div>
 
             <div className="rounded-2xl border border-border bg-card p-3">
               <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Your seat</p>
               <p className="text-lg font-semibold tracking-widest mt-1">{code}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">One seat, saved for you.</p>
             </div>
 
-            <div className="space-y-2">
-              <Button
-                variant="outline"
-                onClick={() => signInWithProvider('google', returnTo)}
-                className="w-full h-12 rounded-xl"
-              >
-                <GoogleIcon className="w-5 h-5 mr-2" />
-                Continue with Google
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => signInWithProvider('apple', returnTo)}
-                className="w-full h-12 rounded-xl"
-              >
-                <AppleIcon className="w-5 h-5 mr-2" />
-                Continue with Apple
-              </Button>
+            <JoinClaimActions returnTo={returnTo} />
 
-              <div className="flex items-center gap-2 py-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                <span className="h-px flex-1 bg-border" />
-                or with email
-                <span className="h-px flex-1 bg-border" />
-              </div>
+            <JoinMembership />
+            <JoinSteps />
+            <JoinPurchaserLink />
+            <JoinFaq />
 
-              <Button asChild className="w-full h-12 rounded-xl">
-                <Link to={`/register?returnTo=${encodeURIComponent(returnTo)}`}>Create my account</Link>
-              </Button>
-              <Button asChild variant="ghost" className="w-full h-11 rounded-xl">
-                <Link to={`/login?returnTo=${encodeURIComponent(returnTo)}`}>
-                  I already have an account
-                </Link>
-              </Button>
-              <p className="text-[11px] text-muted-foreground">
-                You'll come straight back here, and your seat turns on by itself.
-              </p>
-            </div>
+            <p className="text-center text-[11px] text-muted-foreground">
+              <Link to="/user-guide" className="underline underline-offset-2">
+                Read the full user guide
+              </Link>
+            </p>
           </>
         )}
       </div>

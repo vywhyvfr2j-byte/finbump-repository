@@ -41,7 +41,7 @@ export interface ProductDef {
 // Family Plans ship in FinBump 1.1. While this is false, create-checkout refuses
 // every family and seat product, so no family checkout can be started from a
 // stale screen or an old link. The prices below are the 1.1 prices.
-export const FAMILY_PLANS_AVAILABLE = false;
+export const FAMILY_PLANS_AVAILABLE = true;
 
 export const PRODUCTS: Record<string, ProductDef> = {
   // ---- Basic tier (individual) ----

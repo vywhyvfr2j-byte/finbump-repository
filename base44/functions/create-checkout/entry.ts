@@ -225,10 +225,12 @@ Deno.serve(async (req: Request) => {
     let checkoutAmount;
 
     if (family) {
-      // ONE flat rate per family member for their FIRST YEAR — no base plan, no
-      // discounted renewal. A one-time charge: after their first year each member
-      // renews at the standard annual price ($19.99 Premium, $9.99 Basic) on their
-      // own subscription, so no subscription is created here.
+      // Family Plan pricing: the first additional member pays the standard
+      // annual rate ($9.99 Basic / $19.99 Premium). Each subsequent member
+      // pays the discounted first-year rate ($7.99 Basic / $12.99 Premium).
+      // The sponsor's own membership is billed separately.
+      // This checkout is a one-time charge for additional members only.
+      // After their first year, members renew individually at standard rates.
       const who = familyPeople;
       const total = familyTotal(family.tier, familyPeople);
       cartItems = [

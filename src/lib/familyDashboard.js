@@ -2,7 +2,8 @@
 // PassCredit rows are the seats bought, PassCode rows are the invitations issued
 // and the members who redeemed them. Nothing here trusts the browser.
 import {
-  FAMILY_PER_MEMBER,
+  FAMILY_ADDITIONAL_MEMBER,
+  FAMILY_FIRST_MEMBER,
   familyAnnual,
   money,
 } from '@/lib/familyPlans';
@@ -40,16 +41,12 @@ export function buildFamilyModel({ me, credits = [], codes = [] } = {}) {
   const available = credits.filter((c) => c.status === 'available').length;
   const joined = codes.filter((c) => c.usedBy).sort(order);
 
-  // Every family member pays the same flat rate for their first year.
-  const rateAt = () => FAMILY_PER_MEMBER[tier];
-
-  const members = joined.map((row, index) => {
+  const members = joined.map((row) => {
     const ends = coversFrom(row);
     return {
       id: row.id,
       name: row.usedByName || row.usedByEmail || 'Member',
       email: row.usedByEmail || '',
-      rate: `${money(rateAt(index))}/yr`,
       active: !ends || ends.getTime() > Date.now(),
       joined: fmtDate(parse(row.usedAt)),
       coversUntil: fmtDate(ends),
@@ -59,11 +56,10 @@ export function buildFamilyModel({ me, credits = [], codes = [] } = {}) {
   const invites = codes
     .filter((row) => !row.usedBy && !row.revokedAt)
     .sort(order)
-    .map((row, index) => ({
+    .map((row) => ({
       id: row.id,
       code: row.code,
       label: row.label || '',
-      rate: `${money(rateAt(joined.length + index))}/yr`,
       created: fmtDate(parse(row.created_date)),
     }));
 
@@ -90,8 +86,8 @@ export function buildFamilyModel({ me, credits = [], codes = [] } = {}) {
       covered: ownerRate === 0,
     },
     annual: money(annual),
-    baseRate: `${money(FAMILY_PER_MEMBER[tier])}/yr`,
-    perPerson: `${money(FAMILY_PER_MEMBER[tier])}/yr`,
+    baseRate: `${money(FAMILY_FIRST_MEMBER[tier])}/yr`,
+    perPerson: `${money(FAMILY_ADDITIONAL_MEMBER[tier])}/yr`,
   };
 }
 

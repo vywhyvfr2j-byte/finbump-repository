@@ -39,8 +39,10 @@ export default function FamilyMemberRow({
           </div>
           {email && <p className="text-[11px] text-muted-foreground truncate">{email}</p>}
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[11px] text-muted-foreground">
-            <span className="font-medium text-foreground tabular-nums">{rate}</span>
-            {meta && <span>· {meta}</span>}
+            {rate != null && rate !== '' && (
+              <span className="font-medium text-foreground tabular-nums">{rate}</span>
+            )}
+            {meta && <span>{rate != null && rate !== '' ? '· ' : ''}{meta}</span>}
           </p>
         </div>
       </div>

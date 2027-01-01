@@ -78,6 +78,12 @@ export default function Onboarding({ adminPreview = false }) {
   // updateSettings so the user sees the whole onboarding reflow as they pick,
   // and persisted with the rest of the settings on finish.
   const [textSize, setTextSize] = useState(settings.accessibility?.textSize || 'normal');
+  // An invitation code can be entered on the very first screen, so someone who
+  // signed up without the link still turns their seat on before setup
+  // continues — without hunting through Settings for it.
+  const [inviteCode, setInviteCode] = useState('');
+  const [redeemingInvite, setRedeemingInvite] = useState(false);
+  const [inviteOn, setInviteOn] = useState(false);
   // Per-feature on/off selections made during the tour. Each key maps to a
   // real setting (applied on finish), so turning a feature off here genuinely
   // stops its reminders/notifications. Defaults to on; the user opts out.
@@ -193,6 +199,35 @@ export default function Onboarding({ adminPreview = false }) {
     navigate('/');
   };
 
+  // Turns on a seat from a code typed on the first screen. Redeeming is not a
+  // purchase, so it works while new plans are paused, and setup carries on
+  // straight afterwards.
+  const redeemInvite = async (event) => {
+    event?.preventDefault?.();
+    const code = inviteCode.trim().toUpperCase();
+    if (!code || redeemingInvite) return;
+    setRedeemingInvite(true);
+    try {
+      const res = await base44.functions.invoke('redeem-pass-code', { code });
+      const data = res?.data || res;
+      if (data?.error) {
+        toast({ title: 'That code did not work', description: data.error, variant: 'destructive' });
+        return;
+      }
+      setInviteOn(true);
+      setInviteCode('');
+      window.base44NativeBridge?.haptics?.notification('success');
+    } catch (e) {
+      toast({
+        title: 'That code did not work',
+        description: e?.response?.data?.error || e?.message || 'Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setRedeemingInvite(false);
+    }
+  };
+
   // ---- step content ----
 
   const renderWelcome = () => (
@@ -263,6 +298,56 @@ export default function Onboarding({ adminPreview = false }) {
             </Button>
           </div>
         </section>
+
+        {/* An invitation code, right where a new person arrives: entering it
+            turns the membership on without leaving setup. Hidden in the admin
+            preview, which must never spend a real code. */}
+        {!adminPreview && (inviteOn ? (
+          <section className="rounded-2xl border border-accent/30 bg-accent/10 p-3 text-left">
+            <p className="flex items-center gap-1.5 text-sm font-semibold">
+              <Check size={16} /> Your membership is on
+            </p>
+            <p className="text-xs text-muted-foreground mt-1 mb-2.5">
+              Nothing to pay. Continue to finish setting up.
+            </p>
+            {/* The way forward sits right here: the "I'm new" button is above
+                this card, so a new message pointing "below" led nowhere. */}
+            <Button onClick={() => setStep(1)} className="w-full rounded-xl">
+              Continue setup
+              <ArrowRight size={16} className="ml-1" />
+            </Button>
+          </section>
+        ) : (
+          <section
+            aria-labelledby="ob-invite"
+            className="rounded-2xl border border-border bg-card p-3 text-left"
+          >
+            <p id="ob-invite" className="text-xs font-semibold text-foreground mb-1">
+              Have an invite code?
+            </p>
+            <p className="text-xs text-muted-foreground mb-2">
+              Enter it now and your membership turns on — setup carries on right after.
+            </p>
+            <form onSubmit={redeemInvite} className="flex gap-2">
+              <Input
+                value={inviteCode}
+                onChange={(e) => setInviteCode(e.target.value)}
+                placeholder="KS-XXXXXX"
+                autoCapitalize="characters"
+                autoComplete="off"
+                aria-label="Invite code"
+                className="flex-1 uppercase tracking-widest"
+              />
+              <Button
+                type="submit"
+                disabled={redeemingInvite || !inviteCode.trim()}
+                className="shrink-0"
+              >
+                {redeemingInvite ? 'Turning on…' : 'Turn on'}
+              </Button>
+            </form>
+          </section>
+        ))}
       </div>
     </div>
   );

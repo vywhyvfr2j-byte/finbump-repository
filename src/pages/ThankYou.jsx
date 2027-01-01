@@ -4,6 +4,7 @@ import { Sparkles, SkipForward, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import BrandLogo from '@/components/BrandLogo';
 import { Button } from '@/components/ui/button';
+import FamilyNextSteps from '@/components/family/FamilyNextSteps';
 import { useI18n } from '@/lib/i18n/I18nContext';
 
 // Where a new member lands after starting the trial or paying. Access is granted
@@ -15,6 +16,33 @@ export default function ThankYou() {
   const navigate = useNavigate();
   const [accessReady, setAccessReady] = useState(false);
   const [skipping, setSkipping] = useState(false);
+  // A Family Plan buyer leaves checkout with paid seats waiting for people. The
+  // seats are read once access is confirmed, so the webhook's grant is already in.
+  const [seats, setSeats] = useState(0);
+  const [tierLabel, setTierLabel] = useState('Premium');
+
+  useEffect(() => {
+    if (!accessReady) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const me = await base44.auth.me();
+        if (!me || cancelled) return;
+        const credits = await base44.entities.PassCredit.filter({
+          ownerId: me.id,
+          status: 'available',
+        });
+        if (cancelled) return;
+        setSeats((credits || []).length);
+        setTierLabel(me.plan === 'basic' ? 'Basic' : 'Premium');
+      } catch {
+        /* a guest returning from checkout has no account to read */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [accessReady]);
 
   useEffect(() => {
     let cancelled = false;
@@ -103,6 +131,14 @@ export default function ThankYou() {
 
         <p className="text-xs text-muted-foreground pt-1">{t('thankYou.tourHint')}</p>
       </div>
+
+      {/* The buyer's next step, on the screen they land on after paying: send
+          each family member their invite. */}
+      {seats > 0 && (
+        <div className="w-full max-w-xs mt-6">
+          <FamilyNextSteps available={seats} tierLabel={tierLabel} linkTo />
+        </div>
+      )}
     </div>
   );
 }

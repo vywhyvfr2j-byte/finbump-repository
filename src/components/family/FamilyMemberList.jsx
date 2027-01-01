@@ -33,7 +33,6 @@ export default function FamilyMemberList({ model, onRemove, busy }) {
           email={member.email}
           statusLabel={member.active ? 'Active' : 'Seat ended'}
           tone={member.active ? 'active' : 'ended'}
-          rate={member.rate}
           meta={memberMeta(member)}
         >
           <Button

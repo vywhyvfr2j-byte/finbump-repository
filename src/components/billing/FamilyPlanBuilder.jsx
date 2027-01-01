@@ -4,19 +4,23 @@ import { Gift, Loader2 } from 'lucide-react';
 import PeopleCountStepper from '@/components/billing/PeopleCountStepper';
 import PriceBreakdown from '@/components/billing/PriceBreakdown';
 import {
-  FAMILY_PER_MEMBER,
+  FAMILY_ADDITIONAL_MEMBER,
+  FAMILY_FIRST_MEMBER,
   FAMILY_PLANS_AVAILABLE,
   LIFETIME_PEOPLE_THRESHOLD,
   STEPPER_MAX_PEOPLE,
   familyAnnual,
+  familyLines,
   familyProductId,
   money,
 } from '@/lib/familyPlans';
 
-// One Family Plan, priced per family member: $7.99 on Basic, $12.99 on Premium
-// for each member's first year. The buyer keeps their own annual subscription,
-// so there is no base-plan line and no lifetime option. After their first year
-// each member renews at the standard annual price on their own subscription.
+// One Family Plan, priced by how many members are added: the first additional
+// member pays the standard annual rate — $9.99 Basic, $19.99 Premium — and each
+// member after that pays $7.99 Basic / $12.99 Premium for their first year. The
+// buyer keeps their own annual subscription, so there is no base-plan line and
+// no lifetime option. After their first year each member renews at the standard
+// annual price on their own subscription.
 export default function FamilyPlanBuilder({ onCheckout, loading = false }) {
   const [tier, setTier] = useState('premium');
   const [people, setPeople] = useState(1);
@@ -33,16 +37,19 @@ export default function FamilyPlanBuilder({ onCheckout, loading = false }) {
           </div>
         </div>
         <p className="text-[11px] text-muted-foreground leading-snug">
-          $12.99 gives one family member their first year of Premium ($7.99 on Basic). After that
-          year they renew at $19.99/year on Premium or $9.99/year on Basic on their own
-          subscription. Add six family members and you earn a free lifetime membership.
+          The first family member is $19.99 for a year of Premium ($9.99 on Basic); each member
+          after that is $12.99 ($7.99 on Basic) for their first year. After that year they renew at
+          $19.99/year on Premium or $9.99/year on Basic on their own subscription. Add six family
+          members and you earn a free lifetime membership.
         </p>
       </div>
     );
   }
 
-  const perMember = FAMILY_PER_MEMBER[tier];
+  const firstPrice = FAMILY_FIRST_MEMBER[tier];
+  const extraPrice = FAMILY_ADDITIONAL_MEMBER[tier];
   const total = familyAnnual(tier, people);
+  const lines = familyLines(tier, people);
   const earnsLifetime = people >= LIFETIME_PEOPLE_THRESHOLD;
   const memberLabel = `${people} ${people === 1 ? 'family member' : 'family members'}`;
   const renewal = tier === 'premium' ? '$19.99' : '$9.99';
@@ -73,10 +80,10 @@ export default function FamilyPlanBuilder({ onCheckout, loading = false }) {
           >
             <p className="text-[11px] font-medium capitalize leading-none">{option}</p>
             <p className="font-display text-sm font-semibold mt-1 leading-none">
-              {money(FAMILY_PER_MEMBER[option])}
+              {money(FAMILY_FIRST_MEMBER[option])}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5 leading-none">
-              per member, first year
+              first member · then {money(FAMILY_ADDITIONAL_MEMBER[option])}
             </p>
           </button>
         ))}
@@ -88,7 +95,7 @@ export default function FamilyPlanBuilder({ onCheckout, loading = false }) {
           <div className="min-w-0">
             <p className="text-sm font-medium">Family members you add</p>
             <p className="text-[11px] text-muted-foreground">
-              {memberLabel} · {money(perMember)} each for the first year
+              {memberLabel} · first {money(firstPrice)}, then {money(extraPrice)} each
             </p>
           </div>
           <PeopleCountStepper value={people} onChange={setPeople} />
@@ -101,7 +108,7 @@ export default function FamilyPlanBuilder({ onCheckout, loading = false }) {
 
       {/* Every line of the price, so a larger typed-in group is never a mystery. */}
       <PriceBreakdown
-        lines={[{ label: `${memberLabel} × ${money(perMember)}`, amount: total }]}
+        lines={lines}
         total={total}
         totalLabel="Total for the first year"
       />

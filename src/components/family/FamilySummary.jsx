@@ -26,7 +26,7 @@ export default function FamilySummary({ model }) {
       label: 'Your own seat',
       value: owner.covered ? (seatPack ? 'Covered' : 'Free') : owner.rate,
     },
-    { label: 'First connection', value: seatPack ? perPerson : baseRate },
+    { label: 'First connection', value: baseRate },
     { label: 'Each one after', value: perPerson },
     { label: 'Renewal', value: lifetime ? 'Never renews' : 'Yearly' },
   ];
