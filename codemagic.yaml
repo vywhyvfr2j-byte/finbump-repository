@@ -69,3 +69,38 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
+
+  finbump-android:
+    name: FinBump Android Release Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      android_signing:
+        - finbump_android_upload
+      vars:
+        VITE_BASE44_APP_ID: "6a51288bdcecc77c014539fd"
+      node: latest
+      java: 21
+
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm ci
+
+      - name: Build FinBump web app
+        script: |
+          npm run build
+
+      - name: Sync Capacitor Android project
+        script: |
+          npx cap sync android
+
+      - name: Build signed Android App Bundle
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
